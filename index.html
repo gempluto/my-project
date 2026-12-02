@@ -4,21 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="format-detection" content="telephone=no">
-    <title>Connection Platform</title>
+    <title> </title>
 
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#202c33">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Connection Platform">
+    <meta name="apple-mobile-web-app-title" content=" ">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    <!-- Large Wide WhatsApp & Social Link Preview -->
+    <!-- Large Wide WhatsApp & Social Link Preview (Picture Only) -->
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Connection Platform">
-    <meta property="og:title" content="Connection Platform">
-    <meta property="og:description" content="Tap to view all available connections and get matched immediately.">
+    <meta property="og:title" content=" ">
+    <meta property="og:description" content=" ">
     <meta property="og:url" content="https://cplat.vercel.app/">
     <meta property="og:image" content="https://cplat.vercel.app/preview.png">
     <meta property="og:image:secure_url" content="https://cplat.vercel.app/preview.png">
@@ -26,8 +25,8 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Connection Platform">
-    <meta name="twitter:description" content="Tap to view all available connections and get matched immediately.">
+    <meta name="twitter:title" content=" ">
+    <meta name="twitter:description" content=" ">
     <meta name="twitter:image" content="https://cplat.vercel.app/preview.png">
 
     <!-- Meta Pixel Code -->
@@ -337,20 +336,9 @@
     const SUPABASE_URL = "https://eupaqmrilobhvmbpvpuw.supabase.co";
     const SUPABASE_KEY = "sb_publishable_PjtLrDn-bHNoz9hm5FM_yQ_LI8NUxrU";
 
-    const WELCOME_MSG_1 = `We can connect you with 
-1. Sugar mommy or Sugar daddy
-2. Hookup girls group
-3. Sex video call
-4. Friends with benefits 
-5. Sex video and sex tape group 
-6. Serious relationship in Nigeria 
-7. Serious relationship outside Nigeria
-8. Get paid chatting with rich people abroad`;
-
-    const WELCOME_MSG_2 = "So What's your name and which city are you living in?";
+    const WELCOME_MSG_1 = "This is all the connection we offer: sugar mommy or sugar daddy, hookup girls group, sex video call, friends with benefits, sex video and sex tape group, serious relationship in Nigeria, serious relationship outside Nigeria, and get paid chatting with rich people abroad.\nSo please tell me your name and where you are living in?";
 
     let welcomeTimer1 = null;
-    let welcomeTimer2 = null;
 
     function scrollToLatestMessage(smooth = false) {
         const chatBox = document.getElementById('chatBox');
@@ -489,7 +477,6 @@
 
     function startAutoWelcomeSequence() {
         if (welcomeTimer1) clearTimeout(welcomeTimer1);
-        if (welcomeTimer2) clearTimeout(welcomeTimer2);
 
         const headerStatus = document.getElementById('headerStatus');
         if (headerStatus) headerStatus.textContent = 'typing...';
@@ -509,28 +496,6 @@
                 renderChatMessages();
                 await syncConversationToSupabase("Opened website");
             }
-
-            welcomeTimer2 = setTimeout(async () => {
-                const hasSecondMsg = chatHistory.some(m => m.content === WELCOME_MSG_2);
-                if (!hasSecondMsg) {
-                    if (headerStatus) headerStatus.textContent = 'typing...';
-                    appendLoadingMessage('Typing...');
-
-                    setTimeout(async () => {
-                        removeLoadingMessage();
-                        if (headerStatus) headerStatus.textContent = 'online';
-
-                        chatHistory.push({
-                            role: "assistant",
-                            content: WELCOME_MSG_2,
-                            time: formatClockTime()
-                        });
-                        saveChatHistory();
-                        renderChatMessages();
-                        await syncConversationToSupabase();
-                    }, 600);
-                }
-            }, 5000);
         }, 600);
     }
 
@@ -543,20 +508,6 @@
 
         if (chatHistory.length === 0) {
             startAutoWelcomeSequence();
-        } else if (chatHistory.length === 1 && chatHistory[0].content === WELCOME_MSG_1) {
-            welcomeTimer2 = setTimeout(async () => {
-                const hasSecondMsg = chatHistory.some(m => m.content === WELCOME_MSG_2);
-                if (!hasSecondMsg) {
-                    chatHistory.push({
-                        role: "assistant",
-                        content: WELCOME_MSG_2,
-                        time: formatClockTime()
-                    });
-                    saveChatHistory();
-                    renderChatMessages();
-                    await syncConversationToSupabase();
-                }
-            }, 5000);
         }
     });
 
@@ -780,7 +731,6 @@
         if (!text && !file) return;
 
         if (welcomeTimer1) clearTimeout(welcomeTimer1);
-        if (welcomeTimer2) clearTimeout(welcomeTimer2);
         removeLoadingMessage();
 
         if (!file && (text.toLowerCase() === 'reset' || text === '3334')) {
