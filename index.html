@@ -437,6 +437,18 @@
         "serious_int.html"
     ]);
 
+    const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy. Here are the connections we can offer:
+1. Sugar mommy or Sugar daddy (₦2000)
+2. Hookup girls group (₦1500)
+3. Sex video call (₦1000)
+4. Friends with benefits (₦1000)
+5. Sex video and sex tape group (₦1000)
+6. Serious relationship in Nigeria (₦1000)
+7. Serious relationship outside Nigeria (₦5000)
+8. Get paid for chatting with rich people abroad (₦8000)
+
+So what's your name and which city are you living in?`;
+
     const FULL_SYSTEM_INSTRUCTIONS = `You are an advanced, context-aware AI assistant. Your primary directive is to communicate naturally, matching the user's language, dialect, and code-switching patterns instantly, while accurately tracking their true communication intent.
 
 1. DYNAMIC LANGUAGE ADAPTATION & CODE-SWITCHING
@@ -565,10 +577,12 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 - Base message: "your membership ID is (@683[ABBREVIATED_NAME]-3/[CITY]/[STATE]/7742). Send all your proof of payment and membership id on WhatsApp to: +2347084316064."`;
 
     let chatHistory = [];
+    let hasUserChatted = false;
     try {
         const savedHistory = localStorage.getItem('deepseek_chat_history');
         if (savedHistory) {
             chatHistory = JSON.parse(savedHistory).filter(m => m.role !== 'system');
+            hasUserChatted = chatHistory.some(m => m.role === 'user');
         }
     } catch (e) {
         chatHistory = [];
@@ -621,6 +635,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     }
 
     function saveChatHistory() {
+        if (!hasUserChatted) return;
         try {
             localStorage.setItem('deepseek_chat_history', JSON.stringify(chatHistory));
         } catch (e) {
@@ -633,7 +648,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     }
 
     async function syncConversationToSupabase(firstUserText = "") {
-        // Only sync once the user has actually sent at least one message
+        // Only sync once the user has actually sent a message
         const mappedMessages = chatHistory
             .filter(m => m.role === 'user' || m.role === 'assistant')
             .map(m => ({
@@ -642,8 +657,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 time: m.time || formatClockTime()
             }));
 
-        const hasUserMessage = mappedMessages.some(m => m.role === 'user');
-        if (!hasUserMessage) return;
+        const userHasSentMessage = hasUserChatted || mappedMessages.some(m => m.role === 'user');
+        if (!userHasSentMessage) return;
 
         try {
             let visitorId = localStorage.getItem('cp_visitor_id');
@@ -695,29 +710,45 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         }
     }
 
+    function buildBubbleElement(msg) {
+        const div = document.createElement('div');
+        div.className = `message ${msg.role === 'assistant' ? 'bot' : 'user'}`;
+        const timeLabel = `<span class="msg-time">${msg.time || formatClockTime()}</span>`;
+
+        let inner = '';
+        if (msg.imageUrl) {
+            inner += `<img src="${msg.imageUrl}" onclick="window.open('${msg.imageUrl}', '_blank')"><span class="msg-body">${formatText(msg.displayCaption || '')}</span>`;
+        } else {
+            inner += `<span class="msg-body">${formatText(msg.content)}</span>`;
+        }
+
+        if (msg.rechooseGalleryUrl) {
+            inner += `<div><a href="${msg.rechooseGalleryUrl}" class="gold-btn">Re-Choose Only One Person</a></div>`;
+        }
+
+        div.innerHTML = inner + timeLabel;
+        return div;
+    }
+
     function renderChatMessages() {
         const chatBox = document.getElementById('chatBox');
         if (!chatBox) return;
         chatBox.innerHTML = '';
+
+        // Show initial welcome prompt on screen without persisting or syncing until user chats
+        if (!hasUserChatted && chatHistory.length === 0) {
+            chatBox.appendChild(buildBubbleElement({
+                role: "assistant",
+                content: INITIAL_WELCOME_MESSAGE,
+                time: formatClockTime()
+            }));
+            scrollToLatestMessage(false);
+            return;
+        }
+
         chatHistory.forEach(msg => {
             if (msg.role === 'system') return;
-            const div = document.createElement('div');
-            div.className = `message ${msg.role === 'assistant' ? 'bot' : 'user'}`;
-            const timeLabel = `<span class="msg-time">${msg.time || formatClockTime()}</span>`;
-
-            let inner = '';
-            if (msg.imageUrl) {
-                inner += `<img src="${msg.imageUrl}" onclick="window.open('${msg.imageUrl}', '_blank')"><span class="msg-body">${formatText(msg.displayCaption || '')}</span>`;
-            } else {
-                inner += `<span class="msg-body">${formatText(msg.content)}</span>`;
-            }
-
-            if (msg.rechooseGalleryUrl) {
-                inner += `<div><a href="${msg.rechooseGalleryUrl}" class="gold-btn">Re-Choose Only One Person</a></div>`;
-            }
-
-            div.innerHTML = inner + timeLabel;
-            chatBox.appendChild(div);
+            chatBox.appendChild(buildBubbleElement(msg));
         });
         scrollToLatestMessage(false);
     }
@@ -725,6 +756,15 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     function checkReturnHandshake() {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('returned') === 'gallery') {
+            hasUserChatted = true;
+            if (chatHistory.length === 0) {
+                chatHistory.push({
+                    role: "assistant",
+                    content: INITIAL_WELCOME_MESSAGE,
+                    time: formatClockTime()
+                });
+            }
+
             const savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]');
             const photoCount = savedImages.length;
             const activePage = localStorage.getItem('pending_category_page') || localStorage.getItem('unlocked_gallery_url') || 'serious_ng.html';
@@ -879,6 +919,17 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
         removeLoadingMessage();
         isSending = true;
+
+        if (!hasUserChatted) {
+            hasUserChatted = true;
+            if (chatHistory.length === 0) {
+                chatHistory.push({
+                    role: "assistant",
+                    content: INITIAL_WELCOME_MESSAGE,
+                    time: formatClockTime()
+                });
+            }
+        }
 
         if (typeof fbq === 'function') {
             fbq('track', 'Contact');
