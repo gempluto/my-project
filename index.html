@@ -93,6 +93,9 @@
             --placeholder-input: #8696a0;
             --icon-color: #8696a0;
             --file-preview-bg: #1f2c34;
+            --gold-1: #d4af37;
+            --gold-2: #aa7c11;
+            --accent: #00a884;
             --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
@@ -169,13 +172,156 @@
         .header-name { font-size: 16px; font-weight: 500; color: var(--text-header); }
         .header-status { font-size: 12px; color: var(--text-status); }
 
-        .verify-overlay { position: fixed; inset: 0; background: var(--bg-container); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
-        .verify-overlay.show { display: flex; }
-        .spinner { width: 50px; height: 50px; border: 4px solid rgba(0, 168, 132, 0.2); border-top-color: #00a884; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .verify-title { font-size: 18px; font-weight: 600; color: var(--text-header); margin-bottom: 8px; }
-        .verify-subtitle { font-size: 13px; color: var(--text-status); line-height: 1.4; max-width: 320px; }
+        /* Stage Panels: Payment Upload, Tier Selection, Gallery Hold, and Chat */
+        .stage-panel {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 20px 16px 28px;
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            background-color: var(--bg-chat);
+            background-image: radial-gradient(circle, rgba(255,255,255,var(--pattern-opacity)) 1px, transparent 1px);
+            background-size: 24px 24px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .stage-panel.active {
+            display: flex;
+        }
 
+        .card {
+            background: var(--bg-bot-msg);
+            border: 1px solid var(--border-container);
+            border-radius: 14px;
+            padding: 18px 16px;
+        }
+
+        .prompt-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-header);
+            margin-bottom: 14px;
+            line-height: 1.35;
+        }
+
+        .upload-dropzone {
+            border: 2px dashed rgba(212, 175, 55, 0.55);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 14px;
+            padding: 28px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .upload-dropzone:active {
+            border-color: var(--gold-1);
+            background: rgba(212, 175, 55, 0.08);
+        }
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(0, 168, 132, 0.16);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .upload-cta {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-header);
+        }
+        .upload-sub {
+            font-size: 12.5px;
+            color: var(--text-status);
+        }
+
+        .status-banner {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .status-banner.show { display: block; }
+        .status-banner.success {
+            background: rgba(0, 168, 132, 0.18);
+            border: 1px solid rgba(0, 168, 132, 0.5);
+            color: #4ade80;
+        }
+        .status-banner.error {
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+        }
+        .status-banner.info {
+            background: rgba(212, 175, 55, 0.14);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            color: #f3d26a;
+        }
+
+        .option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            background: var(--bg-input-wrapper);
+            color: var(--text-header);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.12s, background 0.15s;
+        }
+        .option-btn:active {
+            transform: scale(0.99);
+            background: rgba(212, 175, 55, 0.16);
+        }
+        .option-badge {
+            font-size: 12px;
+            color: #000;
+            background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-weight: 800;
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 100%);
+            color: #000000;
+            padding: 14px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 800;
+            display: block;
+            width: 100%;
+            text-align: center;
+            font-size: 15px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+        }
+
+        /* Chat Box (Shown after selecting a match from gallery) */
         .chat-box {
             flex: 1;
             min-height: 0;
@@ -185,9 +331,6 @@
             flex-direction: column;
             justify-content: flex-start;
             gap: 6px;
-            background-color: var(--bg-chat);
-            background-image: radial-gradient(circle, rgba(255,255,255,var(--pattern-opacity)) 1px, transparent 1px);
-            background-size: 24px 24px;
             -webkit-overflow-scrolling: touch;
         }
 
@@ -225,9 +368,7 @@
             border-radius: 13px;
         }
 
-        .msg-body {
-            display: inline;
-        }
+        .msg-body { display: inline; }
 
         .msg-time {
             float: right;
@@ -249,34 +390,122 @@
             cursor: pointer;
         }
 
-        .persistent-btn-area { display: none; padding: 12px 16px; background: var(--bg-input-area); border-top: 1.5px solid #D4AF37; text-align: center; flex-shrink: 0; }
-        .match-gallery-btn { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); color: #000000; padding: 14px; border-radius: 12px; text-decoration: none; font-weight: 800; display: block; width: 100%; font-size: 15px; text-transform: uppercase; box-shadow: 0 2px 10px rgba(212, 175, 55, 0.4); }
+        .copy-btn {
+            background: rgba(0, 168, 132, 0.2);
+            color: var(--accent);
+            padding: 3px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid rgba(0, 168, 132, 0.4);
+            margin: 2px 0;
+            font-size: 13px;
+        }
 
-        .copy-btn { background: rgba(0, 168, 132, 0.2); color: #00a884; padding: 3px 8px; border-radius: 8px; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(0, 168, 132, 0.4); margin: 2px 0; font-size: 13px; }
-
-        #file-preview { display: none; background: var(--file-preview-bg); color: var(--text-bot-msg); padding: 6px 16px; font-size: 13px; border-top: 1px solid var(--border-container); align-items: center; justify-content: space-between; flex-shrink: 0; }
-        #file-preview span { cursor: pointer; color: #f87171; font-weight: bold; }
+        #file-preview {
+            display: none;
+            background: var(--file-preview-bg);
+            color: var(--text-bot-msg);
+            padding: 6px 16px;
+            font-size: 13px;
+            border-top: 1px solid var(--border-container);
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        #file-preview span:last-child { cursor: pointer; color: #f87171; font-weight: bold; }
 
         .input-area {
             background: var(--bg-input-area);
             padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-            display: flex;
+            display: none;
             align-items: center;
             gap: 8px;
             min-height: 62px;
             flex-shrink: 0;
             z-index: 20;
         }
-        .input-box-wrapper { flex: 1; background: var(--bg-input-wrapper); border-radius: 22px; display: flex; align-items: center; padding: 0 14px; gap: 8px; }
-        input[type="text"] { flex: 1; background: transparent; border: none; outline: none; color: var(--text-input); font-size: 16px; padding: 10px 0; -webkit-appearance: none; }
+        .input-area.active { display: flex; }
+
+        .input-box-wrapper {
+            flex: 1;
+            background: var(--bg-input-wrapper);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            gap: 8px;
+        }
+        input[type="text"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-input);
+            font-size: 16px;
+            padding: 10px 0;
+            -webkit-appearance: none;
+        }
         input[type="text"]::placeholder { color: var(--placeholder-input); }
-        .whatsapp-icon-btn { background: none; border: none; color: var(--icon-color); cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; padding: 4px; }
-        
-        .mic-send-btn { background: #00a884; color: #ffffff; border: none; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; flex-shrink: 0; transition: background 0.2s; touch-action: manipulation; }
+        .whatsapp-icon-btn {
+            background: none;
+            border: none;
+            color: var(--icon-color);
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        .mic-send-btn {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            flex-shrink: 0;
+            transition: background 0.2s;
+            touch-action: manipulation;
+        }
         .mic-send-btn.recording { background: #ef4444; color: white; animation: pulse 1.5s infinite; }
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
 
-        .input-area.disabled { opacity: 0.4; pointer-events: none; }
+        .verify-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 20, 26, 0.94);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+        }
+        .verify-overlay.show { display: flex; }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(0, 168, 132, 0.2);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 18px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .verify-title { font-size: 18px; font-weight: 700; color: var(--text-header); margin-bottom: 8px; }
+        .verify-subtitle { font-size: 13.5px; color: var(--text-status); line-height: 1.45; max-width: 320px; }
     </style>
 </head>
 <body>
@@ -292,10 +521,47 @@
         </div>
     </div>
 
-    <div id="chatBox" class="chat-box"></div>
-    
-    <div id="persistentButtonArea" class="persistent-btn-area">
-        <a id="persistentLinkBtn" href="#" class="match-gallery-btn">Click Here to Open Match Gallery</a>
+    <!-- STAGE 1: First Screen - Proof of Payment Upload -->
+    <div id="paymentStage" class="stage-panel">
+        <div class="card">
+            <div class="prompt-title">Please upload your proof of payment below</div>
+
+            <input type="file" id="proofFileInput" accept="image/*" style="display: none;" onchange="handleProofUpload(this)" />
+
+            <div class="upload-dropzone" onclick="document.getElementById('proofFileInput').click()">
+                <div class="upload-icon">+</div>
+                <div class="upload-cta" id="proofUploadLabel">Tap here to select and upload proof of payment</div>
+                <div class="upload-sub">Automatic verification starts immediately after upload</div>
+            </div>
+        </div>
+
+        <div id="paymentStatusBanner" class="status-banner"></div>
+    </div>
+
+    <!-- STAGE 2: Choose Connection Matching Paid Amount (when multiple connections share the same price) -->
+    <div id="chooseConnectionStage" class="stage-panel">
+        <div class="card">
+            <div id="paymentSuccessBadge" class="status-banner success show" style="margin-bottom: 14px;">Successful — Proof of payment verified.</div>
+            <div class="prompt-title" id="choosePromptTitle">Choose the connection you paid for:</div>
+            <div id="matchingOptionsList" class="option-list"></div>
+        </div>
+    </div>
+
+    <!-- STAGE 3: Locked Gallery Screen (stays here until user selects a match and returns) -->
+    <div id="galleryHoldStage" class="stage-panel">
+        <div class="card">
+            <div class="status-banner success show" style="margin-bottom: 14px;">Successful — Your gallery is unlocked.</div>
+            <div class="prompt-title" id="galleryHoldTitle">Open your gallery and select the person you are interested in.</div>
+            <p style="font-size: 13.5px; color: var(--text-status); margin-bottom: 16px; line-height: 1.45;">
+                Once you pick your match in the gallery, you will be brought straight to the chat screen.
+            </p>
+            <a id="openGalleryDirectBtn" href="#" class="gold-btn">Open Gallery</a>
+        </div>
+    </div>
+
+    <!-- STAGE 4: Normal Chatting Screen (unlocked after selecting a match from gallery) -->
+    <div id="chatStage" class="stage-panel" style="padding: 0; gap: 0;">
+        <div id="chatBox" class="chat-box"></div>
     </div>
 
     <div id="file-preview">
@@ -325,8 +591,8 @@
 
 <div id="verifyOverlay" class="verify-overlay">
     <div class="spinner"></div>
-    <div class="verify-title">Verifying Connection...</div>
-    <div class="verify-subtitle">Please wait while our system submits your photo and verifies availability with your match.</div>
+    <div class="verify-title" id="verifyTitle">Verifying Proof of Payment...</div>
+    <div class="verify-subtitle" id="verifySubtitle">Extracting receipt details and verifying payment amount...</div>
 </div>
 
 <script>
@@ -337,11 +603,274 @@
     const SUPABASE_URL = "https://eupaqmrilobhvmbpvpuw.supabase.co";
     const SUPABASE_KEY = "sb_publishable_PjtLrDn-bHNoz9hm5FM_yQ_LI8NUxrU";
 
-    const WELCOME_MSG_1 = `This is all the connection we offer: sugar mommy or sugar daddy, hookup girls group, sex video call, friends with benefits, sex video and sex tape group, serious relationship in Nigeria, serious relationship outside Nigeria, and get paid chatting with rich people abroad.
+    // Complete quotation pricing and routing
+    const CONNECTIONS_BY_PRICE = {
+        1000: [
+            { name: "Sex video call", page: "media_exchange.html" },
+            { name: "Friends with benefits", page: "media_exchange.html" },
+            { name: "Sex video and sex tape group", page: "media_exchange.html" },
+            { name: "Serious relationship in Nigeria", page: "serious_ng.html" }
+        ],
+        1500: [
+            { name: "Hookup girls group", page: "media_exchange.html" }
+        ],
+        2000: [
+            { name: "Sugar mommy or Sugar daddy", page: "sugar_mommy.html" }
+        ],
+        5000: [
+            { name: "Serious relationship outside Nigeria", page: "serious_int.html" }
+        ],
+        8000: [
+            { name: "Get paid for chatting with rich people", page: "paid_chat.html" }
+        ]
+    };
 
-So please tell me your name and where you are living in?`;
+    let chatHistory = [];
+    try {
+        const savedHistory = localStorage.getItem('deepseek_chat_history');
+        if (savedHistory) {
+            chatHistory = JSON.parse(savedHistory).filter(m => m.role !== 'system');
+        }
+    } catch (e) {
+        chatHistory = [];
+    }
 
-    let welcomeTimer1 = null;
+    let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
+    let isSending = false;
+    let isVerifyingPayment = false;
+
+    function setStage(stageName) {
+        localStorage.setItem('cp_current_stage', stageName);
+
+        const panels = {
+            payment: document.getElementById('paymentStage'),
+            choose: document.getElementById('chooseConnectionStage'),
+            gallery: document.getElementById('galleryHoldStage'),
+            chat: document.getElementById('chatStage')
+        };
+
+        Object.values(panels).forEach(p => {
+            if (p) p.classList.remove('active');
+        });
+
+        const inputAreaBox = document.getElementById('inputAreaBox');
+        if (inputAreaBox) inputAreaBox.classList.remove('active');
+
+        if (stageName === 'chat') {
+            panels.chat.classList.add('active');
+            if (inputAreaBox) inputAreaBox.classList.add('active');
+            renderChatMessages();
+        } else if (stageName === 'gallery') {
+            panels.gallery.classList.add('active');
+            syncGalleryHoldUI();
+        } else if (stageName === 'choose') {
+            panels.choose.classList.add('active');
+            renderMatchingConnections();
+        } else {
+            panels.payment.classList.add('active');
+        }
+        syncViewportHeight();
+    }
+
+    function syncGalleryHoldUI() {
+        const url = localStorage.getItem('unlocked_gallery_url') || 'serious_ng.html';
+        const name = localStorage.getItem('unlocked_gallery_name') || 'Match Gallery';
+        const btn = document.getElementById('openGalleryDirectBtn');
+        const title = document.getElementById('galleryHoldTitle');
+        if (btn) btn.href = url;
+        if (title) title.textContent = `Open ${name} and select the person you are interested in.`;
+    }
+
+    function enterGallery(conn) {
+        localStorage.setItem('membership_fee_paid', 'true');
+        localStorage.setItem('unlocked_gallery_url', conn.page);
+        localStorage.setItem('unlocked_gallery_name', conn.name);
+        localStorage.setItem('pending_category_page', conn.page);
+        localStorage.setItem('pending_category_name', conn.name);
+        setStage('gallery');
+        window.location.href = conn.page;
+    }
+
+    function renderMatchingConnections() {
+        const listEl = document.getElementById('matchingOptionsList');
+        const titleEl = document.getElementById('choosePromptTitle');
+        if (!listEl) return;
+
+        const paidAmount = Number(localStorage.getItem('verified_paid_amount') || 0);
+        const matches = CONNECTIONS_BY_PRICE[paidAmount] || [];
+
+        if (titleEl) {
+            titleEl.textContent = paidAmount
+                ? `You paid ₦${paidAmount.toLocaleString()}. Choose the connection you paid for:`
+                : "Choose the connection you paid for:";
+        }
+
+        listEl.innerHTML = '';
+        matches.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn';
+            btn.innerHTML = `<span>${item.name}</span><span class="option-badge">OPEN</span>`;
+            btn.onclick = () => enterGallery(item);
+            listEl.appendChild(btn);
+        });
+    }
+
+    function showBanner(type, text) {
+        const banner = document.getElementById('paymentStatusBanner');
+        if (!banner) return;
+        banner.className = `status-banner show ${type}`;
+        banner.textContent = text;
+    }
+
+    function extractAmountFromText(text) {
+        if (!text) return null;
+        const knownAmounts = Object.keys(CONNECTIONS_BY_PRICE).map(Number).sort((a, b) => b - a);
+        const normalized = text.replace(/,/g, '');
+
+        // Look for explicit currency / amount patterns first
+        const currencyMatches = [...normalized.matchAll(/(?:NGN|₦|N)\s*([0-9]{3,6})(?:\.\d{1,2})?/gi)];
+        for (const m of currencyMatches) {
+            const val = parseInt(m[1], 10);
+            if (CONNECTIONS_BY_PRICE[val]) return val;
+        }
+
+        // Check against configured amounts
+        for (const amt of knownAmounts) {
+            const regex = new RegExp(`\\b${amt}(?:\\.00)?\\b`);
+            if (regex.test(normalized)) {
+                return amt;
+            }
+        }
+        return null;
+    }
+
+    function extractReceiptNumber(text) {
+        if (!text) return null;
+        const patterns = [
+            /(?:Transaction\s*No\.?|Session\s*ID|Ref\s*No\.?|Txn\s*ID|Reference)\s*[:\s]*([A-Za-z0-9]{10,35})/i,
+            /\b(202\d{10,25})\b/,
+            /\b([0-9]{15,30})\b/
+        ];
+        for (const pattern of patterns) {
+            const match = text.match(pattern);
+            if (match && match[1]) return match[1].trim();
+        }
+        return null;
+    }
+
+    async function verifyProofWithAIOrBackend(ocrText, file) {
+        // Check backend /api/chat if available for AI receipt validation
+        try {
+            const formData = new FormData();
+            formData.append('eventType', 'verify_payment_proof');
+            formData.append('ocrText', ocrText);
+            if (file) formData.append('proof', file);
+
+            const res = await fetch(BACKEND_CHAT_URL, {
+                method: 'POST',
+                body: formData
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                if (typeof data.valid === 'boolean') {
+                    return {
+                        valid: data.valid,
+                        amount: data.amount ? Number(data.amount) : extractAmountFromText(ocrText),
+                        reason: data.reason || ''
+                    };
+                }
+            }
+        } catch (_) {
+            // Fallback to OCR + amount extraction below
+        }
+
+        const detectedAmount = extractAmountFromText(ocrText);
+        const hasPaymentKeywords = /(transfer|payment|paid|successful|approved|debit|credit|session|ref|amount|ngn|naira)/i.test(ocrText);
+        const isValid = Boolean(detectedAmount && CONNECTIONS_BY_PRICE[detectedAmount] && (hasPaymentKeywords || ocrText.trim().length > 15));
+
+        return {
+            valid: isValid,
+            amount: detectedAmount,
+            reason: isValid ? '' : 'Could not confirm a valid payment amount from the uploaded image.'
+        };
+    }
+
+    async function handleProofUpload(input) {
+        const file = input.files && input.files[0];
+        if (!file || isVerifyingPayment) return;
+
+        isVerifyingPayment = true;
+        const label = document.getElementById('proofUploadLabel');
+        if (label) label.textContent = file.name;
+
+        const overlay = document.getElementById('verifyOverlay');
+        const verifyTitle = document.getElementById('verifyTitle');
+        const verifySubtitle = document.getElementById('verifySubtitle');
+        if (verifyTitle) verifyTitle.textContent = 'Verifying Proof of Payment...';
+        if (verifySubtitle) verifySubtitle.textContent = 'Extracting details from your upload and checking payment validity...';
+        if (overlay) overlay.classList.add('show');
+
+        try {
+            let extractedText = '';
+            if (typeof Tesseract !== 'undefined') {
+                const ocrResult = await Tesseract.recognize(file, 'eng');
+                extractedText = (ocrResult && ocrResult.data && ocrResult.data.text) ? ocrResult.data.text : '';
+            }
+
+            const receiptNo = extractReceiptNumber(extractedText);
+            if (receiptNo && usedReceiptNumbers.includes(receiptNo)) {
+                if (overlay) overlay.classList.remove('show');
+                showBanner('error', 'This receipt has already been used. Please upload a valid new proof of payment.');
+                input.value = '';
+                isVerifyingPayment = false;
+                return;
+            }
+
+            const verification = await verifyProofWithAIOrBackend(extractedText, file);
+
+            if (!verification.valid || !verification.amount || !CONNECTIONS_BY_PRICE[verification.amount]) {
+                if (overlay) overlay.classList.remove('show');
+                showBanner('error', verification.reason || 'Proof of payment could not be verified. Please upload a clear payment screenshot.');
+                input.value = '';
+                isVerifyingPayment = false;
+                return;
+            }
+
+            if (receiptNo) {
+                usedReceiptNumbers.push(receiptNo);
+                localStorage.setItem('used_receipt_numbers', JSON.stringify(usedReceiptNumbers));
+            }
+
+            const amount = verification.amount;
+            localStorage.setItem('verified_paid_amount', String(amount));
+
+            if (typeof fbq === 'function') {
+                fbq('track', 'Purchase', { value: amount, currency: 'NGN' });
+            }
+
+            if (verifyTitle) verifyTitle.textContent = 'Successful';
+            if (verifySubtitle) verifySubtitle.textContent = `Payment of ₦${amount.toLocaleString()} verified.`;
+
+            setTimeout(() => {
+                if (overlay) overlay.classList.remove('show');
+                const matchedConnections = CONNECTIONS_BY_PRICE[amount];
+
+                if (matchedConnections.length === 1) {
+                    enterGallery(matchedConnections[0]);
+                } else {
+                    setStage('choose');
+                }
+                isVerifyingPayment = false;
+            }, 700);
+        } catch (err) {
+            if (overlay) overlay.classList.remove('show');
+            showBanner('error', 'Error reading proof of payment. Please try uploading again.');
+            input.value = '';
+            isVerifyingPayment = false;
+        }
+    }
 
     function scrollToLatestMessage(smooth = false) {
         const chatBox = document.getElementById('chatBox');
@@ -387,37 +916,17 @@ So please tell me your name and where you are living in?`;
         return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
     }
 
-    let chatHistory = [];
-    try {
-        const savedHistory = localStorage.getItem('deepseek_chat_history');
-        if (savedHistory) {
-            chatHistory = JSON.parse(savedHistory).filter(m => m.role !== 'system');
+    function saveChatHistory() {
+        try {
+            localStorage.setItem('deepseek_chat_history', JSON.stringify(chatHistory));
+        } catch (e) {
+            console.error('Storage error:', e);
         }
-    } catch (e) {
-        chatHistory = [];
     }
 
-    const hasOldPreVerifiedIntro =
-        Array.isArray(chatHistory) &&
-        chatHistory.length >= 1 &&
-        typeof chatHistory[0]?.content === 'string' &&
-        chatHistory[0].content.startsWith('My Membership ID is');
-
-    if (hasOldPreVerifiedIntro) {
-        localStorage.removeItem('membership_fee_paid');
-        localStorage.removeItem('gallery_selection_completed');
-        localStorage.removeItem('unlocked_gallery_url');
-        localStorage.removeItem('unlocked_gallery_name');
-        localStorage.removeItem('pending_category_page');
-        localStorage.removeItem('pending_category_name');
-        chatHistory = [];
-        saveChatHistory();
+    function stripAsterisks(str) {
+        return str ? str.replace(/\*/g, '') : '';
     }
-
-    let pendingCategoryPage = localStorage.getItem('pending_category_page') || '';
-    let pendingCategoryName = localStorage.getItem('pending_category_name') || '';
-    let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
-    let isSending = false;
 
     async function syncConversationToSupabase(firstUserText = "") {
         try {
@@ -478,65 +987,16 @@ So please tell me your name and where you are living in?`;
         }
     }
 
-    function startAutoWelcomeSequence() {
-        if (welcomeTimer1) clearTimeout(welcomeTimer1);
-
-        const headerStatus = document.getElementById('headerStatus');
-        if (headerStatus) headerStatus.textContent = 'typing...';
-        appendLoadingMessage('Typing...');
-
-        welcomeTimer1 = setTimeout(async () => {
-            removeLoadingMessage();
-            if (headerStatus) headerStatus.textContent = 'online';
-
-            if (chatHistory.length === 0) {
-                chatHistory.push({
-                    role: "assistant",
-                    content: WELCOME_MSG_1,
-                    time: formatClockTime()
-                });
-                saveChatHistory();
-                renderChatMessages();
-                await syncConversationToSupabase("Opened website");
-            }
-        }, 600);
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-        syncViewportHeight();
-        loadChatHistory();
-        checkPersistentButtonState();
-        checkReturnHandshake();
-        initSpeechRecognition();
-
-        if (chatHistory.length === 0) {
-            startAutoWelcomeSequence();
-        }
-    });
-
-    function loadChatHistory() { renderChatMessages(); }
-
-    function saveChatHistory() {
-        try {
-            localStorage.setItem('deepseek_chat_history', JSON.stringify(chatHistory));
-        } catch (e) {
-            console.error('Storage error:', e);
-        }
-    }
-
-    function stripAsterisks(str) {
-        return str ? str.replace(/\*/g, '') : '';
-    }
-
     function renderChatMessages() {
         const chatBox = document.getElementById('chatBox');
+        if (!chatBox) return;
         chatBox.innerHTML = '';
         chatHistory.forEach(msg => {
             if (msg.role === 'system') return;
             const div = document.createElement('div');
             div.className = `message ${msg.role === 'assistant' ? 'bot' : 'user'}`;
             const timeLabel = `<span class="msg-time">${msg.time || formatClockTime()}</span>`;
-            
+
             if (msg.imageUrl) {
                 div.innerHTML = `<img src="${msg.imageUrl}" onclick="window.open('${msg.imageUrl}', '_blank')"><span class="msg-body">${formatText(msg.displayCaption || '')}</span>${timeLabel}`;
             } else {
@@ -548,40 +1008,13 @@ So please tell me your name and where you are living in?`;
         scrollToLatestMessage(false);
     }
 
-    function checkPersistentButtonState() {
-        const isPaid = localStorage.getItem('membership_fee_paid') === 'true';
-        const galleryCompleted = localStorage.getItem('gallery_selection_completed') === 'true';
-        const savedUrl = localStorage.getItem('unlocked_gallery_url') || pendingCategoryPage;
-        const savedName = localStorage.getItem('unlocked_gallery_name') || pendingCategoryName;
-        
-        const area = document.getElementById('persistentButtonArea');
-        const btn = document.getElementById('persistentLinkBtn');
-        const inputAreaBox = document.getElementById('inputAreaBox');
-
-        if (galleryCompleted || window.location.search.includes('returned=gallery')) {
-            area.style.display = 'none';
-            inputAreaBox.classList.remove('disabled');
-            return;
-        }
-
-        if (isPaid && savedUrl) {
-            btn.href = savedUrl;
-            btn.innerText = `Click Here to Open ${savedName || 'Match'} Gallery`;
-            area.style.display = 'block';
-            inputAreaBox.classList.add('disabled');
-        } else {
-            area.style.display = 'none';
-            inputAreaBox.classList.remove('disabled');
-        }
-    }
-
     function checkReturnHandshake() {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('returned') === 'gallery') {
             localStorage.setItem('gallery_selection_completed', 'true');
             const savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]');
             const photoCount = savedImages.length;
-            
+
             if (savedImages.length > 0) {
                 savedImages.forEach(imgUrl => {
                     chatHistory.push({
@@ -595,24 +1028,21 @@ So please tell me your name and where you are living in?`;
                 localStorage.removeItem('pending_match_images');
             }
 
-            const activeCat = localStorage.getItem('pending_category_name') || 'Serious Relationship in Nigeria';
+            const activeCat = localStorage.getItem('pending_category_name') || localStorage.getItem('unlocked_gallery_name') || 'Match';
             saveChatHistory();
             syncConversationToSupabase("Selected match from gallery");
             window.history.replaceState({}, document.title, window.location.pathname);
-            
-            const inputAreaBox = document.getElementById('inputAreaBox');
-            if (inputAreaBox) inputAreaBox.classList.remove('disabled');
-            const area = document.getElementById('persistentButtonArea');
-            if (area) {
-                area.style.display = 'none';
-            }
 
+            setStage('chat');
+            appendLoadingMessage('Typing...');
             triggerDeepSeekResponse({
                 eventType: "gallery_return",
                 activeCategory: activeCat,
                 photoCount: photoCount
             });
+            return true;
         }
+        return false;
     }
 
     function handleFileSelect(input) {
@@ -633,7 +1063,7 @@ So please tell me your name and where you are living in?`;
         const text = document.getElementById('messageInput').value.trim();
         const file = document.getElementById('fileInput').files[0];
         const btn = document.getElementById('mainActionBtn');
-        
+
         if (text || file) {
             btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`;
         } else if (!isRecording) {
@@ -675,8 +1105,6 @@ So please tell me your name and where you are living in?`;
     function startSpeechRecognition() {
         if (recognition && !isRecording) {
             try { recognition.start(); } catch (e) { isRecording = false; actionBtn.classList.remove('recording'); }
-        } else if (!recognition) {
-            alert("Speech recognition is not supported on this browser.");
         }
     }
 
@@ -709,20 +1137,6 @@ So please tell me your name and where you are living in?`;
         setTimeout(() => scrollToLatestMessage(false), 320);
     });
 
-    function extractReceiptNumber(text) {
-        if (!text) return null;
-        const patterns = [
-            /(?:Transaction\s*No\.?|Session\s*ID|Ref\s*No\.?|Txn\s*ID|Reference)\s*[:\s]*([A-Za-z0-9]{10,35})/i,
-            /\b(202\d{10,25})\b/,
-            /\b([0-9]{15,30})\b/
-        ];
-        for (let pattern of patterns) {
-            const match = text.match(pattern);
-            if (match && match[1]) return match[1].trim();
-        }
-        return null;
-    }
-
     async function sendMessage() {
         if (isSending) return;
 
@@ -733,44 +1147,19 @@ So please tell me your name and where you are living in?`;
 
         if (!text && !file) return;
 
-        if (welcomeTimer1) clearTimeout(welcomeTimer1);
         removeLoadingMessage();
-
-        if (!file && (text.toLowerCase() === 'reset' || text === '3334')) {
-            textInput.value = '';
-            toggleInputButton();
-            localStorage.removeItem('cp_visitor_id');
-            localStorage.removeItem('cp_visitor_name');
-            localStorage.removeItem('membership_fee_paid');
-            localStorage.removeItem('gallery_selection_completed');
-            localStorage.removeItem('unlocked_gallery_url');
-            localStorage.removeItem('unlocked_gallery_name');
-            localStorage.removeItem('pending_category_page');
-            localStorage.removeItem('pending_category_name');
-            pendingCategoryPage = '';
-            pendingCategoryName = '';
-            chatHistory = [];
-            saveChatHistory();
-            renderChatMessages();
-            checkPersistentButtonState();
-            startAutoWelcomeSequence();
-            return;
-        }
-
         isSending = true;
 
-        // Track real visitor message submission in Meta Pixel
         if (typeof fbq === 'function') {
             fbq('track', 'Contact');
         }
 
         let apiUserPayload = text || "Uploaded image/receipt";
-        let displayObj = { role: "user", content: text, time: formatClockTime() };
+        const displayObj = { role: "user", content: text, time: formatClockTime() };
         const attachedFile = file;
 
         if (attachedFile && attachedFile.type.startsWith('image/')) {
-            const imgUrl = URL.createObjectURL(attachedFile);
-            displayObj.imageUrl = imgUrl;
+            displayObj.imageUrl = URL.createObjectURL(attachedFile);
             displayObj.displayCaption = text || "Sent a photo";
         }
 
@@ -790,27 +1179,11 @@ So please tell me your name and where you are living in?`;
         if (attachedFile && attachedFile.type.startsWith('image/')) {
             appendLoadingMessage('Typing...');
             try {
-                const ocrResult = await Tesseract.recognize(attachedFile, 'eng');
-                const extractedText = ocrResult.data.text;
-                apiUserPayload += ` [Backend OCR Extracted Text: ${extractedText}]`;
-
-                const receiptNo = extractReceiptNumber(extractedText);
-                if (receiptNo) {
-                    if (usedReceiptNumbers.includes(receiptNo)) {
-                        removeLoadingMessage();
-                        const duplicateMsg = "This receipt has already been used by a different user. Please make your payment and send a valid receipt.";
-                        chatHistory.push({ role: "assistant", content: duplicateMsg, time: formatClockTime() });
-                        saveChatHistory();
-                        await syncConversationToSupabase();
-                        renderChatMessages();
-                        isSending = false;
-                        return;
-                    } else {
-                        usedReceiptNumbers.push(receiptNo);
-                        localStorage.setItem('used_receipt_numbers', JSON.stringify(usedReceiptNumbers));
-                    }
+                if (typeof Tesseract !== 'undefined') {
+                    const ocrResult = await Tesseract.recognize(attachedFile, 'eng');
+                    apiUserPayload += ` [Backend OCR Extracted Text: ${ocrResult.data.text}]`;
                 }
-            } catch(e) {
+            } catch (e) {
                 apiUserPayload += ` [Backend Image Uploaded]`;
             }
             chatHistory[chatHistory.length - 1].content = apiUserPayload;
@@ -822,22 +1195,24 @@ So please tell me your name and where you are living in?`;
         if (isPersonalPhotoSubmission) {
             removeLoadingMessage();
             isSending = false;
-            
+
             const verifyOverlay = document.getElementById('verifyOverlay');
-            verifyOverlay.classList.add('show');
+            const verifyTitle = document.getElementById('verifyTitle');
+            const verifySubtitle = document.getElementById('verifySubtitle');
+            if (verifyTitle) verifyTitle.textContent = 'Verifying Connection...';
+            if (verifySubtitle) verifySubtitle.textContent = 'Please wait while our system submits your photo and verifies availability with your match.';
+            if (verifyOverlay) verifyOverlay.classList.add('show');
 
             const randomWaitTime = Math.floor(Math.random() * (50000 - 10000 + 1)) + 10000;
-
             setTimeout(() => {
-                verifyOverlay.classList.remove('show');
-                const activeCat = localStorage.getItem('pending_category_name') || 'Serious Relationship in Nigeria';
+                if (verifyOverlay) verifyOverlay.classList.remove('show');
+                const activeCat = localStorage.getItem('pending_category_name') || localStorage.getItem('unlocked_gallery_name') || 'Match';
                 appendLoadingMessage('Typing...');
                 triggerDeepSeekResponse({
                     eventType: "photo_approved",
                     activeCategory: activeCat
                 });
             }, randomWaitTime);
-
             return;
         }
 
@@ -889,36 +1264,14 @@ So please tell me your name and where you are living in?`;
             let reply = data.choices && data.choices[0] && data.choices[0].message
                 ? data.choices[0].message.content
                 : "No reply received from server.";
-            
-            let shouldUnlockButton = false;
-            if (reply.includes('[PAYMENT_VERIFIED_UNLOCK]')) {
-                shouldUnlockButton = true;
-                reply = reply.replace('[PAYMENT_VERIFIED_UNLOCK]', '');
-            }
 
-            let shouldShowChangeButton = false;
-            if (reply.includes('[SHOW_CHANGE_MATCH_BUTTON]')) {
-                shouldShowChangeButton = true;
-                reply = reply.replace('[SHOW_CHANGE_MATCH_BUTTON]', '');
-            }
-
+            reply = reply.replace('[PAYMENT_VERIFIED_UNLOCK]', '').replace('[SHOW_CHANGE_MATCH_BUTTON]', '');
             reply = stripAsterisks(reply);
 
             chatHistory.push({ role: "assistant", content: reply, time: formatClockTime() });
             saveChatHistory();
             await syncConversationToSupabase();
             renderChatMessages();
-
-            trackCategoryChoice(reply, chatHistory[chatHistory.length - 2]?.content || '');
-
-            if (shouldUnlockButton && pendingCategoryPage) {
-                unlockGalleryButton();
-            }
-
-            if (shouldShowChangeButton && pendingCategoryPage) {
-                showChangeMatchButton();
-            }
-
         } catch (err) {
             removeLoadingMessage();
             const errText = err && err.message ? err.message : "Network connection error. Please try again.";
@@ -931,66 +1284,10 @@ So please tell me your name and where you are living in?`;
         }
     }
 
-    function trackCategoryChoice(botReply, userMsg) {
-        const raw = (botReply + " " + userMsg).toLowerCase();
-        const routes = [
-            { match: ["sugar", "mommy", "daddy", "2000"], page: "sugar_mommy.html", title: "VIP Lounge" },
-            { match: ["chat", "rich people abroad", "8000"], page: "paid_chat.html", title: "Global Chat" },
-            { match: ["outside nigeria", "5000"], page: "serious_int.html", title: "Intl Matches" },
-            { match: ["hookup", "benefit", "video call", "tape", "1500", "1000"], page: "media_exchange.html", title: "Private Room" },
-            { match: ["relationship in nigeria", "serious relationship in nigeria"], page: "serious_ng.html", title: "Local Matches" }
-        ];
-
-        for (const item of routes) {
-            if (item.match.some(term => raw.includes(term))) {
-                pendingCategoryPage = item.page;
-                pendingCategoryName = item.title;
-                break;
-            }
-        }
-
-        if (pendingCategoryPage) {
-            localStorage.setItem("pending_category_page", pendingCategoryPage);
-            localStorage.setItem("pending_category_name", pendingCategoryName);
-        }
-    }
-
-    function unlockGalleryButton() {
-        if (!pendingCategoryPage) return;
-        localStorage.setItem('membership_fee_paid', 'true');
-        localStorage.setItem('unlocked_gallery_url', pendingCategoryPage);
-        localStorage.setItem('unlocked_gallery_name', pendingCategoryName);
-        
-        const area = document.getElementById('persistentButtonArea');
-        const btn = document.getElementById('persistentLinkBtn');
-        const inputAreaBox = document.getElementById('inputAreaBox');
-
-        btn.href = pendingCategoryPage;
-        btn.innerText = `Click Here to Open ${pendingCategoryName} Gallery`;
-        area.style.display = 'block';
-        inputAreaBox.classList.add('disabled');
-    }
-
-    function showChangeMatchButton() {
-        if (!pendingCategoryPage) return;
-        const savedUrl = localStorage.getItem('unlocked_gallery_url') || pendingCategoryPage;
-        const savedName = localStorage.getItem('unlocked_gallery_name') || 'Match';
-        
-        const area = document.getElementById('persistentButtonArea');
-        const btn = document.getElementById('persistentLinkBtn');
-        const inputAreaBox = document.getElementById('inputAreaBox');
-
-        btn.href = savedUrl;
-        btn.innerText = `Click Here to Open ${savedName} Gallery`;
-        area.style.display = 'block';
-        inputAreaBox.classList.add('disabled');
-    }
-
     function formatText(text) {
         if (!text) return '';
         let html = stripAsterisks(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         html = html.replace(/6765911129/g, `<span class="copy-btn" onclick="copyAccount('6765911129', this)">6765911129 📋</span>`);
-
         const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+)/g;
         html = html.replace(urlRegex, url => `<a href="${url}" target="_blank">${url}</a>`);
         return html.replace(/\n/g, '<br>');
@@ -1007,6 +1304,7 @@ So please tell me your name and where you are living in?`;
     function appendLoadingMessage(txt = 'Typing...') {
         removeLoadingMessage();
         const chatBox = document.getElementById('chatBox');
+        if (!chatBox) return 'loading-msg';
         const div = document.createElement('div');
         div.className = `message bot loading`;
         div.id = 'loading-msg';
@@ -1020,6 +1318,27 @@ So please tell me your name and where you are living in?`;
         const el = document.getElementById('loading-msg');
         if (el) el.remove();
     }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        syncViewportHeight();
+        initSpeechRecognition();
+
+        if (checkReturnHandshake()) return;
+
+        const gallerySelected = localStorage.getItem('gallery_selection_completed') === 'true';
+        const isPaid = localStorage.getItem('membership_fee_paid') === 'true';
+        const savedStage = localStorage.getItem('cp_current_stage');
+
+        if (gallerySelected) {
+            setStage('chat');
+        } else if (isPaid || savedStage === 'gallery') {
+            setStage('gallery');
+        } else if (savedStage === 'choose') {
+            setStage('choose');
+        } else {
+            setStage('payment');
+        }
+    });
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
