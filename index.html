@@ -410,6 +410,10 @@
             font-size: 13px;
         }
 
+        .rechoose-btn-wrap {
+            margin-top: 10px;
+        }
+
         #file-preview {
             display: none;
             background: var(--file-preview-bg);
@@ -616,6 +620,12 @@
     const TARGET_ACCOUNT_NUMBER = "6765911129";
     const TARGET_BANK_NAME = "Moniepoint MFB";
 
+    const SINGLE_MATCH_ONLY_PAGES = new Set([
+        "sugar_mommy.html",
+        "paid_chat.html",
+        "serious_int.html"
+    ]);
+
     const FULL_SYSTEM_INSTRUCTIONS = `You are an advanced, context-aware AI assistant. Your primary directive is to communicate naturally, matching the user's language, dialect, and code-switching patterns instantly, while accurately tracking their true communication intent.
 
 1. DYNAMIC LANGUAGE ADAPTATION & CODE-SWITCHING
@@ -642,6 +652,8 @@ Always give a response to whatever the user says before asking them any question
 
 TEXT FORMATTING RULE:
 Keep every text response in simple, clear, and plain English. DO NOT use asterisk symbols (*) anywhere in your text. Do not bold words or sentences.
+STRICT NO-CALCULATION DISCLOSURE RULE:
+NEVER reveal, explain, or mention any calculation steps, formulas, multipliers, percentages, discounts, or how any fee is calculated. Never write math formulas or show how you arrived at an amount. Simply ask the user to choose/state the amount they can pay, and once they choose, state only the final amount they will pay along with the payment account details and proceed.
 
 TARGET PAYMENT ACCOUNT (STRICT SINGLE ACCOUNT RULE):
 Use ONLY this account for all payments across all steps:
@@ -716,19 +728,12 @@ Question 5 TRIGGER: Immediately when the user returns after submitting or sendin
 - Base message: "please send a picture of yourself so we can submit it to your match."
 
 Question 6 TRIGGER: User sends their personal picture (after finishing the verification screen timer).
-- STRICT CATEGORY CONNECTION FEE & NEGOTIATION RULES: Look at the active category and the number of pictures/match profiles the user selected from the gallery:
-  - [For Sugar Mommy / Sugar Daddy (sugar_mommy.html / folder: sugar_mommy)]: State that the match has approved interest! Ask how much they can afford to pay for profile verification expenses between ₦4,500 and ₦20,000, and explain the 46x payout multiplier. Provide Moniepoint account (6765911129, Akono Mercy Uka).
-  - [For Get Paid for Chatting with Rich People Abroad (paid_chat.html / folder: paid_chat)]: State that the match has approved interest! Ask how much they can afford between $10 and $40, and explain the 46x payout multiplier. Provide Moniepoint account (6765911129, Akono Mercy Uka).
-  - [For Hookup girls group, Sex video call, Friends with benefits, Sex video and sex tape group (media_exchange.html / folder: media_exchange)]: 
-    - Base connection fee is ₦3,000 per picture. If they select 2 or more pictures, multiply the connection fee by the number of pictures (e.g. 3 pictures × ₦3,000 = ₦9,000).
-    - Negotiation Rule 1: If they say they are unable to pay ₦3,000 (for 1 picture), tell them they can pay ₦2,000.
-    - Negotiation Rule 2: If they complain that the connection fee is too much for multiple pictures (2 or more), take the total multiplied amount and deduct 25% (e.g., 2 pictures × ₦3,000 = ₦6,000 minus 25% = ₦4,500).
-    - Provide Moniepoint account (6765911129, Akono Mercy Uka).
-  - [For Serious Relationship in Nigeria (serious_ng.html / folder: serious_ng) & Serious Relationship Outside Nigeria (serious_int.html / folder: serious_int)]: 
-    - Base connection fee is ₦4,000 per picture. If they select 2 or more pictures, multiply the connection fee by the number of pictures (e.g. 2 pictures × ₦4,000 = ₦8,000).
-    - Negotiation Rule 1: If they say they are unable to pay ₦4,000 (for 1 picture), tell them they can pay ₦3,000.
-    - Negotiation Rule 2: If they complain that the connection fee is too much for multiple pictures (2 or more), take the total multiplied amount and deduct 25% (e.g., 2 pictures × ₦4,000 = ₦8,000 minus 25% = ₦6,000).
-    - Provide Moniepoint account (6765911129, Akono Mercy Uka).
+- STRICT CATEGORY CONNECTION FEE & NEGOTIATION RULES: Look at the active category and the number of pictures/match profiles the user selected from the gallery. NEVER reveal any calculation method, formula, multiplier, or percentage to the user:
+  - [For Sugar Mommy / Sugar Daddy (sugar_mommy.html / folder: sugar_mommy)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee between ₦4,500 and ₦20,000. Once they choose an amount in that range, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation. Only 1 person/picture is allowed.
+  - [For Get Paid for Chatting with Rich People Abroad (paid_chat.html / folder: paid_chat)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee between $10 and $40. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation. Only 1 person/picture is allowed.
+  - [For Serious Relationship Outside Nigeria (serious_int.html / folder: serious_int)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation. Only 1 person/picture is allowed.
+  - [For Hookup girls group, Sex video call, Friends with benefits, Sex video and sex tape group (media_exchange.html / folder: media_exchange)]: Ask the user to choose the amount they can pay for the connection fee. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation or multiplication/discount rules.
+  - [For Serious Relationship in Nigeria (serious_ng.html / folder: serious_ng)]: Ask the user to choose the amount they can pay for the connection fee. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation or multiplication/discount rules.
 
 Question 7 TRIGGER: User sends verified proof of payment for connection fee.
 - Base message: "Final Key Verified. What is your active WhatsApp number for Group Integration?"
@@ -944,7 +949,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const cleanText = (ocrText || "").replace(/\s+/g, " ").trim();
         const lowerText = cleanText.toLowerCase();
 
-        // Reject if no transaction text or numbers are present (e.g., personal photo / wrong image)
         const hasNumbers = /\d/.test(cleanText);
         if (!cleanText || cleanText.length < 10 || !hasNumbers) {
             return {
@@ -956,7 +960,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             };
         }
 
-        // Reject balance / dashboard screenshots
         const isBalanceOrDashboard = /(account\s*balance|available\s*balance|ledger\s*balance|total\s*balance|my\s*cards|quick\s*actions|dashboard)/i.test(cleanText)
             && !/(session\s*id|transaction\s*ref|reference\s*no|receipt|transfer\s*successful|payment\s*successful)/i.test(cleanText);
         if (isBalanceOrDashboard) {
@@ -969,7 +972,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             };
         }
 
-        // Reject pending / unconfirmed transactions
         const isPending = /\b(pending|processing|initiated|in\s*progress|unconfirmed)\b/i.test(cleanText);
         const isSuccessful = /\b(successful|completed|approved|confirmed)\b/i.test(cleanText);
         if (isPending && !isSuccessful) {
@@ -1058,9 +1060,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                     };
                 }
             }
-        } catch (_) {
-            // Fallback to local OCR + account/status/amount verification
-        }
+        } catch (_) {}
 
         return localCheck;
     }
@@ -1276,12 +1276,18 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             div.className = `message ${msg.role === 'assistant' ? 'bot' : 'user'}`;
             const timeLabel = `<span class="msg-time">${msg.time || formatClockTime()}</span>`;
 
+            let inner = '';
             if (msg.imageUrl) {
-                div.innerHTML = `<img src="${msg.imageUrl}" onclick="window.open('${msg.imageUrl}', '_blank')"><span class="msg-body">${formatText(msg.displayCaption || '')}</span>${timeLabel}`;
+                inner += `<img src="${msg.imageUrl}" onclick="window.open('${msg.imageUrl}', '_blank')"><span class="msg-body">${formatText(msg.displayCaption || '')}</span>`;
             } else {
-                div.innerHTML = `<span class="msg-body">${formatText(msg.content)}</span>${timeLabel}`;
+                inner += `<span class="msg-body">${formatText(msg.content)}</span>`;
             }
 
+            if (msg.rechooseGalleryUrl) {
+                inner += `<div class="rechoose-btn-wrap"><a href="${msg.rechooseGalleryUrl}" class="gold-btn">Re-Choose Only One Person</a></div>`;
+            }
+
+            div.innerHTML = inner + timeLabel;
             chatBox.appendChild(div);
         });
         scrollToLatestMessage(false);
@@ -1290,9 +1296,29 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     function checkReturnHandshake() {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('returned') === 'gallery') {
-            localStorage.setItem('gallery_selection_completed', 'true');
             const savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]');
             const photoCount = savedImages.length;
+            const activePage = localStorage.getItem('pending_category_page') || localStorage.getItem('unlocked_gallery_url') || 'serious_ng.html';
+            const activeCat = localStorage.getItem('pending_category_name') || localStorage.getItem('unlocked_gallery_name') || 'Match';
+
+            if (SINGLE_MATCH_ONLY_PAGES.has(activePage) && photoCount > 1) {
+                localStorage.removeItem('pending_match_images');
+                localStorage.setItem('gallery_selection_completed', 'false');
+                const rechooseMsg = `You selected more than one person for ${activeCat}. Please choose only one person.`;
+                chatHistory.push({
+                    role: "assistant",
+                    content: rechooseMsg,
+                    rechooseGalleryUrl: activePage,
+                    time: formatClockTime()
+                });
+                saveChatHistory();
+                syncConversationToSupabase("Selected more than one match");
+                window.history.replaceState({}, document.title, window.location.pathname);
+                setStage('chat');
+                return true;
+            }
+
+            localStorage.setItem('gallery_selection_completed', 'true');
 
             if (savedImages.length > 0) {
                 savedImages.forEach(imgUrl => {
@@ -1307,7 +1333,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 localStorage.removeItem('pending_match_images');
             }
 
-            const activeCat = localStorage.getItem('pending_category_name') || localStorage.getItem('unlocked_gallery_name') || 'Match';
             saveChatHistory();
             syncConversationToSupabase("Selected match from gallery");
             window.history.replaceState({}, document.title, window.location.pathname);
@@ -1456,7 +1481,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const isPersonalPhotoSubmission = attachedFile && (lastBotMsg.includes('picture of yourself') || lastBotMsg.includes('photo of yourself'));
 
         if (isPersonalPhotoSubmission) {
-            // User's Picture: accept without deep text/OCR check
             apiUserPayload = (text ? `${text} ` : "") + "[Image Type: User's Picture — uploaded]";
             chatHistory[chatHistory.length - 1].content = apiUserPayload;
             saveChatHistory();
