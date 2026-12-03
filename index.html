@@ -189,7 +189,7 @@
 
         .message {
             max-width: 82%;
-            padding: 9px 12px 8px;
+            padding: 8px 12px 7px;
             font-size: 14.5px;
             line-height: 1.42;
             word-break: break-word;
@@ -221,11 +221,11 @@
             border-radius: 13px;
         }
 
-        .msg-body { display: block; }
+        .msg-body { display: inline; }
 
         .msg-time {
-            display: block;
-            text-align: right;
+            float: right;
+            margin-left: 10px;
             margin-top: 4px;
             font-size: 11px;
             line-height: 1;
@@ -324,28 +324,25 @@
             border: none;
             color: var(--icon-color);
             cursor: pointer;
-            font-size: 18px;
-            font-weight: 600;
+            font-size: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 4px 6px;
+            padding: 4px;
         }
 
         .mic-send-btn {
             background: var(--accent);
             color: #ffffff;
             border: none;
-            min-width: 44px;
+            width: 42px;
             height: 42px;
-            padding: 0 12px;
-            border-radius: 21px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 14px;
-            font-weight: 700;
+            font-size: 18px;
             flex-shrink: 0;
             transition: background 0.2s;
             touch-action: manipulation;
@@ -397,20 +394,26 @@
 
     <div id="file-preview">
         <span id="file-name">file.png</span>
-        <span onclick="clearFile()">Remove</span>
+        <span onclick="clearFile()">✕ Remove</span>
     </div>
 
     <input type="file" id="fileInput" accept="image/*,application/pdf,.doc,.docx" style="display: none;" onchange="handleFileSelect(this)" />
 
     <div class="input-area" id="inputAreaBox">
-        <button type="button" class="whatsapp-icon-btn" onclick="document.getElementById('fileInput').click()" title="Attach File">+</button>
+        <button class="whatsapp-icon-btn" onclick="document.getElementById('fileInput').click()" title="Attach File">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
 
         <div class="input-box-wrapper">
             <input type="text" id="messageInput" placeholder="Type a message" oninput="toggleInputButton()" />
-            <button type="button" class="whatsapp-icon-btn" onclick="document.getElementById('fileInput').click()" title="Upload Photo">Photo</button>
+            <button class="whatsapp-icon-btn" onclick="document.getElementById('fileInput').click()" title="Camera">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            </button>
         </div>
 
-        <button type="button" class="mic-send-btn" id="mainActionBtn" title="Hold to Record / Tap to Send">Mic</button>
+        <button class="mic-send-btn" id="mainActionBtn" title="Hold to Record / Tap to Send">
+            <svg id="micIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+        </button>
     </div>
 </div>
 
@@ -434,9 +437,24 @@
         "serious_int.html"
     ]);
 
-    const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy. What is your name and which city are you living in?
+    const CONNECTION_OPTIONS = {
+        "1": { label: "Sugar mommy or Sugar daddy", fee: "₦2,000", page: "sugar_mommy.html" },
+        "2": { label: "Hookup girls group", fee: "₦1,500", page: "media_exchange.html" },
+        "3": { label: "Sex video call", fee: "₦1,000", page: "media_exchange.html" },
+        "4": { label: "Friends with benefits", fee: "₦1,000", page: "media_exchange.html" },
+        "5": { label: "Sex video and sex tape group", fee: "₦1,000", page: "media_exchange.html" },
+        "6": { label: "Serious relationship in Nigeria", fee: "₦1,000", page: "serious_ng.html" },
+        "7": { label: "Serious relationship outside Nigeria", fee: "₦5,000", page: "serious_int.html" },
+        "8": { label: "Get paid for chatting with rich people abroad", fee: "₦8,000", page: "paid_chat.html" }
+    };
 
-Choose from all the connections below and tell me which connection you are interested in:
+    const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy. Please answer the two questions below:
+
+1. What is your name and which city are you living in?
+
+
+2. Choose from all the connections below and tell me which connection you are interested in:
+
 1. Sugar mommy or Sugar daddy (₦2000)
 2. Hookup girls group (₦1500)
 3. Sex video call (₦1000)
@@ -471,7 +489,7 @@ If a user asks if you are a bot, an AI, or automated, firmly deny it. Confirm th
 Always give a response to whatever the user says before asking them any questions.
 
 TEXT FORMATTING RULE:
-Keep every text response in simple, clear, and plain English. DO NOT use asterisk symbols (*) anywhere in your text. Do not bold words or sentences. Use blank lines between questions or sections so the question and options are clearly separated and easy to read.
+Keep every text response in simple, clear, and plain English. DO NOT use asterisk symbols (*) anywhere in your text. Do not bold words or sentences.
 STRICT NO-CALCULATION DISCLOSURE RULE:
 NEVER reveal, explain, or mention any calculation steps, formulas, multipliers, percentages, discounts, or how any fee is calculated. Never write math formulas or show how you arrived at an amount. Simply ask the user to choose/state the amount they can pay, and once they choose, state only the final amount they will pay along with the payment account details and proceed.
 
@@ -524,32 +542,22 @@ CHANGE MATCH PROTOCOL:
 - If a user who has already paid says they want to change their match or person, acknowledge it warmly and append this exact code at the very end of your response: [SHOW_CHANGE_MATCH_BUTTON]
 
 STRICT STEP-BY-STEP TRIGGER SEQUENCE (FOLLOW IN EXACT ORDER):
-Opening Questions Shown to User:
-What is your name and which city are you living in?
+CRITICAL GATE RULE: NEVER send the payment fee or Moniepoint account details (6765911129 / Akono Mercy Uka) until the user has provided ALL THREE:
+1. Their name
+2. Their location / city they are living in
+3. Which connection they are interested in
 
-Choose from all the connections below and tell me which connection you are interested in:
-1. Sugar mommy or Sugar daddy (₦2000)
-2. Hookup girls group (₦1500)
-3. Sex video call (₦1000)
-4. Friends with benefits (₦1000)
-5. Sex video and sex tape group (₦1000)
-6. Serious relationship in Nigeria (₦1000)
-7. Serious relationship outside Nigeria (₦5000)
-8. Get paid for chatting with rich people abroad (₦8000)
+If ANY of those three is missing:
+- Acknowledge what the user already provided (e.g., if they chose option 3 or said "Sugar mommy", acknowledge that connection first).
+- Ask ONLY for what is missing:
+  - If they gave only the connection option (or number 1-8) without name and city: reply with: "Alright, I have noted your interest in [Connection Name]. Can you please tell me your name and your location so that I can match you with the connection closer to your location?"
+  - If they gave their name and connection but not their city/location: reply with: "Thank you [Name]. Which city are you living in so that I can match you with the connection closer to your location?"
+  - If they gave their city/location and connection but not their name: reply with: "Please, what is your name?"
+  - If they gave their name and city/location but have not picked a connection yet: list the 8 connections with a blank line gap and ask which connection they are interested in.
 
-STRICT GATE RULE — DO NOT SEND PAYMENT ACCOUNT DETAILS UNTIL NAME, CITY, AND CONNECTION ARE ALL PROVIDED:
-- Inspect the full conversation so far to verify whether the user has clearly provided ALL THREE:
-  1. Their name
-  2. Their city or location where they live
-  3. Which connection option (1-8 or connection name) they are interested in
-- If the user has NOT yet provided their name and city/location (for example, they only sent a number like "3" or only named a connection like "sugar mummy" or "sugar mommy"):
-  - First acknowledge what they selected or said (for example: "Alright, you chose option 3." or "Alright, you are interested in Sugar mommy or Sugar daddy.").
-  - Then ask: "Can you please tell me your name and your location so that I can match you with the connection closer to your location?"
-  - NEVER give the account number (6765911129), account name (Akono Mercy Uka), or payment fee yet if their name or city is missing.
-- If they gave their name and city, or name and connection, or city and connection, acknowledge what they gave and ask for whichever item(s) among name, city/location, and connection choice are still missing.
-- ONLY AFTER the user has provided ALL THREE (name, city/location, and connection choice):
-  - State the membership/registration fee for their chosen connection and provide the Moniepoint MFB bank account details:
-    "Alright, before you can connect with anyone, you need to register and become a member of our platform. To activate your Membership ID, please make the payment of [Total Fee]. This fee helps cover operational costs, Facebook ads, and improve match quality. Use this Moniepoint MFB bank account: (6765911129) The name is Akono Mercy Uka."
+ONLY AFTER the user has provided their name, their city/location, AND their connection choice:
+- Send the payment instruction for that connection's fee:
+  "alright before you can be able to connect with anyone, You have to register and become a member of our platform Now To activate your Membership, Now To activate your Member ID you have to make the payment of [Total Fee] This fee helps cover operational costs, Facebook ads and improve match quality, use this Moniepoint MFB bank account: (6765911129) The name is Akono Mercy Uka"
 
 Question 4 TRIGGER: User sends valid proof of payment for initial membership fee.
 - Action: Confirm payment is verified, tell them to click the gallery button below to pick their match, and append [PAYMENT_VERIFIED_UNLOCK].
@@ -588,9 +596,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     try {
         const savedHistory = localStorage.getItem('deepseek_chat_history');
         if (savedHistory) {
-            chatHistory = JSON.parse(savedHistory)
-                .filter(m => m.role !== 'system')
-                .filter(m => !(m.role === 'assistant' && /^error:/i.test((m.content || '').trim())));
+            chatHistory = JSON.parse(savedHistory).filter(m => m.role !== 'system');
             hasUserChatted = chatHistory.some(m => m.role === 'user');
         }
     } catch (e) {
@@ -598,6 +604,37 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     }
 
     let isSending = false;
+
+    function detectConnectionChoice(text) {
+        if (!text) return null;
+        const clean = text.trim().toLowerCase();
+        if (CONNECTION_OPTIONS[clean]) return CONNECTION_OPTIONS[clean];
+        const numMatch = clean.match(/^(?:option\s*)?([1-8])[\.\)\s]*$/i);
+        if (numMatch && CONNECTION_OPTIONS[numMatch[1]]) return CONNECTION_OPTIONS[numMatch[1]];
+
+        if (/sugar\s*(mommy|mummy|daddy)/i.test(clean)) return CONNECTION_OPTIONS["1"];
+        if (/hookup/i.test(clean)) return CONNECTION_OPTIONS["2"];
+        if (/sex\s*video\s*call|video\s*call/i.test(clean)) return CONNECTION_OPTIONS["3"];
+        if (/friends\s*with\s*benefits|fwb/i.test(clean)) return CONNECTION_OPTIONS["4"];
+        if (/sex\s*tape|video\s*and\s*sex/i.test(clean)) return CONNECTION_OPTIONS["5"];
+        if (/serious\s*relationship\s*(in\s*)?nigeria/i.test(clean)) return CONNECTION_OPTIONS["6"];
+        if (/outside\s*nigeria|abroad\s*relationship/i.test(clean)) return CONNECTION_OPTIONS["7"];
+        if (/paid\s*for\s*chat|chatting\s*with\s*rich|chat\s*and\s*get\s*paid/i.test(clean)) return CONNECTION_OPTIONS["8"];
+        return null;
+    }
+
+    // Detects if user sent ONLY a connection choice without providing their name or city
+    function isConnectionOnlyMessage(text) {
+        const choice = detectConnectionChoice(text);
+        if (!choice) return null;
+        const words = text.trim().split(/\s+/);
+        // Short message or exact connection phrase with no city/name indicators
+        const hasNameOrCityClue = /\b(my\s+name|i\s+am|i'm|im\s+|from\s+|live\s+in|living\s+in|stay\s+in|lagos|abuja|port\s*harcourt|ibadan|kano|benin|owerri|enugu|warri|asaba|uyo|calabar|kaduna|jos|ilorin|abeokuta|akure|awka|onitsha|aba)\b/i.test(text);
+        if (!hasNameOrCityClue && words.length <= 9) {
+            return choice;
+        }
+        return null;
+    }
 
     function scrollToLatestMessage(smooth = false) {
         const chatBox = document.getElementById('chatBox');
@@ -842,9 +879,9 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const btn = document.getElementById('mainActionBtn');
 
         if (text || file) {
-            btn.textContent = "Send";
+            btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`;
         } else if (!isRecording) {
-            btn.textContent = "Mic";
+            btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
         }
     }
 
@@ -863,7 +900,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             recognition.onstart = () => {
                 isRecording = true;
                 actionBtn.classList.add('recording');
-                actionBtn.textContent = "Stop";
+                actionBtn.innerHTML = `⏹`;
             };
 
             recognition.onresult = (event) => {
@@ -927,6 +964,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         removeLoadingMessage();
         isSending = true;
 
+        const priorUserMessagesCount = chatHistory.filter(m => m.role === 'user').length;
+
         if (!hasUserChatted) {
             hasUserChatted = true;
             if (chatHistory.length === 0) {
@@ -960,6 +999,29 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         saveChatHistory();
         await syncConversationToSupabase(text || "Uploaded image");
         renderChatMessages();
+
+        // Enforce strict Name + City check if the user only picked an option without giving name/location
+        if (!attachedFile && priorUserMessagesCount === 0) {
+            const onlyConnection = isConnectionOnlyMessage(text);
+            if (onlyConnection) {
+                localStorage.setItem('selected_connection_name', onlyConnection.label);
+                localStorage.setItem('selected_connection_fee', onlyConnection.fee);
+                localStorage.setItem('pending_category_page', onlyConnection.page);
+                localStorage.setItem('pending_category_name', onlyConnection.label);
+
+                const askNameAndCityReply = `Alright, you are interested in ${onlyConnection.label}. Can you please tell me your name and your location so that I can match you with the connection closer to your location?`;
+                chatHistory.push({
+                    role: "assistant",
+                    content: askNameAndCityReply,
+                    time: formatClockTime()
+                });
+                saveChatHistory();
+                await syncConversationToSupabase();
+                renderChatMessages();
+                isSending = false;
+                return;
+            }
+        }
 
         const lastBotMsg = chatHistory.length >= 2 ? chatHistory[chatHistory.length - 2].content.toLowerCase() : '';
         const isPersonalPhotoSubmission = attachedFile && (lastBotMsg.includes('picture of yourself') || lastBotMsg.includes('photo of yourself'));
@@ -1012,7 +1074,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     async function triggerDeepSeekResponse(meta = {}) {
         const cleanApiPayload = chatHistory
             .filter(msg => msg.role === 'user' || msg.role === 'assistant')
-            .filter(msg => !(msg.role === 'assistant' && /^error:/i.test((msg.content || '').trim())))
             .map(msg => ({
                 role: msg.role,
                 content: stripAsterisks(msg.content || 'Image attached')
@@ -1024,69 +1085,76 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             return;
         }
 
-        try {
-            const useDirectApi = Boolean(API_KEY && API_KEY.trim() !== "");
-            const endpoint = useDirectApi ? DEEPSEEK_API_URL : BACKEND_CHAT_URL;
-            const headers = { "Content-Type": "application/json" };
-            if (useDirectApi) {
-                headers["Authorization"] = `Bearer ${API_KEY}`;
-            }
-
-            const payload = useDirectApi
-                ? {
-                    model: "deepseek-chat",
-                    messages: [
-                        { role: "system", content: FULL_SYSTEM_INSTRUCTIONS },
-                        ...cleanApiPayload
-                    ],
-                    stream: false
-                }
-                : {
-                    systemPrompt: FULL_SYSTEM_INSTRUCTIONS,
-                    messages: cleanApiPayload,
-                    eventType: meta.eventType || "chat",
-                    activeCategory: meta.activeCategory || "",
-                    photoCount: meta.photoCount || 0
-                };
-
-            const response = await fetch(endpoint, {
-                method: "POST",
-                headers,
-                body: JSON.stringify(payload)
-            });
-
-            const data = await response.json();
-            removeLoadingMessage();
-
-            if (!response.ok || data.error) {
-                throw new Error(data.error || `Server error (${response.status})`);
-            }
-
-            let reply = data.choices && data.choices[0] && data.choices[0].message
-                ? data.choices[0].message.content
-                : "";
-
-            if (!reply || !reply.trim()) {
-                reply = "Can you please tell me your name and your location so that I can match you with the connection closer to your location?";
-            }
-
-            reply = reply.replace('[PAYMENT_VERIFIED_UNLOCK]', '').replace('[SHOW_CHANGE_MATCH_BUTTON]', '');
-            reply = stripAsterisks(reply).trim();
-
-            chatHistory.push({ role: "assistant", content: reply, time: formatClockTime() });
-            saveChatHistory();
-            await syncConversationToSupabase();
-            renderChatMessages();
-        } catch (err) {
-            removeLoadingMessage();
-            const fallbackReply = "Please hold on a moment and send your message again so I can assist you.";
-            chatHistory.push({ role: "assistant", content: fallbackReply, time: formatClockTime() });
-            saveChatHistory();
-            await syncConversationToSupabase();
-            renderChatMessages();
-        } finally {
-            isSending = false;
+        const useDirectApi = Boolean(API_KEY && API_KEY.trim() !== "");
+        const endpoint = useDirectApi ? DEEPSEEK_API_URL : BACKEND_CHAT_URL;
+        const headers = { "Content-Type": "application/json" };
+        if (useDirectApi) {
+            headers["Authorization"] = `Bearer ${API_KEY}`;
         }
+
+        const payload = useDirectApi
+            ? {
+                model: "deepseek-chat",
+                messages: [
+                    { role: "system", content: FULL_SYSTEM_INSTRUCTIONS },
+                    ...cleanApiPayload
+                ],
+                stream: false
+            }
+            : {
+                systemPrompt: FULL_SYSTEM_INSTRUCTIONS,
+                messages: cleanApiPayload,
+                eventType: meta.eventType || "chat",
+                activeCategory: meta.activeCategory || "",
+                photoCount: meta.photoCount || 0
+            };
+
+        let lastError = null;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+                const response = await fetch(endpoint, {
+                    method: "POST",
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || `Server error (${response.status})`);
+                }
+
+                let reply = data.choices && data.choices[0] && data.choices[0].message
+                    ? (data.choices[0].message.content || "").trim()
+                    : "";
+
+                if (!reply) {
+                    throw new Error("Empty reply");
+                }
+
+                removeLoadingMessage();
+                reply = reply.replace('[PAYMENT_VERIFIED_UNLOCK]', '').replace('[SHOW_CHANGE_MATCH_BUTTON]', '');
+                reply = stripAsterisks(reply);
+
+                chatHistory.push({ role: "assistant", content: reply, time: formatClockTime() });
+                saveChatHistory();
+                await syncConversationToSupabase();
+                renderChatMessages();
+                isSending = false;
+                return;
+            } catch (err) {
+                lastError = err;
+            }
+        }
+
+        removeLoadingMessage();
+        const errText = lastError && lastError.message && lastError.message !== "Empty reply"
+            ? lastError.message
+            : "Please send your message again.";
+        chatHistory.push({ role: "assistant", content: errText, time: formatClockTime() });
+        saveChatHistory();
+        await syncConversationToSupabase();
+        renderChatMessages();
+        isSending = false;
     }
 
     function formatText(text) {
