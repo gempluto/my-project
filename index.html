@@ -172,161 +172,6 @@
         .header-name { font-size: 16px; font-weight: 500; color: var(--text-header); }
         .header-status { font-size: 12px; color: var(--text-status); }
 
-        .stage-panel {
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            padding: 20px 16px 28px;
-            display: none;
-            flex-direction: column;
-            gap: 16px;
-            background-color: var(--bg-chat);
-            background-image: radial-gradient(circle, rgba(255,255,255,var(--pattern-opacity)) 1px, transparent 1px);
-            background-size: 24px 24px;
-            -webkit-overflow-scrolling: touch;
-        }
-        .stage-panel.active { display: flex; }
-
-        .card {
-            background: var(--bg-bot-msg);
-            border: 1px solid var(--border-container);
-            border-radius: 14px;
-            padding: 18px 16px;
-        }
-
-        .prompt-title {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--text-header);
-            margin-bottom: 14px;
-            line-height: 1.35;
-        }
-
-        .upload-dropzone {
-            border: 2px dashed rgba(212, 175, 55, 0.55);
-            background: rgba(255, 255, 255, 0.02);
-            border-radius: 14px;
-            padding: 28px 16px;
-            text-align: center;
-            cursor: pointer;
-            transition: border-color 0.2s, background 0.2s;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-        }
-        .upload-dropzone:active {
-            border-color: var(--gold-1);
-            background: rgba(212, 175, 55, 0.08);
-        }
-        .upload-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: rgba(0, 168, 132, 0.16);
-            color: var(--accent);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            font-weight: 700;
-        }
-        .upload-cta {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--text-header);
-        }
-        .upload-sub {
-            font-size: 12.5px;
-            color: var(--text-status);
-        }
-
-        .status-banner {
-            display: none;
-            padding: 12px 14px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            line-height: 1.45;
-            white-space: pre-line;
-        }
-        .status-banner.show { display: block; }
-        .status-banner.success {
-            background: rgba(0, 168, 132, 0.18);
-            border: 1px solid rgba(0, 168, 132, 0.5);
-            color: #4ade80;
-        }
-        .status-banner.error {
-            background: rgba(239, 68, 68, 0.16);
-            border: 1px solid rgba(239, 68, 68, 0.45);
-            color: #fca5a5;
-        }
-
-        .receipt-summary {
-            margin-top: 12px;
-            background: rgba(11, 20, 26, 0.7);
-            border: 1px solid rgba(212, 175, 55, 0.35);
-            border-radius: 12px;
-            padding: 12px 14px;
-            font-size: 13.5px;
-            line-height: 1.5;
-            color: var(--text-header);
-            display: none;
-        }
-        .receipt-summary.show { display: block; }
-
-        .option-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 8px;
-        }
-        .option-btn {
-            width: 100%;
-            text-align: left;
-            background: var(--bg-input-wrapper);
-            color: var(--text-header);
-            border: 1px solid rgba(212, 175, 55, 0.4);
-            border-radius: 12px;
-            padding: 14px 16px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            transition: transform 0.12s, background 0.15s;
-        }
-        .option-btn:active {
-            transform: scale(0.99);
-            background: rgba(212, 175, 55, 0.16);
-        }
-        .option-badge {
-            font-size: 12px;
-            color: #000;
-            background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-weight: 800;
-        }
-
-        .gold-btn {
-            background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 100%);
-            color: #000000;
-            padding: 14px 16px;
-            border-radius: 12px;
-            text-decoration: none;
-            font-weight: 800;
-            display: block;
-            width: 100%;
-            text-align: center;
-            font-size: 15px;
-            text-transform: uppercase;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
-        }
-
         .chat-box {
             flex: 1;
             min-height: 0;
@@ -336,6 +181,9 @@
             flex-direction: column;
             justify-content: flex-start;
             gap: 6px;
+            background-color: var(--bg-chat);
+            background-image: radial-gradient(circle, rgba(255,255,255,var(--pattern-opacity)) 1px, transparent 1px);
+            background-size: 24px 24px;
             -webkit-overflow-scrolling: touch;
         }
 
@@ -410,8 +258,21 @@
             font-size: 13px;
         }
 
-        .rechoose-btn-wrap {
+        .gold-btn {
+            background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 100%);
+            color: #000000;
+            padding: 12px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 800;
+            display: block;
             margin-top: 10px;
+            text-align: center;
+            font-size: 14px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35);
         }
 
         #file-preview {
@@ -430,14 +291,13 @@
         .input-area {
             background: var(--bg-input-area);
             padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-            display: none;
+            display: flex;
             align-items: center;
             gap: 8px;
             min-height: 62px;
             flex-shrink: 0;
             z-index: 20;
         }
-        .input-area.active { display: flex; }
 
         .input-box-wrapper {
             flex: 1;
@@ -530,52 +390,7 @@
         </div>
     </div>
 
-    <!-- STAGE 1: First Screen - Proof of Payment Upload -->
-    <div id="paymentStage" class="stage-panel">
-        <div class="card">
-            <div class="prompt-title">Please upload your proof of payment below</div>
-
-            <input type="file" id="proofFileInput" accept="image/*" style="display: none;" onchange="handleProofUpload(this)" />
-
-            <div class="upload-dropzone" onclick="document.getElementById('proofFileInput').click()">
-                <div class="upload-icon">+</div>
-                <div class="upload-cta" id="proofUploadLabel">Tap here to select and upload proof of payment</div>
-                <div class="upload-sub">Automatic verification starts immediately after upload</div>
-            </div>
-
-            <div id="receiptSummaryBox" class="receipt-summary"></div>
-        </div>
-
-        <div id="paymentStatusBanner" class="status-banner"></div>
-    </div>
-
-    <!-- STAGE 2: Choose Connection Matching Paid Amount (when multiple connections share the same price) -->
-    <div id="chooseConnectionStage" class="stage-panel">
-        <div class="card">
-            <div id="paymentSuccessBadge" class="status-banner success show" style="margin-bottom: 14px;">Successful — Proof of payment verified.</div>
-            <div id="chooseReceiptDetails" class="receipt-summary show" style="margin-top: 0; margin-bottom: 14px;"></div>
-            <div class="prompt-title" id="choosePromptTitle">Choose the connection you paid for:</div>
-            <div id="matchingOptionsList" class="option-list"></div>
-        </div>
-    </div>
-
-    <!-- STAGE 3: Locked Gallery Screen (stays here until user selects a match and returns) -->
-    <div id="galleryHoldStage" class="stage-panel">
-        <div class="card">
-            <div class="status-banner success show" style="margin-bottom: 14px;">Successful — Your gallery is unlocked.</div>
-            <div id="galleryReceiptDetails" class="receipt-summary show" style="margin-top: 0; margin-bottom: 14px;"></div>
-            <div class="prompt-title" id="galleryHoldTitle">Open your gallery and select the person you are interested in.</div>
-            <p style="font-size: 13.5px; color: var(--text-status); margin-bottom: 16px; line-height: 1.45;">
-                Once you pick your match in the gallery, you will be brought straight to the chat screen.
-            </p>
-            <a id="openGalleryDirectBtn" href="#" class="gold-btn">Open Gallery</a>
-        </div>
-    </div>
-
-    <!-- STAGE 4: Normal Chatting Screen (unlocked after selecting a match from gallery) -->
-    <div id="chatStage" class="stage-panel" style="padding: 0; gap: 0;">
-        <div id="chatBox" class="chat-box"></div>
-    </div>
+    <div id="chatBox" class="chat-box"></div>
 
     <div id="file-preview">
         <span id="file-name">file.png</span>
@@ -604,8 +419,8 @@
 
 <div id="verifyOverlay" class="verify-overlay">
     <div class="spinner"></div>
-    <div class="verify-title" id="verifyTitle">Verifying Proof of Payment...</div>
-    <div class="verify-subtitle" id="verifySubtitle">Extracting receipt details and checking payment validity...</div>
+    <div class="verify-title" id="verifyTitle">Photo Uploaded</div>
+    <div class="verify-subtitle" id="verifySubtitle">Submitting your picture to your match...</div>
 </div>
 
 <script>
@@ -615,10 +430,6 @@
 
     const SUPABASE_URL = "https://eupaqmrilobhvmbpvpuw.supabase.co";
     const SUPABASE_KEY = "sb_publishable_PjtLrDn-bHNoz9hm5FM_yQ_LI8NUxrU";
-
-    const TARGET_ACCOUNT_NAME = "Akono Mercy Uka";
-    const TARGET_ACCOUNT_NUMBER = "6765911129";
-    const TARGET_BANK_NAME = "Moniepoint MFB";
 
     const SINGLE_MATCH_ONLY_PAGES = new Set([
         "sugar_mommy.html",
@@ -704,7 +515,7 @@ CHANGE MATCH PROTOCOL:
 - If a user who has already paid says they want to change their match or person, acknowledge it warmly and append this exact code at the very end of your response: [SHOW_CHANGE_MATCH_BUTTON]
 
 STRICT STEP-BY-STEP TRIGGER SEQUENCE (FOLLOW IN EXACT ORDER FROM QUESTION 1):
-Question 1 TRIGGER: User starts conversation (already asked in opening message).
+Question 1 TRIGGER: When the user sends their first message, respond to whatever they said and ask Question 1:
 - Base message: "What's your name and which city are you living in?"
 
 Question 2 TRIGGER: User provides answer to Q1 (their name and city).
@@ -753,34 +564,6 @@ Question 10 TRIGGER: User selects tier.
 Question 11 TRIGGER: User sends verified tier payment proof.
 - Base message: "your membership ID is (@683[ABBREVIATED_NAME]-3/[CITY]/[STATE]/7742). Send all your proof of payment and membership id on WhatsApp to: +2347084316064."`;
 
-    const POP_ERROR_MESSAGES = {
-        wrongDetails: "The amount or account details on this receipt do not match our records. Please check and re-upload.",
-        incomplete: "This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt.",
-        wrongImage: "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt."
-    };
-
-    // Complete quotation pricing and routing
-    const CONNECTIONS_BY_PRICE = {
-        1000: [
-            { name: "Sex video call", page: "media_exchange.html" },
-            { name: "Friends with benefits", page: "media_exchange.html" },
-            { name: "Sex video and sex tape group", page: "media_exchange.html" },
-            { name: "Serious relationship in Nigeria", page: "serious_ng.html" }
-        ],
-        1500: [
-            { name: "Hookup girls group", page: "media_exchange.html" }
-        ],
-        2000: [
-            { name: "Sugar mommy or Sugar daddy", page: "sugar_mommy.html" }
-        ],
-        5000: [
-            { name: "Serious relationship outside Nigeria", page: "serious_int.html" }
-        ],
-        8000: [
-            { name: "Get paid for chatting with rich people", page: "paid_chat.html" }
-        ]
-    };
-
     let chatHistory = [];
     try {
         const savedHistory = localStorage.getItem('deepseek_chat_history');
@@ -791,365 +574,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         chatHistory = [];
     }
 
-    let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
     let isSending = false;
-    let isVerifyingPayment = false;
-
-    function formatReceiptSummaryHtml(details) {
-        if (!details || !details.amount) return '';
-        const acctLine = details.accountNumber
-            ? `Account: ${details.accountNumber} (${TARGET_BANK_NAME})<br>`
-            : `Bank: ${TARGET_BANK_NAME}<br>`;
-        return `
-            <div><strong>Status:</strong> Successful</div>
-            <div><strong>Recipient Name:</strong> ${details.recipientName || TARGET_ACCOUNT_NAME}</div>
-            <div>${acctLine}</div>
-            <div><strong>Amount Sent:</strong> ₦${Number(details.amount).toLocaleString()}</div>
-        `;
-    }
-
-    function applyReceiptDetailsToStages(details) {
-        const summaryBoxes = [
-            document.getElementById('receiptSummaryBox'),
-            document.getElementById('chooseReceiptDetails'),
-            document.getElementById('galleryReceiptDetails')
-        ];
-        const html = formatReceiptSummaryHtml(details);
-        summaryBoxes.forEach(box => {
-            if (!box) return;
-            if (html) {
-                box.innerHTML = html;
-                box.classList.add('show');
-            } else {
-                box.innerHTML = '';
-                box.classList.remove('show');
-            }
-        });
-    }
-
-    function setStage(stageName) {
-        localStorage.setItem('cp_current_stage', stageName);
-
-        const panels = {
-            payment: document.getElementById('paymentStage'),
-            choose: document.getElementById('chooseConnectionStage'),
-            gallery: document.getElementById('galleryHoldStage'),
-            chat: document.getElementById('chatStage')
-        };
-
-        Object.values(panels).forEach(p => {
-            if (p) p.classList.remove('active');
-        });
-
-        const inputAreaBox = document.getElementById('inputAreaBox');
-        if (inputAreaBox) inputAreaBox.classList.remove('active');
-
-        if (stageName === 'chat') {
-            panels.chat.classList.add('active');
-            if (inputAreaBox) inputAreaBox.classList.add('active');
-            renderChatMessages();
-        } else if (stageName === 'gallery') {
-            panels.gallery.classList.add('active');
-            syncGalleryHoldUI();
-        } else if (stageName === 'choose') {
-            panels.choose.classList.add('active');
-            renderMatchingConnections();
-        } else {
-            panels.payment.classList.add('active');
-        }
-        syncViewportHeight();
-    }
-
-    function syncGalleryHoldUI() {
-        const url = localStorage.getItem('unlocked_gallery_url') || 'serious_ng.html';
-        const name = localStorage.getItem('unlocked_gallery_name') || 'Match Gallery';
-        const btn = document.getElementById('openGalleryDirectBtn');
-        const title = document.getElementById('galleryHoldTitle');
-        if (btn) btn.href = url;
-        if (title) title.textContent = `Open ${name} and select the person you are interested in.`;
-    }
-
-    function enterGallery(conn) {
-        localStorage.setItem('membership_fee_paid', 'true');
-        localStorage.setItem('unlocked_gallery_url', conn.page);
-        localStorage.setItem('unlocked_gallery_name', conn.name);
-        localStorage.setItem('pending_category_page', conn.page);
-        localStorage.setItem('pending_category_name', conn.name);
-        setStage('gallery');
-        window.location.href = conn.page;
-    }
-
-    function renderMatchingConnections() {
-        const listEl = document.getElementById('matchingOptionsList');
-        const titleEl = document.getElementById('choosePromptTitle');
-        if (!listEl) return;
-
-        const paidAmount = Number(localStorage.getItem('verified_paid_amount') || 0);
-        const matches = CONNECTIONS_BY_PRICE[paidAmount] || [];
-
-        if (titleEl) {
-            titleEl.textContent = paidAmount
-                ? `Amount sent: ₦${paidAmount.toLocaleString()}. Choose the connection you paid for:`
-                : "Choose the connection you paid for:";
-        }
-
-        listEl.innerHTML = '';
-        matches.forEach(item => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'option-btn';
-            btn.innerHTML = `<span>${item.name}</span><span class="option-badge">OPEN</span>`;
-            btn.onclick = () => enterGallery(item);
-            listEl.appendChild(btn);
-        });
-    }
-
-    function showBanner(type, text) {
-        const banner = document.getElementById('paymentStatusBanner');
-        if (!banner) return;
-        banner.className = `status-banner show ${type}`;
-        banner.textContent = text;
-    }
-
-    function extractAmountFromText(text) {
-        if (!text) return null;
-        const knownAmounts = Object.keys(CONNECTIONS_BY_PRICE).map(Number).sort((a, b) => b - a);
-        const normalized = text.replace(/,/g, '');
-
-        const currencyMatches = [...normalized.matchAll(/(?:NGN|₦|N)\s*([0-9]{3,6})(?:\.\d{1,2})?/gi)];
-        for (const m of currencyMatches) {
-            const val = parseInt(m[1], 10);
-            if (CONNECTIONS_BY_PRICE[val]) return val;
-        }
-
-        for (const amt of knownAmounts) {
-            const regex = new RegExp(`\\b${amt}(?:\\.00)?\\b`);
-            if (regex.test(normalized)) {
-                return amt;
-            }
-        }
-        return null;
-    }
-
-    function extractReceiptNumber(text) {
-        if (!text) return null;
-        const patterns = [
-            /(?:Transaction\s*No\.?|Session\s*ID|Ref\s*No\.?|Txn\s*ID|Reference)\s*[:\s]*([A-Za-z0-9]{10,35})/i,
-            /\b(202\d{10,25})\b/,
-            /\b([0-9]{15,30})\b/
-        ];
-        for (const pattern of patterns) {
-            const match = text.match(pattern);
-            if (match && match[1]) return match[1].trim();
-        }
-        return null;
-    }
-
-    function verifyReceiptLocally(ocrText) {
-        const cleanText = (ocrText || "").replace(/\s+/g, " ").trim();
-        const lowerText = cleanText.toLowerCase();
-
-        const hasNumbers = /\d/.test(cleanText);
-        if (!cleanText || cleanText.length < 10 || !hasNumbers) {
-            return {
-                valid: false,
-                amount: null,
-                recipientName: null,
-                accountNumber: null,
-                reason: POP_ERROR_MESSAGES.wrongImage
-            };
-        }
-
-        const isBalanceOrDashboard = /(account\s*balance|available\s*balance|ledger\s*balance|total\s*balance|my\s*cards|quick\s*actions|dashboard)/i.test(cleanText)
-            && !/(session\s*id|transaction\s*ref|reference\s*no|receipt|transfer\s*successful|payment\s*successful)/i.test(cleanText);
-        if (isBalanceOrDashboard) {
-            return {
-                valid: false,
-                amount: null,
-                recipientName: null,
-                accountNumber: null,
-                reason: POP_ERROR_MESSAGES.wrongDetails
-            };
-        }
-
-        const isPending = /\b(pending|processing|initiated|in\s*progress|unconfirmed)\b/i.test(cleanText);
-        const isSuccessful = /\b(successful|completed|approved|confirmed)\b/i.test(cleanText);
-        if (isPending && !isSuccessful) {
-            return {
-                valid: false,
-                amount: null,
-                recipientName: null,
-                accountNumber: null,
-                reason: POP_ERROR_MESSAGES.incomplete
-            };
-        }
-
-        const hasFullName = /akono\s+mercy\s+uka/i.test(cleanText);
-        const nameTokensFound = ["akono", "mercy", "uka"].filter(token => lowerText.includes(token)).length;
-        const hasTargetName = hasFullName || nameTokensFound >= 2;
-        const hasTargetAccount = cleanText.includes(TARGET_ACCOUNT_NUMBER);
-
-        if (!hasTargetName && !hasTargetAccount) {
-            return {
-                valid: false,
-                amount: null,
-                recipientName: null,
-                accountNumber: null,
-                reason: POP_ERROR_MESSAGES.wrongDetails
-            };
-        }
-
-        if (!isSuccessful) {
-            return {
-                valid: false,
-                amount: null,
-                recipientName: hasTargetName ? TARGET_ACCOUNT_NAME : null,
-                accountNumber: hasTargetAccount ? TARGET_ACCOUNT_NUMBER : null,
-                reason: POP_ERROR_MESSAGES.incomplete
-            };
-        }
-
-        const amount = extractAmountFromText(cleanText);
-        if (!amount || !CONNECTIONS_BY_PRICE[amount]) {
-            return {
-                valid: false,
-                amount: null,
-                recipientName: hasTargetName ? TARGET_ACCOUNT_NAME : null,
-                accountNumber: hasTargetAccount ? TARGET_ACCOUNT_NUMBER : null,
-                reason: POP_ERROR_MESSAGES.wrongDetails
-            };
-        }
-
-        return {
-            valid: true,
-            amount,
-            recipientName: TARGET_ACCOUNT_NAME,
-            accountNumber: hasTargetAccount ? TARGET_ACCOUNT_NUMBER : null,
-            reason: ""
-        };
-    }
-
-    async function verifyProofWithAIOrBackend(ocrText, file) {
-        const localCheck = verifyReceiptLocally(ocrText);
-
-        try {
-            const formData = new FormData();
-            formData.append('eventType', 'verify_payment_proof');
-            formData.append('ocrText', ocrText);
-            formData.append('systemPrompt', FULL_SYSTEM_INSTRUCTIONS);
-            if (file) formData.append('proof', file);
-
-            const res = await fetch(BACKEND_CHAT_URL, {
-                method: 'POST',
-                body: formData
-            });
-
-            if (res.ok) {
-                const data = await res.json();
-                if (typeof data.valid === 'boolean') {
-                    const amount = data.amount ? Number(data.amount) : localCheck.amount;
-                    const nameConfirmed = Boolean(data.recipientName || localCheck.recipientName);
-                    const statusConfirmed = data.status ? /success|complet|approv/i.test(data.status) : Boolean(localCheck.valid);
-                    const valid = Boolean(data.valid && nameConfirmed && statusConfirmed && amount && CONNECTIONS_BY_PRICE[amount]);
-                    return {
-                        valid,
-                        amount,
-                        recipientName: data.recipientName || localCheck.recipientName || TARGET_ACCOUNT_NAME,
-                        accountNumber: data.accountNumber || localCheck.accountNumber,
-                        reason: valid ? '' : (data.reason || localCheck.reason || POP_ERROR_MESSAGES.wrongDetails)
-                    };
-                }
-            }
-        } catch (_) {}
-
-        return localCheck;
-    }
-
-    async function handleProofUpload(input) {
-        const file = input.files && input.files[0];
-        if (!file || isVerifyingPayment) return;
-
-        isVerifyingPayment = true;
-        const label = document.getElementById('proofUploadLabel');
-        if (label) label.textContent = file.name;
-
-        const overlay = document.getElementById('verifyOverlay');
-        const verifyTitle = document.getElementById('verifyTitle');
-        const verifySubtitle = document.getElementById('verifySubtitle');
-        if (verifyTitle) verifyTitle.textContent = 'Verifying Proof of Payment...';
-        if (verifySubtitle) verifySubtitle.textContent = `Checking recipient (${TARGET_ACCOUNT_NAME}), status, and amount...`;
-        if (overlay) overlay.classList.add('show');
-
-        try {
-            let extractedText = '';
-            if (typeof Tesseract !== 'undefined') {
-                const ocrResult = await Tesseract.recognize(file, 'eng');
-                extractedText = (ocrResult && ocrResult.data && ocrResult.data.text) ? ocrResult.data.text : '';
-            }
-
-            const receiptNo = extractReceiptNumber(extractedText);
-            if (receiptNo && usedReceiptNumbers.includes(receiptNo)) {
-                if (overlay) overlay.classList.remove('show');
-                showBanner('error', POP_ERROR_MESSAGES.wrongDetails);
-                input.value = '';
-                isVerifyingPayment = false;
-                return;
-            }
-
-            const verification = await verifyProofWithAIOrBackend(extractedText, file);
-
-            if (!verification.valid || !verification.amount || !CONNECTIONS_BY_PRICE[verification.amount]) {
-                if (overlay) overlay.classList.remove('show');
-                showBanner('error', verification.reason || POP_ERROR_MESSAGES.wrongDetails);
-                input.value = '';
-                isVerifyingPayment = false;
-                return;
-            }
-
-            if (receiptNo) {
-                usedReceiptNumbers.push(receiptNo);
-                localStorage.setItem('used_receipt_numbers', JSON.stringify(usedReceiptNumbers));
-            }
-
-            const amount = verification.amount;
-            const receiptDetails = {
-                recipientName: verification.recipientName || TARGET_ACCOUNT_NAME,
-                accountNumber: verification.accountNumber || null,
-                amount
-            };
-
-            localStorage.setItem('verified_paid_amount', String(amount));
-            localStorage.setItem('verified_receipt_details', JSON.stringify(receiptDetails));
-            applyReceiptDetailsToStages(receiptDetails);
-
-            if (typeof fbq === 'function') {
-                fbq('track', 'Purchase', { value: amount, currency: 'NGN' });
-            }
-
-            if (verifyTitle) verifyTitle.textContent = 'Successful';
-            if (verifySubtitle) {
-                const acctText = receiptDetails.accountNumber ? ` (${receiptDetails.accountNumber})` : '';
-                verifySubtitle.textContent = `Sent to ${receiptDetails.recipientName}${acctText} — Amount: ₦${amount.toLocaleString()}.`;
-            }
-
-            setTimeout(() => {
-                if (overlay) overlay.classList.remove('show');
-                const matchedConnections = CONNECTIONS_BY_PRICE[amount];
-
-                if (matchedConnections.length === 1) {
-                    enterGallery(matchedConnections[0]);
-                } else {
-                    setStage('choose');
-                }
-                isVerifyingPayment = false;
-            }, 900);
-        } catch (err) {
-            if (overlay) overlay.classList.remove('show');
-            showBanner('error', POP_ERROR_MESSAGES.wrongImage);
-            input.value = '';
-            isVerifyingPayment = false;
-        }
-    }
 
     function scrollToLatestMessage(smooth = false) {
         const chatBox = document.getElementById('chatBox');
@@ -1208,6 +633,18 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     }
 
     async function syncConversationToSupabase(firstUserText = "") {
+        // Only sync once the user has actually sent at least one message
+        const mappedMessages = chatHistory
+            .filter(m => m.role === 'user' || m.role === 'assistant')
+            .map(m => ({
+                role: m.role,
+                content: stripAsterisks(m.displayCaption || m.content || ''),
+                time: m.time || formatClockTime()
+            }));
+
+        const hasUserMessage = mappedMessages.some(m => m.role === 'user');
+        if (!hasUserMessage) return;
+
         try {
             let visitorId = localStorage.getItem('cp_visitor_id');
             let visitorName = localStorage.getItem('cp_visitor_name');
@@ -1225,17 +662,9 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
             const nowIso = new Date().toISOString();
             const nowClock = formatClockTime();
-            const mappedMessages = chatHistory
-                .filter(m => m.role === 'user' || m.role === 'assistant')
-                .map(m => ({
-                    role: m.role,
-                    content: stripAsterisks(m.displayCaption || m.content || ''),
-                    time: m.time || nowClock
-                }));
-
             const latestMsg = mappedMessages[mappedMessages.length - 1];
             const firstUserMsgObj = mappedMessages.find(m => m.role === 'user');
-            const firstMsgText = firstUserText || (firstUserMsgObj ? firstUserMsgObj.content : 'Opened website');
+            const firstMsgText = firstUserText || (firstUserMsgObj ? firstUserMsgObj.content : '');
             const lastMsgText = latestMsg ? latestMsg.content : firstMsgText;
 
             const rowPayload = {
@@ -1284,7 +713,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             }
 
             if (msg.rechooseGalleryUrl) {
-                inner += `<div class="rechoose-btn-wrap"><a href="${msg.rechooseGalleryUrl}" class="gold-btn">Re-Choose Only One Person</a></div>`;
+                inner += `<div><a href="${msg.rechooseGalleryUrl}" class="gold-btn">Re-Choose Only One Person</a></div>`;
             }
 
             div.innerHTML = inner + timeLabel;
@@ -1303,7 +732,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
             if (SINGLE_MATCH_ONLY_PAGES.has(activePage) && photoCount > 1) {
                 localStorage.removeItem('pending_match_images');
-                localStorage.setItem('gallery_selection_completed', 'false');
                 const rechooseMsg = `You selected more than one person for ${activeCat}. Please choose only one person.`;
                 chatHistory.push({
                     role: "assistant",
@@ -1314,11 +742,9 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 saveChatHistory();
                 syncConversationToSupabase("Selected more than one match");
                 window.history.replaceState({}, document.title, window.location.pathname);
-                setStage('chat');
+                renderChatMessages();
                 return true;
             }
-
-            localStorage.setItem('gallery_selection_completed', 'true');
 
             if (savedImages.length > 0) {
                 savedImages.forEach(imgUrl => {
@@ -1337,7 +763,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             syncConversationToSupabase("Selected match from gallery");
             window.history.replaceState({}, document.title, window.location.pathname);
 
-            setStage('chat');
+            renderChatMessages();
             appendLoadingMessage('Typing...');
             triggerDeepSeekResponse({
                 eventType: "gallery_return",
@@ -1533,6 +959,12 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 content: stripAsterisks(msg.content || 'Image attached')
             }));
 
+        if (!cleanApiPayload.some(m => m.role === 'user')) {
+            removeLoadingMessage();
+            isSending = false;
+            return;
+        }
+
         try {
             const useDirectApi = Boolean(API_KEY && API_KEY.trim() !== "");
             const endpoint = useDirectApi ? DEEPSEEK_API_URL : BACKEND_CHAT_URL;
@@ -1632,27 +1064,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     window.addEventListener('DOMContentLoaded', () => {
         syncViewportHeight();
         initSpeechRecognition();
-
-        try {
-            const savedDetails = JSON.parse(localStorage.getItem('verified_receipt_details') || 'null');
-            if (savedDetails) applyReceiptDetailsToStages(savedDetails);
-        } catch (_) {}
-
-        if (checkReturnHandshake()) return;
-
-        const gallerySelected = localStorage.getItem('gallery_selection_completed') === 'true';
-        const isPaid = localStorage.getItem('membership_fee_paid') === 'true';
-        const savedStage = localStorage.getItem('cp_current_stage');
-
-        if (gallerySelected) {
-            setStage('chat');
-        } else if (isPaid || savedStage === 'gallery') {
-            setStage('gallery');
-        } else if (savedStage === 'choose') {
-            setStage('choose');
-        } else {
-            setStage('payment');
-        }
+        renderChatMessages();
+        checkReturnHandshake();
     });
 
     if ('serviceWorker' in navigator) {
