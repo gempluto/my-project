@@ -437,7 +437,11 @@
         "serious_int.html"
     ]);
 
-    const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy. Here are the connections we can offer:
+    const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy. Please answer these three questions:
+
+1. What is your name?
+2. What is your location? (Which city are you living in?)
+3. Choose from all these connections below and tell me which connection you are interested in:
 1. Sugar mommy or Sugar daddy (₦2000)
 2. Hookup girls group (₦1500)
 3. Sex video call (₦1000)
@@ -445,9 +449,7 @@
 5. Sex video and sex tape group (₦1000)
 6. Serious relationship in Nigeria (₦1000)
 7. Serious relationship outside Nigeria (₦5000)
-8. Get paid for chatting with rich people abroad (₦8000)
-
-So what's your name and which city are you living in?`;
+8. Get paid for chatting with rich people abroad (₦8000)`;
 
     const FULL_SYSTEM_INSTRUCTIONS = `You are an advanced, context-aware AI assistant. Your primary directive is to communicate naturally, matching the user's language, dialect, and code-switching patterns instantly, while accurately tracking their true communication intent.
 
@@ -526,12 +528,11 @@ IMPORTANT CONVERSATION STAGES & UNLOCK RULES:
 CHANGE MATCH PROTOCOL:
 - If a user who has already paid says they want to change their match or person, acknowledge it warmly and append this exact code at the very end of your response: [SHOW_CHANGE_MATCH_BUTTON]
 
-STRICT STEP-BY-STEP TRIGGER SEQUENCE (FOLLOW IN EXACT ORDER FROM QUESTION 1):
-Question 1 TRIGGER: When the user sends their first message, respond to whatever they said and ask Question 1:
-- Base message: "What's your name and which city are you living in?"
-
-Question 2 TRIGGER: User provides answer to Q1 (their name and city).
-- Base message: "which connection are you interested in?
+STRICT STEP-BY-STEP TRIGGER SEQUENCE (FOLLOW IN EXACT ORDER FROM WELCOME QUESTIONS):
+Welcome Questions (shown in opening message):
+1. What is your name?
+2. What is your location? (Which city are you living in?)
+3. Choose from all these connections below and tell me which connection you are interested in:
 1. Sugar mommy or Sugar daddy (₦2000)
 2. Hookup girls group (₦1500)
 3. Sex video call (₦1000)
@@ -539,10 +540,17 @@ Question 2 TRIGGER: User provides answer to Q1 (their name and city).
 5. Sex video and sex tape group (₦1000)
 6. Serious relationship in Nigeria (₦1000)
 7. Serious relationship outside Nigeria (₦5000)
-8. Get paid for chatting with rich people abroad (₦8000)"
+8. Get paid for chatting with rich people abroad (₦8000)
 
-Question 3 TRIGGER: User specifies connection choice (1-8).
-- Base message: "alright before you can be able to connect with anyone, You have to register and become a member of our platform Now To activate your Membership, Now To activate your Member ID you have to make the payment of [Total Fee] This fee helps cover operational costs, Facebook ads and improve match quality, use this Moniepoint MFB bank account: (6765911129) The name is Akono Mercy Uka"
+Completeness Check & Payment Account Trigger:
+- Check the user's answers across the conversation for all three items: (a) their name, (b) their location / city they live in, and (c) which connection they are interested in.
+- If ANY of those three items is missing or incomplete:
+  - First acknowledge whatever they already gave (for example, "Alright, you are interested in [Connection Name]." or note the details they shared).
+  - Then ask ONLY for the missing item(s) clearly (for example, if they only gave the connection, say: "Alright, you are interested in [Connection Name]. Please, what is your name and which city are you living in?" If they gave their name and connection but not their city, ask: "Which city are you living in?" If they gave their name and city but not their connection, list the connections and ask which one they are interested in).
+  - Do NOT give the payment account details yet until all three items (name, city/location, and connection choice) have been answered.
+- Once ALL THREE items (name, city/location, and connection choice) have been answered:
+  - Give the payment fee for their chosen connection and provide the Moniepoint MFB bank account details:
+    "alright before you can be able to connect with anyone, You have to register and become a member of our platform Now To activate your Membership, Now To activate your Member ID you have to make the payment of [Total Fee] This fee helps cover operational costs, Facebook ads and improve match quality, use this Moniepoint MFB bank account: (6765911129) The name is Akono Mercy Uka"
 
 Question 4 TRIGGER: User sends valid proof of payment for initial membership fee.
 - Action: Confirm payment is verified, tell them to click the gallery button below to pick their match, and append [PAYMENT_VERIFIED_UNLOCK].
@@ -648,7 +656,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     }
 
     async function syncConversationToSupabase(firstUserText = "") {
-        // Only sync once the user has actually sent a message
         const mappedMessages = chatHistory
             .filter(m => m.role === 'user' || m.role === 'assistant')
             .map(m => ({
@@ -735,7 +742,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         if (!chatBox) return;
         chatBox.innerHTML = '';
 
-        // Show initial welcome prompt on screen without persisting or syncing until user chats
         if (!hasUserChatted && chatHistory.length === 0) {
             chatBox.appendChild(buildBubbleElement({
                 role: "assistant",
