@@ -138,11 +138,11 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
 
-        html, body { width: 100%; height: 100%; height: 100dvh; background: var(--bg-body); color: var(--text-bot-msg); overflow: hidden; position: fixed; inset: 0; }
+        html, body { width: 100%; height: 100%; background: var(--bg-body); color: var(--text-bot-msg); overflow: hidden; position: fixed; inset: 0; }
         body { display: flex; justify-content: center; align-items: center; }
 
-        .chat-container { width: 100%; max-width: 480px; height: 100%; height: 100dvh; background: var(--bg-container); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
-        @media (min-width: 500px) { .chat-container { position: relative; top: auto; bottom: auto; left: auto; transform: none; height: 92vh; border-radius: 12px; border: 1px solid var(--border-container); box-shadow: 0 4px 20px rgba(0,0,0,0.15); } }
+        .chat-container { width: 100%; max-width: 480px; height: 100%; background: var(--bg-container); display: flex; flex-direction: column; position: fixed; top: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
+        @media (min-width: 500px) { .chat-container { position: relative; top: auto; left: auto; transform: none; height: 92vh; border-radius: 12px; border: 1px solid var(--border-container); box-shadow: 0 4px 20px rgba(0,0,0,0.15); } }
 
         .chat-header { background: var(--bg-header); color: var(--text-header); padding: 10px 16px; display: flex; align-items: center; gap: 12px; min-height: 60px; flex-shrink: 0; border-bottom: 1px solid var(--border-container); z-index: 20; }
         .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -339,7 +339,7 @@ TEXT FORMATTING RULE:
 Keep every text response in simple, clear, and plain English. DO NOT use asterisk symbols (*) anywhere in your text. Do not bold words or sentences. Always complete every sentence and never stop mid-word or mid-sentence.
 
 STRICT NO-CALCULATION DISCLOSURE RULE:
-NEVER reveal, explain, or mention any calculation steps, formulas, multipliers, percentages, discounts, or how any fee is calculated. Never write math formulas or show how you arrived at an amount. Simply ask the user to choose/state the amount they can pay, and once they choose, state only the final amount they will pay along with the payment account details and proceed.
+NEVER reveal, explain, or mention any calculation steps, formulas, multipliers, percentages, discounts, payout multipliers, or how any fee or payout is calculated. Never write math formulas, "46 times", "46x", or show how you arrived at an amount. Simply ask the user to choose/state the amount they can pay, and once they choose, state only the final amount they will pay along with the payment account details and proceed.
 
 DYNAMIC LANGUAGE ADAPTATION & CODE-SWITCHING:
 - Mirror the user's language or language combination instantly (English, Hausa, Igbo, Yoruba, or Nigerian Pidgin).
@@ -391,10 +391,10 @@ Question 5 TRIGGER: Immediately when the user returns after submitting or sendin
 - Base message: "please send a picture of yourself so we can submit it to your match."
 
 Question 6 TRIGGER: User sends their personal picture (after finishing the verification screen timer).
-- STRICT CATEGORY CONNECTION FEE & NEGOTIATION RULES: Look at the active category/categories and the number of pictures/match profiles the user selected from the gallery. NEVER reveal any calculation method, formula, multiplier, or percentage to the user:
-  - [For Sugar Mommy / Sugar Daddy (sugar_mommy.html / folder: sugar_mommy)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee between ₦4,500 and ₦20,000. Once they choose an amount in that range, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation. Only 1 person/picture is allowed.
-  - [For Get Paid for Chatting with Rich People Abroad (paid_chat.html / folder: paid_chat)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee between $10 and $40. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation. Only 1 person/picture is allowed.
-  - [For Serious Relationship Outside Nigeria (serious_int.html / folder: serious_int)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation. Only 1 person/picture is allowed.
+- STRICT CATEGORY CONNECTION FEE & NEGOTIATION RULES: Look at the active category/categories and the number of pictures/match profiles the user selected from the gallery. NEVER reveal any calculation method, formula, multiplier, payout multiplier, or percentage to the user:
+  - [For Sugar Mommy / Sugar Daddy (sugar_mommy.html / folder: sugar_mommy)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee between ₦4,500 and ₦20,000. Once they choose an amount in that range, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation or payout multiplier. Only 1 person/picture is allowed.
+  - [For Get Paid for Chatting with Rich People Abroad (paid_chat.html / folder: paid_chat)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee between $10 and $40. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation or payout multiplier. Only 1 person/picture is allowed.
+  - [For Serious Relationship Outside Nigeria (serious_int.html / folder: serious_int)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation or payout multiplier. Only 1 person/picture is allowed.
   - [For Hookup girls group, Sex video call, Friends with benefits, Sex video and sex tape group (media_exchange.html / folder: media_exchange)]: Ask the user to choose the amount they can pay for the connection fee. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation or multiplication/discount rules.
   - [For Serious Relationship in Nigeria (serious_ng.html / folder: serious_ng)]: Ask the user to choose the amount they can pay for the connection fee. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation or multiplication/discount rules.
 
@@ -441,28 +441,48 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     let isSending = false;
 
     window.addEventListener('DOMContentLoaded', () => {
-        lockPageScroll();
+        syncViewportWithKeyboard();
         loadChatHistory();
         checkReturnHandshake();
         checkPersistentButtonState();
         initSpeechRecognition();
     });
 
-    function lockPageScroll() {
-        if (window.innerWidth >= 500) return;
-        document.documentElement.scrollTop = 0;
-        document.body.scrollTop = 0;
+    function syncViewportWithKeyboard() {
+        const container = document.getElementById('chatContainer');
+        if (!container) return;
+        if (window.innerWidth >= 500) {
+            container.style.height = '92vh';
+            container.style.top = '';
+            container.style.left = '';
+            container.style.transform = '';
+            return;
+        }
         window.scrollTo(0, 0);
+        if (window.visualViewport) {
+            const vv = window.visualViewport;
+            container.style.height = `${vv.height}px`;
+            container.style.top = `${vv.offsetTop}px`;
+            container.style.left = '0';
+            container.style.transform = 'none';
+        } else {
+            container.style.height = `${window.innerHeight}px`;
+            container.style.top = '0';
+            container.style.left = '0';
+            container.style.transform = 'none';
+        }
         const chatBox = document.getElementById('chatBox');
         if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
     }
 
     if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', lockPageScroll);
-        window.visualViewport.addEventListener('scroll', lockPageScroll);
+        window.visualViewport.addEventListener('resize', syncViewportWithKeyboard);
+        window.visualViewport.addEventListener('scroll', syncViewportWithKeyboard);
     }
-    window.addEventListener('resize', lockPageScroll);
-    window.addEventListener('scroll', lockPageScroll);
+    window.addEventListener('resize', syncViewportWithKeyboard);
+    window.addEventListener('scroll', () => {
+        if (window.innerWidth < 500) window.scrollTo(0, 0);
+    });
 
     function formatClockTime(dateObj = new Date()) {
         return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -497,6 +517,21 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         return str ? str.replace(/\*/g, '') : '';
     }
 
+    function sanitizeAssistantReply(str) {
+        if (!str) return '';
+        let out = stripAsterisks(str);
+        // Remove any payout multiplier or calculation sentences
+        out = out.replace(/[^.!?\n]*\b(?:46[\s-]*times|46x|payout\s*multiplier)\b[^.!?\n]*[.!?]?/gi, '');
+        out = out.replace(/\n{3,}/g, '\n\n').trim();
+        return out;
+    }
+
+    function isEmptyOrNoContentError(str) {
+        const clean = (str || '').trim();
+        if (!clean) return true;
+        return /^(?:groq\s+returned\s+no\s+message\s+content|no\s+message\s+content|empty\s+reply|network\s+connection\s+error\.?\s*please\s+try\s+again\.?)$/i.test(clean);
+    }
+
     function isReplyIncomplete(text) {
         if (!text) return true;
         const cleaned = text
@@ -504,11 +539,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             .replace(/\[SHOW_CHANGE_MATCH_BUTTON\]/g, '')
             .trim();
         if (!cleaned) return true;
-        // Ends with standard sentence/list/tag endings
         if (/[.!?:"')\]]$/.test(cleaned)) return false;
-        // Ends with a complete account number or phone number token
         if (/(?:6765911129|\+2347084316064)$/.test(cleaned)) return false;
-        // Otherwise likely truncated mid-sentence or mid-word
         return true;
     }
 
@@ -518,7 +550,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         if (!cleanNext) return cleanBase;
         if (!cleanBase) return cleanNext;
 
-        // If cleanBase ended mid-word and cleanNext starts with letters without a leading space, join directly
         const lastChar = cleanBase.slice(-1);
         const firstChar = cleanNext.charAt(0);
         if (/[A-Za-z0-9₦$]$/.test(lastChar) && /^[a-z0-9]$/.test(firstChar) && !/\s/.test(nextText.charAt(0))) {
@@ -908,9 +939,9 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     const msgInputEl = document.getElementById('messageInput');
     msgInputEl.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
     msgInputEl.addEventListener('focus', () => {
-        lockPageScroll();
+        syncViewportWithKeyboard();
         setTimeout(() => {
-            lockPageScroll();
+            syncViewportWithKeyboard();
             const chatBox = document.getElementById('chatBox');
             if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
         }, 120);
@@ -1139,33 +1170,22 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 photoCount: meta.photoCount || 0
             };
 
-        let lastError = null;
-        for (let attempt = 1; attempt <= 2; attempt++) {
-            try {
-                const response = await fetch(endpoint, {
-                    method: "POST",
-                    headers,
-                    body: JSON.stringify(payload)
-                });
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(payload)
+        });
 
-                const data = await response.json();
-                if (!response.ok || data.error) {
-                    throw new Error(data.error || `Server error (${response.status})`);
-                }
+        const data = await response.json();
+        const rawContent = data && data.choices && data.choices[0] && data.choices[0].message
+            ? (data.choices[0].message.content || "").trim()
+            : "";
 
-                const content = data.choices && data.choices[0] && data.choices[0].message
-                    ? (data.choices[0].message.content || "").trim()
-                    : "";
-
-                if (!content) {
-                    throw new Error("Empty reply");
-                }
-                return content;
-            } catch (err) {
-                lastError = err;
-            }
+        if (!response.ok || (data && data.error) || isEmptyOrNoContentError(rawContent)) {
+            throw new Error("EMPTY_OR_NO_CONTENT");
         }
-        throw lastError || new Error("Request failed");
+
+        return rawContent;
     }
 
     async function triggerDeepSeekResponse(meta = {}) {
@@ -1177,20 +1197,47 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             }));
 
         try {
-            let fullReply = await requestSingleCompletion(cleanApiPayload, meta);
+            let fullReply = "";
+            let gotValidReply = false;
 
-            // Automatically stitch continuation if the model cut off mid-sentence or mid-word
+            for (let attempt = 1; attempt <= 2; attempt++) {
+                try {
+                    const attemptPayload = attempt === 1
+                        ? cleanApiPayload
+                        : [
+                            ...cleanApiPayload,
+                            {
+                                role: "user",
+                                content: "Are you ready now? Please reply to my last message."
+                            }
+                        ];
+                    fullReply = await requestSingleCompletion(attemptPayload, meta);
+                    gotValidReply = true;
+                    break;
+                } catch (e) {
+                    // Retry once with a ready prompt
+                }
+            }
+
+            if (!gotValidReply || isEmptyOrNoContentError(fullReply)) {
+                fullReply = "Are you ready now? Should we begin the connection?";
+            }
+
             for (let cont = 0; cont < 2 && isReplyIncomplete(fullReply); cont++) {
-                const contPayload = [
-                    ...cleanApiPayload,
-                    { role: "assistant", content: fullReply },
-                    {
-                        role: "user",
-                        content: "Continue from where you stopped without repeating anything already written, and finish the sentence completely."
-                    }
-                ];
-                const part = await requestSingleCompletion(contPayload, meta);
-                fullReply = mergeContinuationText(fullReply, part);
+                try {
+                    const contPayload = [
+                        ...cleanApiPayload,
+                        { role: "assistant", content: fullReply },
+                        {
+                            role: "user",
+                            content: "Continue from where you stopped without repeating anything already written, and finish the sentence completely."
+                        }
+                    ];
+                    const part = await requestSingleCompletion(contPayload, meta);
+                    fullReply = mergeContinuationText(fullReply, part);
+                } catch (e) {
+                    break;
+                }
             }
 
             removeLoadingMessage();
@@ -1216,7 +1263,10 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 shouldShowChangeButton = true;
             }
 
-            reply = stripAsterisks(reply).trim();
+            reply = sanitizeAssistantReply(reply);
+            if (!reply) {
+                reply = "Are you ready now? Should we begin the connection?";
+            }
 
             chatHistory.push({ role: "assistant", content: reply, time: formatClockTime() });
             saveChatHistory();
@@ -1236,10 +1286,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             }
         } catch (err) {
             removeLoadingMessage();
-            const errText = err && err.message && err.message !== "Empty reply"
-                ? err.message
-                : "Please send your message again.";
-            chatHistory.push({ role: "assistant", content: errText, time: formatClockTime() });
+            const fallbackMsg = "Are you ready now? Should we begin the connection?";
+            chatHistory.push({ role: "assistant", content: fallbackMsg, time: formatClockTime() });
             saveChatHistory();
             await syncConversationToSupabase();
             renderChatMessages();
@@ -1289,7 +1337,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
     function formatText(text) {
         if (!text) return '';
-        let html = stripAsterisks(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        let html = sanitizeAssistantReply(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         html = html.replace(/6765911129/g, `<span class="copy-btn" onclick="copyAccount('6765911129', this)">6765911129 📋</span>`);
 
         const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+)/g;
