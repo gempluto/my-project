@@ -539,7 +539,7 @@ IMPORTANT CONVERSATION STAGES & UNLOCK RULES:
 - STAGE 2 (Final Connection Fee & Group Integration Proof): Only after they have selected a match from the gallery, uploaded their own photo, and you state the category's specific connection fee.
 
 CHANGE MATCH PROTOCOL:
-- If a user who has already paid says they want to change their match or person, acknowledge it warmly and append this exact code at the very end of your response: [SHOW_CHANGE_MATCH_BUTTON]
+- If a user says they want to choose again, change their match/person, or didn't see the gallery button, acknowledge it warmly, tell them to use the gallery button below to pick their match, and append this exact code at the very end of your response: [SHOW_CHANGE_MATCH_BUTTON]
 
 STRICT STEP-BY-STEP TRIGGER SEQUENCE (FOLLOW IN EXACT ORDER):
 CRITICAL GATE RULE: NEVER send the payment fee or Moniepoint account details (6765911129 / Akono Mercy Uka) until the user has provided ALL THREE:
@@ -605,6 +605,46 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
     let isSending = false;
 
+    function resolveGalleryUrl(text = "") {
+        const lower = (text || "").toLowerCase();
+        const storedPage = localStorage.getItem('pending_category_page') || localStorage.getItem('unlocked_gallery_url');
+        if (storedPage) return storedPage;
+
+        if (/sugar\s*(mommy|mummy|daddy)/i.test(lower)) return "sugar_mommy.html";
+        if (/outside\s*nigeria|abroad/i.test(lower)) return "serious_int.html";
+        if (/paid\s*for\s*chat|chatting\s*with\s*rich/i.test(lower)) return "paid_chat.html";
+        if (/hookup|sex\s*video|friends\s*with\s*benefits|sex\s*tape/i.test(lower)) return "media_exchange.html";
+        if (/serious\s*relationship\s*(in\s*)?nigeria/i.test(lower)) return "serious_ng.html";
+
+        const allText = chatHistory.map(m => m.content || "").join(" ").toLowerCase();
+        for (const key of Object.keys(CONNECTION_OPTIONS)) {
+            const opt = CONNECTION_OPTIONS[key];
+            if (allText.includes(opt.label.toLowerCase())) {
+                localStorage.setItem('pending_category_page', opt.page);
+                localStorage.setItem('pending_category_name', opt.label);
+                return opt.page;
+            }
+        }
+        return "serious_ng.html";
+    }
+
+    function wantsGalleryOrRechoose(text = "") {
+        return /\b(choose\s*again|re-?choose|change\s*(my\s*)?(match|person|option|connection)|pick\s*again|select\s*again|didn'?t\s*see\s*(the\s*)?(button|gallery|link)|no\s*button|where\s*is\s*(the\s*)?(button|gallery)|open\s*(the\s*)?gallery|show\s*(the\s*)?(button|gallery))\b/i.test(text);
+    }
+
+    function shouldAttachGalleryButton(replyText = "", userText = "") {
+        if (replyText.includes('[PAYMENT_VERIFIED_UNLOCK]') || replyText.includes('[SHOW_CHANGE_MATCH_BUTTON]')) {
+            return true;
+        }
+        if (wantsGalleryOrRechoose(userText)) {
+            return true;
+        }
+        if (/\b(payment\s*(has\s*been\s*)?verified|payment\s*approved|membership\s*activated|open\s*(the\s*)?match\s*gallery|pick\s*(the\s*)?match)\b/i.test(replyText)) {
+            return true;
+        }
+        return false;
+    }
+
     function detectConnectionChoice(text) {
         if (!text) return null;
         const clean = text.trim().toLowerCase();
@@ -623,12 +663,10 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         return null;
     }
 
-    // Detects if user sent ONLY a connection choice without providing their name or city
     function isConnectionOnlyMessage(text) {
         const choice = detectConnectionChoice(text);
         if (!choice) return null;
         const words = text.trim().split(/\s+/);
-        // Short message or exact connection phrase with no city/name indicators
         const hasNameOrCityClue = /\b(my\s+name|i\s+am|i'm|im\s+|from\s+|live\s+in|living\s+in|stay\s+in|lagos|abuja|port\s*harcourt|ibadan|kano|benin|owerri|enugu|warri|asaba|uyo|calabar|kaduna|jos|ilorin|abeokuta|akure|awka|onitsha|aba)\b/i.test(text);
         if (!hasNameOrCityClue && words.length <= 9) {
             return choice;
@@ -767,8 +805,10 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             inner += `<span class="msg-body">${formatText(msg.content)}</span>`;
         }
 
-        if (msg.rechooseGalleryUrl) {
-            inner += `<div><a href="${msg.rechooseGalleryUrl}" class="gold-btn">Re-Choose Only One Person</a></div>`;
+        const btnHref = msg.rechooseGalleryUrl || msg.galleryUrl;
+        if (btnHref) {
+            const btnLabel = msg.rechooseGalleryUrl ? "Re-Choose Only One Person" : "Open Match Gallery";
+            inner += `<div><a href="${btnHref}" class="gold-btn">${btnLabel}</a></div>`;
         }
 
         div.innerHTML = inner + timeLabel;
@@ -977,6 +1017,14 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             }
         }
 
+        const detectedChoice = detectConnectionChoice(text);
+        if (detectedChoice) {
+            localStorage.setItem('selected_connection_name', detectedChoice.label);
+            localStorage.setItem('selected_connection_fee', detectedChoice.fee);
+            localStorage.setItem('pending_category_page', detectedChoice.page);
+            localStorage.setItem('pending_category_name', detectedChoice.label);
+        }
+
         if (typeof fbq === 'function') {
             fbq('track', 'Contact');
         }
@@ -1000,15 +1048,9 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         await syncConversationToSupabase(text || "Uploaded image");
         renderChatMessages();
 
-        // Enforce strict Name + City check if the user only picked an option without giving name/location
         if (!attachedFile && priorUserMessagesCount === 0) {
             const onlyConnection = isConnectionOnlyMessage(text);
             if (onlyConnection) {
-                localStorage.setItem('selected_connection_name', onlyConnection.label);
-                localStorage.setItem('selected_connection_fee', onlyConnection.fee);
-                localStorage.setItem('pending_category_page', onlyConnection.page);
-                localStorage.setItem('pending_category_name', onlyConnection.label);
-
                 const askNameAndCityReply = `Alright, you are interested in ${onlyConnection.label}. Can you please tell me your name and your location so that I can match you with the connection closer to your location?`;
                 chatHistory.push({
                     role: "assistant",
@@ -1046,7 +1088,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 appendLoadingMessage('Typing...');
                 triggerDeepSeekResponse({
                     eventType: "photo_approved",
-                    activeCategory: activeCat
+                    activeCategory: activeCat,
+                    lastUserText: text
                 });
             }, randomWaitTime);
             return;
@@ -1068,7 +1111,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             appendLoadingMessage('Typing...');
         }
 
-        triggerDeepSeekResponse();
+        triggerDeepSeekResponse({ lastUserText: text });
     }
 
     async function triggerDeepSeekResponse(meta = {}) {
@@ -1132,10 +1175,21 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 }
 
                 removeLoadingMessage();
-                reply = reply.replace('[PAYMENT_VERIFIED_UNLOCK]', '').replace('[SHOW_CHANGE_MATCH_BUTTON]', '');
+                const attachGallery = shouldAttachGalleryButton(reply, meta.lastUserText || "");
+                reply = reply.replace('[PAYMENT_VERIFIED_UNLOCK]', '').replace('[SHOW_CHANGE_MATCH_BUTTON]', '').trim();
                 reply = stripAsterisks(reply);
 
-                chatHistory.push({ role: "assistant", content: reply, time: formatClockTime() });
+                const assistantMsg = {
+                    role: "assistant",
+                    content: reply,
+                    time: formatClockTime()
+                };
+
+                if (attachGallery) {
+                    assistantMsg.galleryUrl = resolveGalleryUrl(reply + " " + (meta.lastUserText || ""));
+                }
+
+                chatHistory.push(assistantMsg);
                 saveChatHistory();
                 await syncConversationToSupabase();
                 renderChatMessages();
@@ -1150,7 +1204,15 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const errText = lastError && lastError.message && lastError.message !== "Empty reply"
             ? lastError.message
             : "Please send your message again.";
-        chatHistory.push({ role: "assistant", content: errText, time: formatClockTime() });
+        const fallbackMsg = {
+            role: "assistant",
+            content: errText,
+            time: formatClockTime()
+        };
+        if (wantsGalleryOrRechoose(meta.lastUserText || "")) {
+            fallbackMsg.galleryUrl = resolveGalleryUrl(meta.lastUserText || "");
+        }
+        chatHistory.push(fallbackMsg);
         saveChatHistory();
         await syncConversationToSupabase();
         renderChatMessages();
