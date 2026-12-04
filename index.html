@@ -141,10 +141,10 @@
         html, body { width: 100%; height: 100%; height: 100dvh; background: var(--bg-body); color: var(--text-bot-msg); overflow: hidden; position: fixed; inset: 0; }
         body { display: flex; justify-content: center; align-items: center; }
 
-        .chat-container { width: 100%; max-width: 480px; height: 100%; height: 100dvh; background: var(--bg-container); display: flex; flex-direction: column; position: fixed; top: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
-        @media (min-width: 500px) { .chat-container { position: relative; left: auto; transform: none; height: 92vh; border-radius: 12px; border: 1px solid var(--border-container); box-shadow: 0 4px 20px rgba(0,0,0,0.15); } }
+        .chat-container { width: 100%; max-width: 480px; height: 100%; height: 100dvh; background: var(--bg-container); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
+        @media (min-width: 500px) { .chat-container { position: relative; top: auto; bottom: auto; left: auto; transform: none; height: 92vh; border-radius: 12px; border: 1px solid var(--border-container); box-shadow: 0 4px 20px rgba(0,0,0,0.15); } }
 
-        .chat-header { background: var(--bg-header); color: var(--text-header); padding: 10px 16px; display: flex; align-items: center; gap: 12px; height: 60px; flex-shrink: 0; border-bottom: 1px solid var(--border-container); z-index: 20; }
+        .chat-header { background: var(--bg-header); color: var(--text-header); padding: 10px 16px; display: flex; align-items: center; gap: 12px; min-height: 60px; flex-shrink: 0; border-bottom: 1px solid var(--border-container); z-index: 20; }
         .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
         .header-info { flex: 1; display: flex; flex-direction: column; }
@@ -336,7 +336,7 @@ You must always act and behave like a real human being. NEVER admit, state, or a
 If a user asks if you are a bot, an AI, or automated, firmly deny it. Confirm that you are a live human agent working for Connection Platform.
 
 TEXT FORMATTING RULE:
-Keep every text response in simple, clear, and plain English. DO NOT use asterisk symbols (*) anywhere in your text. Do not bold words or sentences.
+Keep every text response in simple, clear, and plain English. DO NOT use asterisk symbols (*) anywhere in your text. Do not bold words or sentences. Always complete every sentence and never stop mid-word or mid-sentence.
 
 STRICT NO-CALCULATION DISCLOSURE RULE:
 NEVER reveal, explain, or mention any calculation steps, formulas, multipliers, percentages, discounts, or how any fee is calculated. Never write math formulas or show how you arrived at an amount. Simply ask the user to choose/state the amount they can pay, and once they choose, state only the final amount they will pay along with the payment account details and proceed.
@@ -381,8 +381,8 @@ If ANY of those three is missing:
   - If they gave their name and city/location but have not picked a connection yet: list the 8 connections with a blank line gap and ask which connection they are interested in.
 
 ONLY AFTER the user has provided their name, their city/location, AND their connection choice(s):
-- Send the payment instruction for that connection's fee (or total combined fee if they picked multiple connections):
-  "alright before you can be able to connect with anyone, You have to register and become a member of our platform Now To activate your Membership, Now To activate your Member ID you have to make the payment of [Total Fee] This fee helps cover operational costs, Facebook ads and improve match quality, use this Moniepoint MFB bank account: (6765911129) The name is Akono Mercy Uka"
+- Send the complete payment instruction for that connection's fee (or total combined fee if they picked multiple connections):
+  "Alright, before you can connect with anyone, you have to register and become a member of our platform. To activate your Membership and Member ID, please make a payment of [Total Fee]. This fee helps cover operational costs, ads, and improve match quality. Use this Moniepoint MFB bank account: (6765911129). The name is Akono Mercy Uka."
 
 Question 4 TRIGGER: User sends valid proof of payment for initial membership fee.
 - Action: Confirm payment is verified, tell them to click the gallery button(s) below to pick their match, and append [PAYMENT_VERIFIED_UNLOCK].
@@ -441,47 +441,28 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     let isSending = false;
 
     window.addEventListener('DOMContentLoaded', () => {
-        syncViewportHeight();
+        lockPageScroll();
         loadChatHistory();
         checkReturnHandshake();
         checkPersistentButtonState();
         initSpeechRecognition();
     });
 
-    function syncViewportHeight() {
-        const container = document.getElementById('chatContainer');
-        if (!container) return;
-        if (window.innerWidth >= 500) {
-            container.style.height = '92vh';
-            container.style.top = '';
-            container.style.left = '';
-            container.style.transform = '';
-            return;
-        }
+    function lockPageScroll() {
+        if (window.innerWidth >= 500) return;
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
         window.scrollTo(0, 0);
-        if (window.visualViewport) {
-            container.style.height = `${window.visualViewport.height}px`;
-            container.style.top = `${window.visualViewport.offsetTop}px`;
-            container.style.left = '0';
-            container.style.transform = 'none';
-        } else {
-            container.style.height = `${window.innerHeight}px`;
-            container.style.top = '0';
-            container.style.left = '0';
-            container.style.transform = 'none';
-        }
         const chatBox = document.getElementById('chatBox');
         if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
     }
 
     if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', syncViewportHeight);
-        window.visualViewport.addEventListener('scroll', syncViewportHeight);
+        window.visualViewport.addEventListener('resize', lockPageScroll);
+        window.visualViewport.addEventListener('scroll', lockPageScroll);
     }
-    window.addEventListener('resize', syncViewportHeight);
-    window.addEventListener('scroll', () => {
-        if (window.innerWidth < 500) window.scrollTo(0, 0);
-    });
+    window.addEventListener('resize', lockPageScroll);
+    window.addEventListener('scroll', lockPageScroll);
 
     function formatClockTime(dateObj = new Date()) {
         return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -514,6 +495,36 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
     function stripAsterisks(str) {
         return str ? str.replace(/\*/g, '') : '';
+    }
+
+    function isReplyIncomplete(text) {
+        if (!text) return true;
+        const cleaned = text
+            .replace(/\[PAYMENT_VERIFIED_UNLOCK\]/g, '')
+            .replace(/\[SHOW_CHANGE_MATCH_BUTTON\]/g, '')
+            .trim();
+        if (!cleaned) return true;
+        // Ends with standard sentence/list/tag endings
+        if (/[.!?:"')\]]$/.test(cleaned)) return false;
+        // Ends with a complete account number or phone number token
+        if (/(?:6765911129|\+2347084316064)$/.test(cleaned)) return false;
+        // Otherwise likely truncated mid-sentence or mid-word
+        return true;
+    }
+
+    function mergeContinuationText(baseText, nextText) {
+        const cleanBase = (baseText || "").trimEnd();
+        const cleanNext = (nextText || "").trimStart();
+        if (!cleanNext) return cleanBase;
+        if (!cleanBase) return cleanNext;
+
+        // If cleanBase ended mid-word and cleanNext starts with letters without a leading space, join directly
+        const lastChar = cleanBase.slice(-1);
+        const firstChar = cleanNext.charAt(0);
+        if (/[A-Za-z0-9₦$]$/.test(lastChar) && /^[a-z0-9]$/.test(firstChar) && !/\s/.test(nextText.charAt(0))) {
+            return cleanBase + cleanNext;
+        }
+        return cleanBase + " " + cleanNext;
     }
 
     async function syncConversationToSupabase(firstUserText = "") {
@@ -738,7 +749,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 return;
             }
 
-            // Mark the active queue item completed
             let queue = buildGalleryQueueFromSelections(false);
             let marked = false;
             queue = queue.map(item => {
@@ -751,7 +761,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             saveGalleryQueue(queue);
             localStorage.removeItem('active_gallery_queue_id');
 
-            // Stage images from this gallery
             let queuedImages = [];
             try {
                 queuedImages = JSON.parse(localStorage.getItem('queued_match_images') || '[]');
@@ -775,7 +784,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
             const remaining = queue.filter(item => !item.completed);
 
-            // If there are still remaining gallery buttons, stay in selection mode and show the remaining buttons
             if (remaining.length > 0) {
                 saveChatHistory();
                 renderChatMessages();
@@ -783,7 +791,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 return;
             }
 
-            // All gallery buttons are done: flush all queued pictures into the chat at once
             localStorage.setItem('gallery_selection_completed', 'true');
             const totalSelectedPhotos = queuedImages.length;
             const allCategoriesLabel = queue.map(q => q.label).join(', ') || activeCat;
@@ -901,12 +908,12 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     const msgInputEl = document.getElementById('messageInput');
     msgInputEl.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
     msgInputEl.addEventListener('focus', () => {
-        syncViewportHeight();
+        lockPageScroll();
         setTimeout(() => {
-            window.scrollTo(0, 0);
+            lockPageScroll();
             const chatBox = document.getElementById('chatBox');
             if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
-        }, 150);
+        }, 120);
     });
 
     function extractReceiptNumber(text) {
@@ -927,17 +934,14 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         if (!text) return [];
         const foundMap = new Map();
 
-        // Strip currency amounts like ₦2000 or N1000 so fee numbers aren't mistaken for option numbers
         const withoutFees = text.replace(/(?:₦|NGN|N)\s*\d[\d,]*/gi, '');
 
-        // Match explicit option numbers (e.g., "1", "1, 2 and 3", "option 1 and 6")
         const numMatches = withoutFees.matchAll(/(?:\boption\s*)?([1-8])\b/gi);
         for (const m of numMatches) {
             const opt = CONNECTION_OPTIONS[m[1]];
             if (opt) foundMap.set(opt.id, opt);
         }
 
-        // Match explicit connection names
         const lower = text.toLowerCase();
         if (/sugar\s*(mommy|mummy|daddy)/i.test(lower)) foundMap.set("1", CONNECTION_OPTIONS["1"]);
         if (/hookup/i.test(lower)) foundMap.set("2", CONNECTION_OPTIONS["2"]);
@@ -991,7 +995,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             }
         }
 
-        // Only update selectedConnections before payment is verified so post-payment text can't accidentally overwrite their paid routes
         if (localStorage.getItem('membership_fee_paid') !== 'true') {
             const detectedChoices = detectMultipleConnectionChoices(text);
             if (detectedChoices.length > 0) {
@@ -1024,7 +1027,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         await syncConversationToSupabase(text || "Uploaded image");
         renderChatMessages();
 
-        // Strict Name + City Gate if user only replied with option number(s)/name(s)
         if (!attachedFile && priorUserMessagesCount === 0) {
             const onlyConnections = isConnectionOnlyMessage(text);
             if (onlyConnections && onlyConnections.length > 0) {
@@ -1110,14 +1112,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         triggerDeepSeekResponse({ lastUserText: text });
     }
 
-    async function triggerDeepSeekResponse(meta = {}) {
-        const cleanApiPayload = chatHistory
-            .filter(msg => msg.role === 'user' || msg.role === 'assistant')
-            .map(msg => ({
-                role: msg.role,
-                content: stripAsterisks(msg.content || 'Image attached')
-            }));
-
+    async function requestSingleCompletion(messagesPayload, meta) {
         const useDirectApi = Boolean(API_KEY && API_KEY.trim() !== "");
         const endpoint = useDirectApi ? DEEPSEEK_API_URL : BACKEND_CHAT_URL;
         const headers = { "Content-Type": "application/json" };
@@ -1128,15 +1123,17 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const payload = useDirectApi
             ? {
                 model: "deepseek-chat",
+                max_tokens: 1500,
                 messages: [
                     { role: "system", content: SYSTEM_INSTRUCTIONS },
-                    ...cleanApiPayload
+                    ...messagesPayload
                 ],
                 stream: false
             }
             : {
                 systemPrompt: SYSTEM_INSTRUCTIONS,
-                messages: cleanApiPayload,
+                max_tokens: 1500,
+                messages: messagesPayload,
                 eventType: meta.eventType || "chat",
                 activeCategory: meta.activeCategory || "",
                 photoCount: meta.photoCount || 0
@@ -1156,77 +1153,104 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                     throw new Error(data.error || `Server error (${response.status})`);
                 }
 
-                let reply = data.choices && data.choices[0] && data.choices[0].message
+                const content = data.choices && data.choices[0] && data.choices[0].message
                     ? (data.choices[0].message.content || "").trim()
                     : "";
 
-                if (!reply) {
+                if (!content) {
                     throw new Error("Empty reply");
                 }
-
-                removeLoadingMessage();
-
-                let shouldUnlockButton = false;
-                if (reply.includes('[PAYMENT_VERIFIED_UNLOCK]')) {
-                    shouldUnlockButton = true;
-                    reply = reply.replace('[PAYMENT_VERIFIED_UNLOCK]', '');
-                }
-
-                let shouldShowChangeButton = false;
-                if (reply.includes('[SHOW_CHANGE_MATCH_BUTTON]')) {
-                    shouldShowChangeButton = true;
-                    reply = reply.replace('[SHOW_CHANGE_MATCH_BUTTON]', '');
-                }
-
-                const lastUserContent = chatHistory.length >= 1 ? (chatHistory[chatHistory.length - 1].content || '') : '';
-                if (!shouldUnlockButton && /\b(payment\s*(has\s*been\s*)?verified|payment\s*approved|membership\s*activated|open\s*(the\s*)?match\s*gallery)\b/i.test(reply)) {
-                    shouldUnlockButton = true;
-                }
-                if (!shouldShowChangeButton && wantsGalleryOrRechoose(meta.lastUserText || lastUserContent)) {
-                    shouldShowChangeButton = true;
-                }
-
-                reply = stripAsterisks(reply).trim();
-
-                chatHistory.push({ role: "assistant", content: reply, time: formatClockTime() });
-                saveChatHistory();
-                await syncConversationToSupabase();
-                renderChatMessages();
-
-                if (localStorage.getItem('membership_fee_paid') !== 'true') {
-                    trackCategoryChoice(reply, lastUserContent);
-                }
-
-                if (shouldUnlockButton) {
-                    unlockGalleryButton();
-                }
-
-                if (shouldShowChangeButton) {
-                    showChangeMatchButton();
-                }
-
-                isSending = false;
-                return;
+                return content;
             } catch (err) {
                 lastError = err;
             }
         }
+        throw lastError || new Error("Request failed");
+    }
 
-        removeLoadingMessage();
-        const errText = lastError && lastError.message && lastError.message !== "Empty reply"
-            ? lastError.message
-            : "Please send your message again.";
-        chatHistory.push({ role: "assistant", content: errText, time: formatClockTime() });
-        saveChatHistory();
-        await syncConversationToSupabase();
-        renderChatMessages();
-        isSending = false;
+    async function triggerDeepSeekResponse(meta = {}) {
+        const cleanApiPayload = chatHistory
+            .filter(msg => msg.role === 'user' || msg.role === 'assistant')
+            .map(msg => ({
+                role: msg.role,
+                content: stripAsterisks(msg.content || 'Image attached')
+            }));
+
+        try {
+            let fullReply = await requestSingleCompletion(cleanApiPayload, meta);
+
+            // Automatically stitch continuation if the model cut off mid-sentence or mid-word
+            for (let cont = 0; cont < 2 && isReplyIncomplete(fullReply); cont++) {
+                const contPayload = [
+                    ...cleanApiPayload,
+                    { role: "assistant", content: fullReply },
+                    {
+                        role: "user",
+                        content: "Continue from where you stopped without repeating anything already written, and finish the sentence completely."
+                    }
+                ];
+                const part = await requestSingleCompletion(contPayload, meta);
+                fullReply = mergeContinuationText(fullReply, part);
+            }
+
+            removeLoadingMessage();
+
+            let reply = fullReply;
+            let shouldUnlockButton = false;
+            if (reply.includes('[PAYMENT_VERIFIED_UNLOCK]')) {
+                shouldUnlockButton = true;
+                reply = reply.replace(/\[PAYMENT_VERIFIED_UNLOCK\]/g, '');
+            }
+
+            let shouldShowChangeButton = false;
+            if (reply.includes('[SHOW_CHANGE_MATCH_BUTTON]')) {
+                shouldShowChangeButton = true;
+                reply = reply.replace(/\[SHOW_CHANGE_MATCH_BUTTON\]/g, '');
+            }
+
+            const lastUserContent = chatHistory.length >= 1 ? (chatHistory[chatHistory.length - 1].content || '') : '';
+            if (!shouldUnlockButton && /\b(payment\s*(has\s*been\s*)?verified|payment\s*approved|membership\s*activated|open\s*(the\s*)?match\s*gallery)\b/i.test(reply)) {
+                shouldUnlockButton = true;
+            }
+            if (!shouldShowChangeButton && wantsGalleryOrRechoose(meta.lastUserText || lastUserContent)) {
+                shouldShowChangeButton = true;
+            }
+
+            reply = stripAsterisks(reply).trim();
+
+            chatHistory.push({ role: "assistant", content: reply, time: formatClockTime() });
+            saveChatHistory();
+            await syncConversationToSupabase();
+            renderChatMessages();
+
+            if (localStorage.getItem('membership_fee_paid') !== 'true') {
+                trackCategoryChoice(reply, lastUserContent);
+            }
+
+            if (shouldUnlockButton) {
+                unlockGalleryButton();
+            }
+
+            if (shouldShowChangeButton) {
+                showChangeMatchButton();
+            }
+        } catch (err) {
+            removeLoadingMessage();
+            const errText = err && err.message && err.message !== "Empty reply"
+                ? err.message
+                : "Please send your message again.";
+            chatHistory.push({ role: "assistant", content: errText, time: formatClockTime() });
+            saveChatHistory();
+            await syncConversationToSupabase();
+            renderChatMessages();
+        } finally {
+            isSending = false;
+        }
     }
 
     function trackCategoryChoice(botReply, userMsg) {
         if (selectedConnections.length > 0) return;
 
-        // Scan only user messages in chronological order so bot option listings never pollute detection
         const userMessages = chatHistory.filter(m => m.role === 'user');
         let resolved = [];
         for (const m of userMessages) {
