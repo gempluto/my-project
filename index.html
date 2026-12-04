@@ -102,6 +102,7 @@
         html, body {
             touch-action: pan-x pan-y;
             -webkit-text-size-adjust: 100%;
+            overscroll-behavior: none;
         }
 
         :root {
@@ -137,11 +138,11 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
 
-        html, body { width: 100%; height: 100%; height: 100dvh; background: var(--bg-body); color: var(--text-bot-msg); overflow: hidden; position: fixed; }
+        html, body { width: 100%; height: 100%; height: 100dvh; background: var(--bg-body); color: var(--text-bot-msg); overflow: hidden; position: fixed; inset: 0; }
         body { display: flex; justify-content: center; align-items: center; }
 
-        .chat-container { width: 100%; max-width: 480px; height: 100%; height: 100dvh; background: var(--bg-container); display: flex; flex-direction: column; position: relative; overflow: hidden; }
-        @media (min-width: 500px) { .chat-container { height: 92vh; border-radius: 12px; border: 1px solid var(--border-container); box-shadow: 0 4px 20px rgba(0,0,0,0.15); } }
+        .chat-container { width: 100%; max-width: 480px; height: 100%; height: 100dvh; background: var(--bg-container); display: flex; flex-direction: column; position: fixed; top: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
+        @media (min-width: 500px) { .chat-container { position: relative; left: auto; transform: none; height: 92vh; border-radius: 12px; border: 1px solid var(--border-container); box-shadow: 0 4px 20px rgba(0,0,0,0.15); } }
 
         .chat-header { background: var(--bg-header); color: var(--text-header); padding: 10px 16px; display: flex; align-items: center; gap: 12px; height: 60px; flex-shrink: 0; border-bottom: 1px solid var(--border-container); z-index: 20; }
         .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -203,7 +204,9 @@
         .message img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 6px; margin-bottom: 4px; display: block; cursor: pointer; }
 
         .persistent-btn-area { display: none; padding: 12px 16px; background: var(--bg-input-area); border-top: 1.5px solid #D4AF37; text-align: center; flex-shrink: 0; z-index: 25; }
-        .match-gallery-btn { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); color: #000000; padding: 14px; border-radius: 8px; text-decoration: none; font-weight: 800; display: block; width: 100%; font-size: 15px; text-transform: uppercase; box-shadow: 0 2px 10px rgba(212, 175, 55, 0.4); }
+        .persistent-btn-hint { font-size: 12px; color: #e9edef; margin-bottom: 8px; opacity: 0.9; }
+        .persistent-btn-list { display: flex; flex-direction: column; gap: 8px; }
+        .match-gallery-btn { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); color: #000000; padding: 13px 14px; border-radius: 8px; text-decoration: none; font-weight: 800; display: block; width: 100%; font-size: 14px; text-transform: uppercase; box-shadow: 0 2px 10px rgba(212, 175, 55, 0.4); border: none; cursor: pointer; }
 
         .copy-btn { background: rgba(0, 168, 132, 0.2); color: #00a884; padding: 3px 8px; border-radius: 6px; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(0, 168, 132, 0.4); margin: 2px 0; font-size: 13px; }
 
@@ -242,7 +245,8 @@
     <div id="chatBox" class="chat-box"></div>
 
     <div id="persistentButtonArea" class="persistent-btn-area">
-        <a id="persistentLinkBtn" href="#" class="match-gallery-btn">Click Here to Open Match Gallery</a>
+        <div id="persistentButtonHint" class="persistent-btn-hint"></div>
+        <div id="persistentButtonList" class="persistent-btn-list"></div>
     </div>
 
     <div id="file-preview">
@@ -300,14 +304,14 @@
     ]);
 
     const CONNECTION_OPTIONS = {
-        "1": { label: "Sugar mommy or Sugar daddy", fee: "₦2,000", page: "sugar_mommy.html" },
-        "2": { label: "Hookup girls group", fee: "₦1,500", page: "media_exchange.html" },
-        "3": { label: "Sex video call", fee: "₦1,000", page: "media_exchange.html" },
-        "4": { label: "Friends with benefits", fee: "₦1,000", page: "media_exchange.html" },
-        "5": { label: "Sex video and sex tape group", fee: "₦1,000", page: "media_exchange.html" },
-        "6": { label: "Serious relationship in Nigeria", fee: "₦1,000", page: "serious_ng.html" },
-        "7": { label: "Serious relationship outside Nigeria", fee: "₦5,000", page: "serious_int.html" },
-        "8": { label: "Get paid for chatting with rich people abroad", fee: "₦8,000", page: "paid_chat.html" }
+        "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 2000, fee: "₦2,000", page: "sugar_mommy.html" },
+        "2": { id: "2", label: "Hookup girls group", feeAmount: 1500, fee: "₦1,500", page: "media_exchange.html" },
+        "3": { id: "3", label: "Sex video call", feeAmount: 1000, fee: "₦1,000", page: "media_exchange.html" },
+        "4": { id: "4", label: "Friends with benefits", feeAmount: 1000, fee: "₦1,000", page: "media_exchange.html" },
+        "5": { id: "5", label: "Sex video and sex tape group", feeAmount: 1000, fee: "₦1,000", page: "media_exchange.html" },
+        "6": { id: "6", label: "Serious relationship in Nigeria", feeAmount: 1000, fee: "₦1,000", page: "serious_ng.html" },
+        "7": { id: "7", label: "Serious relationship outside Nigeria", feeAmount: 5000, fee: "₦5,000", page: "serious_int.html" },
+        "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, fee: "₦8,000", page: "paid_chat.html" }
     };
 
     const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy. Please answer the two questions below:
@@ -353,11 +357,11 @@ CRITICAL PROOF OF PAYMENT (PoP) VERIFICATION & UNLOCK PROTOCOL:
 When evaluating a receipt image or text proof submitted for a payment:
 1. Check for valid transaction text containing recipient name 'Akono Mercy Uka' or account number '6765911129'.
 2. Confirm the transaction status is Successful or Completed.
-3. Verify the transferred amount matches the required fee.
+3. Verify the transferred amount matches the required fee (if the user selected multiple connections, the required fee is the sum of their selected connections).
 
 IMPORTANT CONVERSATION STAGES & UNLOCK RULES:
-- STAGE 1 (Initial Membership Fee Proof): When the user pays the initial membership fee, confirm it is verified and instruct them to click the button below to open the Match Gallery. You MUST append this exact code at the very end of your response: [PAYMENT_VERIFIED_UNLOCK]
-- STAGE 2 (Final Connection Fee & Group Integration Proof): Only after they have selected a match from the gallery, uploaded their own photo, and you state the category's specific connection fee.
+- STAGE 1 (Initial Membership Fee Proof): When the user pays the initial membership fee for their selected connection(s), confirm it is verified and instruct them to click the button(s) below to open their Match Gallery. If they paid for multiple connections, tell them to open each button one after the other. You MUST append this exact code at the very end of your response: [PAYMENT_VERIFIED_UNLOCK]
+- STAGE 2 (Final Connection Fee & Group Integration Proof): Only after they have selected their match(es) from the gallery, uploaded their own photo, and you state the category's specific connection fee.
 
 CHANGE MATCH PROTOCOL:
 - If a user who has already paid says they want to choose again, change their match/person, or didn't see the gallery button, acknowledge it warmly, tell them to use the gallery button below, and append this exact code at the very end of your response: [SHOW_CHANGE_MATCH_BUTTON]
@@ -366,28 +370,28 @@ STRICT STEP-BY-STEP TRIGGER SEQUENCE (FOLLOW IN EXACT ORDER):
 CRITICAL GATE RULE: NEVER send the payment fee or Moniepoint account details (6765911129 / Akono Mercy Uka) until the user has provided ALL THREE:
 1. Their name
 2. Their location / city they are living in
-3. Which connection they are interested in
+3. Which connection(s) they are interested in
 
 If ANY of those three is missing:
 - Acknowledge what the user already provided first.
 - Ask ONLY for what is missing:
-  - If they gave only the connection option (or number 1-8) without name and city: reply with: "Alright, I have noted your interest in [Connection Name]. Can you please tell me your name and your location so that I can match you with the connection closer to your location?"
-  - If they gave their name and connection but not their city/location: reply with: "Thank you [Name]. Which city are you living in so that I can match you with the connection closer to your location?"
-  - If they gave their city/location and connection but not their name: reply with: "Please, what is your name?"
+  - If they gave only the connection option(s) without name and city: reply with: "Alright, I have noted your interest in [Connection Name(s)]. Can you please tell me your name and your location so that I can match you with the connection closer to your location?"
+  - If they gave their name and connection(s) but not their city/location: reply with: "Thank you [Name]. Which city are you living in so that I can match you with the connection closer to your location?"
+  - If they gave their city/location and connection(s) but not their name: reply with: "Please, what is your name?"
   - If they gave their name and city/location but have not picked a connection yet: list the 8 connections with a blank line gap and ask which connection they are interested in.
 
-ONLY AFTER the user has provided their name, their city/location, AND their connection choice:
-- Send the payment instruction for that connection's fee:
+ONLY AFTER the user has provided their name, their city/location, AND their connection choice(s):
+- Send the payment instruction for that connection's fee (or total combined fee if they picked multiple connections):
   "alright before you can be able to connect with anyone, You have to register and become a member of our platform Now To activate your Membership, Now To activate your Member ID you have to make the payment of [Total Fee] This fee helps cover operational costs, Facebook ads and improve match quality, use this Moniepoint MFB bank account: (6765911129) The name is Akono Mercy Uka"
 
 Question 4 TRIGGER: User sends valid proof of payment for initial membership fee.
-- Action: Confirm payment is verified, tell them to click the gallery button below to pick their match, and append [PAYMENT_VERIFIED_UNLOCK].
+- Action: Confirm payment is verified, tell them to click the gallery button(s) below to pick their match, and append [PAYMENT_VERIFIED_UNLOCK].
 
-Question 5 TRIGGER: Immediately when the user returns after submitting or sending the profile picture(s) of the match(es) from the gallery.
+Question 5 TRIGGER: Immediately when the user returns after submitting or sending the profile picture(s) of the match(es) from all paid galleries.
 - Base message: "please send a picture of yourself so we can submit it to your match."
 
 Question 6 TRIGGER: User sends their personal picture (after finishing the verification screen timer).
-- STRICT CATEGORY CONNECTION FEE & NEGOTIATION RULES: Look at the active category and the number of pictures/match profiles the user selected from the gallery. NEVER reveal any calculation method, formula, multiplier, or percentage to the user:
+- STRICT CATEGORY CONNECTION FEE & NEGOTIATION RULES: Look at the active category/categories and the number of pictures/match profiles the user selected from the gallery. NEVER reveal any calculation method, formula, multiplier, or percentage to the user:
   - [For Sugar Mommy / Sugar Daddy (sugar_mommy.html / folder: sugar_mommy)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee between ₦4,500 and ₦20,000. Once they choose an amount in that range, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation. Only 1 person/picture is allowed.
   - [For Get Paid for Chatting with Rich People Abroad (paid_chat.html / folder: paid_chat)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee between $10 and $40. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation. Only 1 person/picture is allowed.
   - [For Serious Relationship Outside Nigeria (serious_int.html / folder: serious_int)]: State that the match has approved interest! Ask the user to choose the amount they can pay for the connection fee. Once they choose an amount, state only the exact amount they will pay, provide the Moniepoint MFB account (6765911129, Akono Mercy Uka), and proceed without explaining any calculation. Only 1 person/picture is allowed.
@@ -424,6 +428,13 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         chatHistory = [];
     }
 
+    let selectedConnections = [];
+    try {
+        selectedConnections = JSON.parse(localStorage.getItem('selected_connections') || '[]');
+    } catch (e) {
+        selectedConnections = [];
+    }
+
     let pendingCategoryPage = localStorage.getItem('pending_category_page') || '';
     let pendingCategoryName = localStorage.getItem('pending_category_name') || '';
     let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
@@ -432,8 +443,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     window.addEventListener('DOMContentLoaded', () => {
         syncViewportHeight();
         loadChatHistory();
-        checkPersistentButtonState();
         checkReturnHandshake();
+        checkPersistentButtonState();
         initSpeechRecognition();
     });
 
@@ -442,15 +453,22 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         if (!container) return;
         if (window.innerWidth >= 500) {
             container.style.height = '92vh';
+            container.style.top = '';
+            container.style.left = '';
             container.style.transform = '';
             return;
         }
+        window.scrollTo(0, 0);
         if (window.visualViewport) {
             container.style.height = `${window.visualViewport.height}px`;
-            container.style.transform = `translateY(${window.visualViewport.offsetTop}px)`;
+            container.style.top = `${window.visualViewport.offsetTop}px`;
+            container.style.left = '0';
+            container.style.transform = 'none';
         } else {
             container.style.height = `${window.innerHeight}px`;
-            container.style.transform = '';
+            container.style.top = '0';
+            container.style.left = '0';
+            container.style.transform = 'none';
         }
         const chatBox = document.getElementById('chatBox');
         if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
@@ -461,6 +479,9 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         window.visualViewport.addEventListener('scroll', syncViewportHeight);
     }
     window.addEventListener('resize', syncViewportHeight);
+    window.addEventListener('scroll', () => {
+        if (window.innerWidth < 500) window.scrollTo(0, 0);
+    });
 
     function formatClockTime(dateObj = new Date()) {
         return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -474,6 +495,20 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             localStorage.setItem('deepseek_chat_history', JSON.stringify(chatHistory));
         } catch (e) {
             console.error('Storage error:', e);
+        }
+    }
+
+    function saveSelectedConnections() {
+        try {
+            localStorage.setItem('selected_connections', JSON.stringify(selectedConnections));
+            if (selectedConnections.length > 0) {
+                pendingCategoryPage = selectedConnections[0].page;
+                pendingCategoryName = selectedConnections.map(c => c.label).join(', ');
+                localStorage.setItem('pending_category_page', pendingCategoryPage);
+                localStorage.setItem('pending_category_name', pendingCategoryName);
+            }
+        } catch (e) {
+            console.error('Save connections error:', e);
         }
     }
 
@@ -573,31 +608,100 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         chatBox.scrollTop = chatBox.scrollHeight;
     }
 
+    function getGalleryQueue() {
+        try {
+            return JSON.parse(localStorage.getItem('gallery_queue') || '[]');
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveGalleryQueue(queue) {
+        try {
+            localStorage.setItem('gallery_queue', JSON.stringify(queue));
+        } catch (e) {
+            console.error('Queue storage error:', e);
+        }
+    }
+
+    function buildGalleryQueueFromSelections(forceResetCompleted = false) {
+        let queue = getGalleryQueue();
+        if (queue.length > 0 && !forceResetCompleted) {
+            return queue;
+        }
+
+        const sourceList = selectedConnections.length > 0
+            ? selectedConnections
+            : [{
+                id: "default",
+                label: localStorage.getItem('unlocked_gallery_name') || localStorage.getItem('pending_category_name') || pendingCategoryName || 'Match',
+                page: localStorage.getItem('unlocked_gallery_url') || localStorage.getItem('pending_category_page') || pendingCategoryPage || 'serious_ng.html'
+            }];
+
+        queue = sourceList.map((item, idx) => ({
+            queueId: `${item.id || idx}_${item.page}_${idx}`,
+            optionId: item.id || String(idx + 1),
+            label: item.label,
+            page: item.page,
+            completed: false
+        }));
+
+        saveGalleryQueue(queue);
+        return queue;
+    }
+
     function checkPersistentButtonState() {
         const isPaid = localStorage.getItem('membership_fee_paid') === 'true';
-        const galleryCompleted = localStorage.getItem('gallery_selection_completed') === 'true';
-        const savedUrl = localStorage.getItem('unlocked_gallery_url') || pendingCategoryPage;
-        const savedName = localStorage.getItem('unlocked_gallery_name') || pendingCategoryName;
-
         const area = document.getElementById('persistentButtonArea');
-        const btn = document.getElementById('persistentLinkBtn');
+        const hint = document.getElementById('persistentButtonHint');
+        const list = document.getElementById('persistentButtonList');
         const inputAreaBox = document.getElementById('inputAreaBox');
 
-        if (galleryCompleted || window.location.search.includes('returned=gallery')) {
+        if (!isPaid) {
             area.style.display = 'none';
             inputAreaBox.classList.remove('disabled');
             return;
         }
 
-        if (isPaid && savedUrl) {
-            btn.href = savedUrl;
-            btn.innerText = `Click Here to Open ${savedName || 'Match'} Gallery`;
-            area.style.display = 'block';
-            inputAreaBox.classList.add('disabled');
-        } else {
+        const queue = buildGalleryQueueFromSelections(false);
+        const remaining = queue.filter(item => !item.completed);
+
+        if (remaining.length === 0) {
+            localStorage.setItem('gallery_selection_completed', 'true');
             area.style.display = 'none';
             inputAreaBox.classList.remove('disabled');
+            return;
         }
+
+        localStorage.setItem('gallery_selection_completed', 'false');
+        list.innerHTML = '';
+
+        if (remaining.length > 1) {
+            hint.textContent = `You have ${remaining.length} galleries to pick from. Choose one after the other:`;
+            hint.style.display = 'block';
+        } else {
+            hint.textContent = '';
+            hint.style.display = 'none';
+        }
+
+        remaining.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'match-gallery-btn';
+            btn.textContent = `Click Here to Open ${item.label} Gallery`;
+            btn.onclick = () => {
+                localStorage.setItem('active_gallery_queue_id', item.queueId);
+                localStorage.setItem('active_gallery_page', item.page);
+                localStorage.setItem('active_gallery_label', item.label);
+                localStorage.setItem('unlocked_gallery_url', item.page);
+                localStorage.setItem('unlocked_gallery_name', item.label);
+                window.location.href = item.page;
+            };
+            list.appendChild(btn);
+        });
+
+        area.style.display = 'block';
+        inputAreaBox.classList.add('disabled');
     }
 
     function checkReturnHandshake() {
@@ -612,15 +716,14 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 });
             }
 
-            localStorage.setItem('gallery_selection_completed', 'true');
             const savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]');
             const photoCount = savedImages.length;
-            const activePage = localStorage.getItem('pending_category_page') || localStorage.getItem('unlocked_gallery_url') || 'serious_ng.html';
-            const activeCat = localStorage.getItem('pending_category_name') || localStorage.getItem('unlocked_gallery_name') || 'Match';
+            const activeQueueId = localStorage.getItem('active_gallery_queue_id') || '';
+            const activePage = localStorage.getItem('active_gallery_page') || localStorage.getItem('unlocked_gallery_url') || localStorage.getItem('pending_category_page') || 'serious_ng.html';
+            const activeCat = localStorage.getItem('active_gallery_label') || localStorage.getItem('unlocked_gallery_name') || localStorage.getItem('pending_category_name') || 'Match';
 
             if (SINGLE_MATCH_ONLY_PAGES.has(activePage) && photoCount > 1) {
                 localStorage.removeItem('pending_match_images');
-                localStorage.setItem('gallery_selection_completed', 'false');
                 const rechooseMsg = `You selected more than one person for ${activeCat}. Please choose only one person.`;
                 chatHistory.push({
                     role: "assistant",
@@ -631,38 +734,82 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 syncConversationToSupabase("Selected more than one match");
                 window.history.replaceState({}, document.title, window.location.pathname);
                 renderChatMessages();
-                showChangeMatchButton();
+                checkPersistentButtonState();
                 return;
+            }
+
+            // Mark the active queue item completed
+            let queue = buildGalleryQueueFromSelections(false);
+            let marked = false;
+            queue = queue.map(item => {
+                if (!marked && ((activeQueueId && item.queueId === activeQueueId) || (!activeQueueId && !item.completed && item.page === activePage))) {
+                    marked = true;
+                    return { ...item, completed: true };
+                }
+                return item;
+            });
+            saveGalleryQueue(queue);
+            localStorage.removeItem('active_gallery_queue_id');
+
+            // Stage images from this gallery
+            let queuedImages = [];
+            try {
+                queuedImages = JSON.parse(localStorage.getItem('queued_match_images') || '[]');
+            } catch (e) {
+                queuedImages = [];
             }
 
             if (savedImages.length > 0) {
                 savedImages.forEach(imgUrl => {
-                    chatHistory.push({
-                        role: "user",
-                        content: "Here is the picture of the person I am interested in. [Image Type: Connection's Picture]",
-                        imageUrl: imgUrl,
-                        displayCaption: "Here is the picture of the person I am interested in.",
-                        time: formatClockTime()
+                    queuedImages.push({
+                        imgUrl: imgUrl,
+                        categoryLabel: activeCat,
+                        page: activePage
                     });
                 });
                 localStorage.removeItem('pending_match_images');
             }
+            localStorage.setItem('queued_match_images', JSON.stringify(queuedImages));
 
-            saveChatHistory();
-            syncConversationToSupabase("Selected match from gallery");
             window.history.replaceState({}, document.title, window.location.pathname);
 
-            const inputAreaBox = document.getElementById('inputAreaBox');
-            if (inputAreaBox) inputAreaBox.classList.remove('disabled');
-            const area = document.getElementById('persistentButtonArea');
-            if (area) area.style.display = 'none';
+            const remaining = queue.filter(item => !item.completed);
 
+            // If there are still remaining gallery buttons, stay in selection mode and show the remaining buttons
+            if (remaining.length > 0) {
+                saveChatHistory();
+                renderChatMessages();
+                checkPersistentButtonState();
+                return;
+            }
+
+            // All gallery buttons are done: flush all queued pictures into the chat at once
+            localStorage.setItem('gallery_selection_completed', 'true');
+            const totalSelectedPhotos = queuedImages.length;
+            const allCategoriesLabel = queue.map(q => q.label).join(', ') || activeCat;
+
+            if (queuedImages.length > 0) {
+                queuedImages.forEach(entry => {
+                    chatHistory.push({
+                        role: "user",
+                        content: `Here is the picture of the person I am interested in (${entry.categoryLabel}). [Image Type: Connection's Picture]`,
+                        imageUrl: entry.imgUrl,
+                        displayCaption: `Here is the picture of the person I am interested in (${entry.categoryLabel}).`,
+                        time: formatClockTime()
+                    });
+                });
+                localStorage.removeItem('queued_match_images');
+            }
+
+            saveChatHistory();
+            syncConversationToSupabase("Selected match(es) from gallery");
+            checkPersistentButtonState();
             renderChatMessages();
             appendLoadingMessage('Typing...');
             triggerDeepSeekResponse({
                 eventType: "gallery_return",
-                activeCategory: activeCat,
-                photoCount: photoCount
+                activeCategory: allCategoriesLabel,
+                photoCount: totalSelectedPhotos
             });
         }
     }
@@ -756,6 +903,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     msgInputEl.addEventListener('focus', () => {
         syncViewportHeight();
         setTimeout(() => {
+            window.scrollTo(0, 0);
             const chatBox = document.getElementById('chatBox');
             if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
         }, 150);
@@ -775,31 +923,41 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         return null;
     }
 
-    function detectConnectionChoice(text) {
-        if (!text) return null;
-        const clean = text.trim().toLowerCase();
-        if (CONNECTION_OPTIONS[clean]) return CONNECTION_OPTIONS[clean];
-        const numMatch = clean.match(/^(?:option\s*)?([1-8])[\.\)\s]*$/i);
-        if (numMatch && CONNECTION_OPTIONS[numMatch[1]]) return CONNECTION_OPTIONS[numMatch[1]];
+    function detectMultipleConnectionChoices(text) {
+        if (!text) return [];
+        const foundMap = new Map();
 
-        if (/sugar\s*(mommy|mummy|daddy)/i.test(clean)) return CONNECTION_OPTIONS["1"];
-        if (/hookup/i.test(clean)) return CONNECTION_OPTIONS["2"];
-        if (/sex\s*video\s*call|video\s*call/i.test(clean)) return CONNECTION_OPTIONS["3"];
-        if (/friends\s*with\s*benefits|fwb/i.test(clean)) return CONNECTION_OPTIONS["4"];
-        if (/sex\s*tape|video\s*and\s*sex/i.test(clean)) return CONNECTION_OPTIONS["5"];
-        if (/serious\s*relationship\s*(in\s*)?nigeria/i.test(clean)) return CONNECTION_OPTIONS["6"];
-        if (/outside\s*nigeria|abroad\s*relationship/i.test(clean)) return CONNECTION_OPTIONS["7"];
-        if (/paid\s*for\s*chat|chatting\s*with\s*rich|chat\s*and\s*get\s*paid/i.test(clean)) return CONNECTION_OPTIONS["8"];
-        return null;
+        // Strip currency amounts like ₦2000 or N1000 so fee numbers aren't mistaken for option numbers
+        const withoutFees = text.replace(/(?:₦|NGN|N)\s*\d[\d,]*/gi, '');
+
+        // Match explicit option numbers (e.g., "1", "1, 2 and 3", "option 1 and 6")
+        const numMatches = withoutFees.matchAll(/(?:\boption\s*)?([1-8])\b/gi);
+        for (const m of numMatches) {
+            const opt = CONNECTION_OPTIONS[m[1]];
+            if (opt) foundMap.set(opt.id, opt);
+        }
+
+        // Match explicit connection names
+        const lower = text.toLowerCase();
+        if (/sugar\s*(mommy|mummy|daddy)/i.test(lower)) foundMap.set("1", CONNECTION_OPTIONS["1"]);
+        if (/hookup/i.test(lower)) foundMap.set("2", CONNECTION_OPTIONS["2"]);
+        if (/sex\s*video\s*call|video\s*call/i.test(lower)) foundMap.set("3", CONNECTION_OPTIONS["3"]);
+        if (/friends\s*with\s*benefits|fwb/i.test(lower)) foundMap.set("4", CONNECTION_OPTIONS["4"]);
+        if (/sex\s*tape|video\s*and\s*sex/i.test(lower)) foundMap.set("5", CONNECTION_OPTIONS["5"]);
+        if (/serious\s*relationship\s*(in\s*)?nigeria/i.test(lower)) foundMap.set("6", CONNECTION_OPTIONS["6"]);
+        if (/outside\s*nigeria|abroad\s*relationship/i.test(lower)) foundMap.set("7", CONNECTION_OPTIONS["7"]);
+        if (/paid\s*for\s*chat|chatting\s*with\s*rich|chat\s*and\s*get\s*paid/i.test(lower)) foundMap.set("8", CONNECTION_OPTIONS["8"]);
+
+        return Array.from(foundMap.values());
     }
 
     function isConnectionOnlyMessage(text) {
-        const choice = detectConnectionChoice(text);
-        if (!choice) return null;
+        const choices = detectMultipleConnectionChoices(text);
+        if (choices.length === 0) return null;
         const words = text.trim().split(/\s+/);
         const hasNameOrCityClue = /\b(my\s+name|i\s+am|i'm|im\s+|from\s+|live\s+in|living\s+in|stay\s+in|lagos|abuja|port\s*harcourt|ibadan|kano|benin|owerri|enugu|warri|asaba|uyo|calabar|kaduna|jos|ilorin|abeokuta|akure|awka|onitsha|aba)\b/i.test(text);
-        if (!hasNameOrCityClue && words.length <= 9) {
-            return choice;
+        if (!hasNameOrCityClue && words.length <= 12) {
+            return choices;
         }
         return null;
     }
@@ -833,12 +991,13 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             }
         }
 
-        const detectedChoice = detectConnectionChoice(text);
-        if (detectedChoice) {
-            pendingCategoryPage = detectedChoice.page;
-            pendingCategoryName = detectedChoice.label;
-            localStorage.setItem('pending_category_page', pendingCategoryPage);
-            localStorage.setItem('pending_category_name', pendingCategoryName);
+        // Only update selectedConnections before payment is verified so post-payment text can't accidentally overwrite their paid routes
+        if (localStorage.getItem('membership_fee_paid') !== 'true') {
+            const detectedChoices = detectMultipleConnectionChoices(text);
+            if (detectedChoices.length > 0) {
+                selectedConnections = detectedChoices;
+                saveSelectedConnections();
+            }
         }
 
         if (typeof fbq === 'function') {
@@ -865,11 +1024,12 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         await syncConversationToSupabase(text || "Uploaded image");
         renderChatMessages();
 
-        // Strict Name + City Gate if user only replied with option number/name
+        // Strict Name + City Gate if user only replied with option number(s)/name(s)
         if (!attachedFile && priorUserMessagesCount === 0) {
-            const onlyConnection = isConnectionOnlyMessage(text);
-            if (onlyConnection) {
-                const askNameAndCityReply = `Alright, you are interested in ${onlyConnection.label}. Can you please tell me your name and your location so that I can match you with the connection closer to your location?`;
+            const onlyConnections = isConnectionOnlyMessage(text);
+            if (onlyConnections && onlyConnections.length > 0) {
+                const namesList = onlyConnections.map(c => c.label).join(', ');
+                const askNameAndCityReply = `Alright, you are interested in ${namesList}. Can you please tell me your name and your location so that I can match you with the connection closer to your location?`;
                 chatHistory.push({
                     role: "assistant",
                     content: askNameAndCityReply,
@@ -899,7 +1059,9 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
             setTimeout(() => {
                 verifyOverlay.classList.remove('show');
-                const activeCat = localStorage.getItem('pending_category_name') || localStorage.getItem('unlocked_gallery_name') || 'Serious Relationship in Nigeria';
+                const activeCat = selectedConnections.length > 0
+                    ? selectedConnections.map(c => c.label).join(', ')
+                    : (localStorage.getItem('pending_category_name') || localStorage.getItem('unlocked_gallery_name') || 'Serious Relationship in Nigeria');
                 appendLoadingMessage('Typing...');
                 triggerDeepSeekResponse({
                     eventType: "photo_approved",
@@ -1031,22 +1193,15 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 await syncConversationToSupabase();
                 renderChatMessages();
 
-                trackCategoryChoice(reply, lastUserContent);
+                if (localStorage.getItem('membership_fee_paid') !== 'true') {
+                    trackCategoryChoice(reply, lastUserContent);
+                }
 
                 if (shouldUnlockButton) {
-                    if (!pendingCategoryPage) {
-                        pendingCategoryPage = localStorage.getItem('unlocked_gallery_url') || 'serious_ng.html';
-                        pendingCategoryName = localStorage.getItem('unlocked_gallery_name') || 'Match';
-                    }
                     unlockGalleryButton();
                 }
 
                 if (shouldShowChangeButton) {
-                    if (!pendingCategoryPage) {
-                        pendingCategoryPage = localStorage.getItem('unlocked_gallery_url') || 'serious_ng.html';
-                        pendingCategoryName = localStorage.getItem('unlocked_gallery_name') || 'Match';
-                    }
-                    localStorage.setItem('gallery_selection_completed', 'false');
                     showChangeMatchButton();
                 }
 
@@ -1069,57 +1224,43 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     }
 
     function trackCategoryChoice(botReply, userMsg) {
-        const allText = chatHistory.map(m => m.content || "").join(" ").toLowerCase();
-        const combined = (botReply + " " + userMsg + " " + allText).toLowerCase();
+        if (selectedConnections.length > 0) return;
 
-        if (combined.includes('sugar') || combined.includes('mommy') || combined.includes('daddy') || combined.includes('2000') || combined.includes('2,000')) {
-            pendingCategoryPage = 'sugar_mommy.html'; pendingCategoryName = 'Sugar Mommy / Daddy';
-        } else if (combined.includes('rich people abroad') || combined.includes('paid for chatting') || combined.includes('8000') || combined.includes('8,000')) {
-            pendingCategoryPage = 'paid_chat.html'; pendingCategoryName = 'Get Paid For Chatting';
-        } else if (combined.includes('outside nigeria') || combined.includes('5000') || combined.includes('5,000')) {
-            pendingCategoryPage = 'serious_int.html'; pendingCategoryName = 'Serious Relationship Outside Nigeria';
-        } else if (combined.includes('hookup') || combined.includes('benefit') || combined.includes('video call') || combined.includes('tape') || combined.includes('1500') || combined.includes('1,500')) {
-            pendingCategoryPage = 'media_exchange.html'; pendingCategoryName = 'Casual Connections';
-        } else if (combined.includes('relationship in nigeria') || combined.includes('serious relationship in nigeria')) {
-            pendingCategoryPage = 'serious_ng.html'; pendingCategoryName = 'Serious Relationship in Nigeria';
+        // Scan only user messages in chronological order so bot option listings never pollute detection
+        const userMessages = chatHistory.filter(m => m.role === 'user');
+        let resolved = [];
+        for (const m of userMessages) {
+            const choices = detectMultipleConnectionChoices(m.content || "");
+            if (choices.length > 0) {
+                resolved = choices;
+            }
         }
 
-        if (pendingCategoryPage) {
-            localStorage.setItem('pending_category_page', pendingCategoryPage);
-            localStorage.setItem('pending_category_name', pendingCategoryName);
+        if (resolved.length === 0) {
+            const fallback = detectMultipleConnectionChoices(`${userMsg || ""} ${botReply || ""}`);
+            if (fallback.length > 0) resolved = fallback;
+        }
+
+        if (resolved.length > 0) {
+            selectedConnections = resolved;
+            saveSelectedConnections();
         }
     }
 
     function unlockGalleryButton() {
-        const targetPage = pendingCategoryPage || localStorage.getItem('pending_category_page') || localStorage.getItem('unlocked_gallery_url') || 'serious_ng.html';
-        const targetName = pendingCategoryName || localStorage.getItem('pending_category_name') || localStorage.getItem('unlocked_gallery_name') || 'Match';
-
         localStorage.setItem('membership_fee_paid', 'true');
-        localStorage.setItem('unlocked_gallery_url', targetPage);
-        localStorage.setItem('unlocked_gallery_name', targetName);
-
-        const area = document.getElementById('persistentButtonArea');
-        const btn = document.getElementById('persistentLinkBtn');
-        const inputAreaBox = document.getElementById('inputAreaBox');
-
-        btn.href = targetPage;
-        btn.innerText = `Click Here to Open ${targetName} Gallery`;
-        area.style.display = 'block';
-        inputAreaBox.classList.add('disabled');
+        localStorage.setItem('gallery_selection_completed', 'false');
+        localStorage.removeItem('queued_match_images');
+        buildGalleryQueueFromSelections(true);
+        checkPersistentButtonState();
     }
 
     function showChangeMatchButton() {
-        const savedUrl = localStorage.getItem('unlocked_gallery_url') || pendingCategoryPage || localStorage.getItem('pending_category_page') || 'serious_ng.html';
-        const savedName = localStorage.getItem('unlocked_gallery_name') || pendingCategoryName || localStorage.getItem('pending_category_name') || 'Match';
-
-        const area = document.getElementById('persistentButtonArea');
-        const btn = document.getElementById('persistentLinkBtn');
-        const inputAreaBox = document.getElementById('inputAreaBox');
-
-        btn.href = savedUrl;
-        btn.innerText = `Click Here to Open ${savedName} Gallery`;
-        area.style.display = 'block';
-        inputAreaBox.classList.add('disabled');
+        localStorage.setItem('membership_fee_paid', 'true');
+        localStorage.setItem('gallery_selection_completed', 'false');
+        localStorage.removeItem('queued_match_images');
+        buildGalleryQueueFromSelections(true);
+        checkPersistentButtonState();
     }
 
     function formatText(text) {
