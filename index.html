@@ -183,9 +183,10 @@
         .verify-title { font-size: 18px; font-weight: 600; color: var(--text-header); margin-bottom: 8px; }
         .verify-subtitle { font-size: 13px; color: var(--text-status); line-height: 1.4; max-width: 320px; }
 
-        .chat-box { flex: 1; min-height: 0; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background-color: var(--bg-chat); background-image: radial-gradient(circle, rgba(255,255,255,var(--pattern-opacity)) 1px, transparent 1px); background-size: 24px 24px; -webkit-overflow-scrolling: touch; }
+        .chat-box { flex: 1; min-height: 0; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background-color: var(--bg-chat); background-image: radial-gradient(circle, rgba(255,255,255,var(--pattern-opacity)) 1px, transparent 1px); background-size: 24px 24px; -webkit-overflow-scrolling: touch; overflow-anchor: auto; }
 
-        .message { max-width: 85%; padding: 8px 10px; font-size: 14.5px; line-height: 1.4; word-break: break-word; position: relative; box-shadow: 0 1px 0.5px rgba(0,0,0,0.13); -webkit-user-select: text; user-select: text; }
+        .message { max-width: 85%; padding: 8px 10px; font-size: 14.5px; line-height: 1.4; word-break: break-word; position: relative; box-shadow: 0 1px 0.5px rgba(0,0,0,0.13); -webkit-user-select: text; user-select: text; animation: msgPop 0.16s ease-out; }
+        @keyframes msgPop { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
         .message.user { background: var(--bg-user-msg); color: var(--text-user-msg); align-self: flex-end; border-top-right-radius: 0; }
         .message.bot { background: var(--bg-bot-msg); color: var(--text-bot-msg); align-self: flex-start; border-top-left-radius: 0; }
         .message.loading { color: var(--text-loading); font-style: italic; background: var(--bg-bot-msg); }
@@ -446,7 +447,30 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         checkReturnHandshake();
         checkPersistentButtonState();
         initSpeechRecognition();
+        scrollToBottom(false);
     });
+
+    function scrollToBottom(smooth = true) {
+        const chatBox = document.getElementById('chatBox');
+        if (!chatBox) return;
+        const applyScroll = () => {
+            if (smooth && 'scrollTo' in chatBox) {
+                try {
+                    chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+                } catch (_) {
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            } else {
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        };
+        requestAnimationFrame(() => {
+            applyScroll();
+            setTimeout(() => {
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 60);
+        });
+    }
 
     function syncViewportWithKeyboard() {
         const container = document.getElementById('chatContainer');
@@ -471,8 +495,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             container.style.left = '0';
             container.style.transform = 'none';
         }
-        const chatBox = document.getElementById('chatBox');
-        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+        scrollToBottom(false);
     }
 
     if (window.visualViewport) {
@@ -520,7 +543,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     function sanitizeAssistantReply(str) {
         if (!str) return '';
         let out = stripAsterisks(str);
-        // Remove any payout multiplier or calculation sentences
         out = out.replace(/[^.!?\n]*\b(?:46[\s-]*times|46x|payout\s*multiplier)\b[^.!?\n]*[.!?]?/gi, '');
         out = out.replace(/\n{3,}/g, '\n\n').trim();
         return out;
@@ -620,6 +642,28 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         }
     }
 
+    function appendSingleMessageToDOM(msg) {
+        const chatBox = document.getElementById('chatBox');
+        if (!chatBox || msg.role === 'system') return;
+        const loadingEl = document.getElementById('loading-msg');
+        const div = document.createElement('div');
+        div.className = `message ${msg.role === 'assistant' ? 'bot' : 'user'}`;
+        const timeLabel = `<span class="msg-time">${msg.time || formatClockTime()}</span>`;
+
+        if (msg.imageUrl) {
+            div.innerHTML = `<img src="${msg.imageUrl}" onclick="window.open('${msg.imageUrl}', '_blank')"><span class="msg-body">${formatText(msg.displayCaption || '')}</span>${timeLabel}`;
+        } else {
+            div.innerHTML = `<span class="msg-body">${formatText(msg.content)}</span>${timeLabel}`;
+        }
+
+        if (loadingEl) {
+            chatBox.insertBefore(div, loadingEl);
+        } else {
+            chatBox.appendChild(div);
+        }
+        scrollToBottom(true);
+    }
+
     function renderChatMessages() {
         const chatBox = document.getElementById('chatBox');
         chatBox.innerHTML = '';
@@ -629,7 +673,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             div.className = 'message bot';
             div.innerHTML = `<span class="msg-body">${formatText(INITIAL_WELCOME_MESSAGE)}</span><span class="msg-time">${formatClockTime()}</span>`;
             chatBox.appendChild(div);
-            chatBox.scrollTop = chatBox.scrollHeight;
+            scrollToBottom(false);
             return;
         }
 
@@ -647,7 +691,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
             chatBox.appendChild(div);
         });
-        chatBox.scrollTop = chatBox.scrollHeight;
+        scrollToBottom(false);
     }
 
     function getGalleryQueue() {
@@ -942,8 +986,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         syncViewportWithKeyboard();
         setTimeout(() => {
             syncViewportWithKeyboard();
-            const chatBox = document.getElementById('chatBox');
-            if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+            scrollToBottom(true);
         }, 120);
     });
 
@@ -1014,6 +1057,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         isSending = true;
 
         const priorUserMessagesCount = chatHistory.filter(m => m.role === 'user').length;
+        const wasFreshInitial = !hasUserChatted && chatHistory.length === 0;
 
         if (!hasUserChatted) {
             hasUserChatted = true;
@@ -1054,24 +1098,35 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         textInput.value = '';
         clearFile();
         toggleInputButton();
+
+        // Render user message immediately before any network calls
+        if (wasFreshInitial) {
+            renderChatMessages();
+        } else {
+            appendSingleMessageToDOM(displayObj);
+        }
         saveChatHistory();
-        await syncConversationToSupabase(text || "Uploaded image");
-        renderChatMessages();
+        syncConversationToSupabase(text || "Uploaded image");
 
         if (!attachedFile && priorUserMessagesCount === 0) {
             const onlyConnections = isConnectionOnlyMessage(text);
             if (onlyConnections && onlyConnections.length > 0) {
+                appendLoadingMessage('Typing...');
                 const namesList = onlyConnections.map(c => c.label).join(', ');
                 const askNameAndCityReply = `Alright, you are interested in ${namesList}. Can you please tell me your name and your location so that I can match you with the connection closer to your location?`;
-                chatHistory.push({
-                    role: "assistant",
-                    content: askNameAndCityReply,
-                    time: formatClockTime()
-                });
-                saveChatHistory();
-                await syncConversationToSupabase();
-                renderChatMessages();
-                isSending = false;
+                setTimeout(() => {
+                    removeLoadingMessage();
+                    const botMsg = {
+                        role: "assistant",
+                        content: askNameAndCityReply,
+                        time: formatClockTime()
+                    };
+                    chatHistory.push(botMsg);
+                    appendSingleMessageToDOM(botMsg);
+                    saveChatHistory();
+                    syncConversationToSupabase();
+                    isSending = false;
+                }, 350);
                 return;
             }
         }
@@ -1106,8 +1161,9 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             return;
         }
 
+        appendLoadingMessage('Typing...');
+
         if (attachedFile && attachedFile.type.startsWith('image/')) {
-            appendLoadingMessage('Typing...');
             try {
                 if (typeof Tesseract !== 'undefined') {
                     const ocrResult = await Tesseract.recognize(attachedFile, 'eng');
@@ -1119,10 +1175,11 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                         if (usedReceiptNumbers.includes(receiptNo)) {
                             removeLoadingMessage();
                             const duplicateMsg = "This receipt has already been used by a different user. Please make your payment and send a valid receipt.";
-                            chatHistory.push({ role: "assistant", content: duplicateMsg, time: formatClockTime() });
+                            const botMsg = { role: "assistant", content: duplicateMsg, time: formatClockTime() };
+                            chatHistory.push(botMsg);
+                            appendSingleMessageToDOM(botMsg);
                             saveChatHistory();
-                            await syncConversationToSupabase();
-                            renderChatMessages();
+                            syncConversationToSupabase();
                             isSending = false;
                             return;
                         } else {
@@ -1136,8 +1193,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             }
             chatHistory[chatHistory.length - 1].content = apiUserPayload;
             saveChatHistory();
-        } else {
-            appendLoadingMessage('Typing...');
         }
 
         triggerDeepSeekResponse({ lastUserText: text });
@@ -1268,10 +1323,11 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 reply = "Are you ready now? Should we begin the connection?";
             }
 
-            chatHistory.push({ role: "assistant", content: reply, time: formatClockTime() });
+            const botMsg = { role: "assistant", content: reply, time: formatClockTime() };
+            chatHistory.push(botMsg);
+            appendSingleMessageToDOM(botMsg);
             saveChatHistory();
-            await syncConversationToSupabase();
-            renderChatMessages();
+            syncConversationToSupabase();
 
             if (localStorage.getItem('membership_fee_paid') !== 'true') {
                 trackCategoryChoice(reply, lastUserContent);
@@ -1287,10 +1343,11 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         } catch (err) {
             removeLoadingMessage();
             const fallbackMsg = "Are you ready now? Should we begin the connection?";
-            chatHistory.push({ role: "assistant", content: fallbackMsg, time: formatClockTime() });
+            const botMsg = { role: "assistant", content: fallbackMsg, time: formatClockTime() };
+            chatHistory.push(botMsg);
+            appendSingleMessageToDOM(botMsg);
             saveChatHistory();
-            await syncConversationToSupabase();
-            renderChatMessages();
+            syncConversationToSupabase();
         } finally {
             isSending = false;
         }
@@ -1361,7 +1418,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         div.id = 'loading-msg';
         div.textContent = txt;
         chatBox.appendChild(div);
-        chatBox.scrollTop = chatBox.scrollHeight;
+        scrollToBottom(true);
         return 'loading-msg';
     }
 
