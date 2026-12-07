@@ -469,7 +469,7 @@
 
             <div class="field-group">
                 <label class="field-label" for="profileNameInput">What is your name?</label>
-                <input type="text" id="profileNameInput" class="outlined-input" placeholder="Tap here to enter your name" oninput="clearProfileError()" />
+                <input type="text" id="profileNameInput" class="outlined-input" placeholder="Tap here to enter your name" oninput="handleProfileDraftChange()" />
             </div>
 
             <div class="field-group">
@@ -482,7 +482,7 @@
 
             <div id="cityStepBox" class="city-step-box">
                 <label id="cityQuestionLabel" class="field-label" for="profileCityInput">What city are you living in?</label>
-                <input type="text" id="profileCityInput" class="outlined-input" placeholder="Tap here to type your city" oninput="clearProfileError()" />
+                <input type="text" id="profileCityInput" class="outlined-input" placeholder="Tap here to type your city" oninput="handleProfileDraftChange()" />
             </div>
 
             <div id="profileError" class="screen-error"></div>
@@ -664,12 +664,10 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 - Base message: "your membership ID is (@683[ABBREVIATED_NAME]-3/[CITY]/[STATE]/7742). Send all your proof of payment and membership id on WhatsApp to: +2347084316064."`;
 
     let chatHistory = [];
-    let hasUserChatted = false;
     try {
         const savedHistory = localStorage.getItem('deepseek_chat_history');
         if (savedHistory) {
             chatHistory = JSON.parse(savedHistory).filter(m => m.role !== 'system');
-            hasUserChatted = chatHistory.some(m => m.role === 'user');
         }
     } catch (e) {
         chatHistory = [];
@@ -695,6 +693,15 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     let isSending = false;
     let syncedStepKeys = new Set();
 
+    function hasCompletedOnboarding() {
+        return localStorage.getItem('cp_onboarding_completed') === 'true';
+    }
+
+    function hasEnteredActiveChatSession() {
+        if (hasCompletedOnboarding()) return true;
+        return chatHistory.some(m => !m.hiddenInUI && (m.role === 'user' || m.role === 'assistant'));
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
         ensureVisitorIdentity();
         syncViewportWithKeyboard();
@@ -703,16 +710,29 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
         const urlParams = new URLSearchParams(window.location.search);
         const returningFromGallery = urlParams.get('returned') === 'gallery';
-        const onboardingDone = localStorage.getItem('cp_onboarding_completed') === 'true' || hasUserChatted || returningFromGallery;
 
-        if (onboardingDone) {
-            showScreen('chat');
+        if (returningFromGallery) {
+            localStorage.setItem('cp_onboarding_completed', 'true');
+            localStorage.setItem('cp_active_session_screen', 'chat');
+            showScreen('chat', false);
             loadChatHistory();
             checkReturnHandshake();
             checkPersistentButtonState();
             scrollToBottom(false);
+        } else if (hasEnteredActiveChatSession()) {
+            localStorage.setItem('cp_active_session_screen', 'chat');
+            showScreen('chat', false);
+            loadChatHistory();
+            checkPersistentButtonState();
+            scrollToBottom(false);
         } else {
-            showScreen('profile');
+            // Lock user in their active onboarding step ('profile' or 'connections')
+            const savedStep = localStorage.getItem('cp_active_session_screen');
+            if (savedStep === 'connections') {
+                showScreen('connections', false);
+            } else {
+                showScreen('profile', false);
+            }
         }
 
         initSpeechRecognition();
@@ -740,6 +760,20 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         return visitorName;
     }
 
+    function saveDraftProfile() {
+        const nameInput = document.getElementById('profileNameInput');
+        const cityInput = document.getElementById('profileCityInput');
+        if (nameInput) userProfile.name = nameInput.value.trim();
+        if (cityInput) userProfile.city = cityInput.value.trim();
+        localStorage.setItem('cp_user_profile', JSON.stringify(userProfile));
+        ensureVisitorIdentity(userProfile.name);
+    }
+
+    function handleProfileDraftChange() {
+        clearProfileError();
+        saveDraftProfile();
+    }
+
     function recordStepEventToChatRecord(stepKey, stepText, customVisitorName = "") {
         if (!stepText) return;
         const visitorDisplayName = ensureVisitorIdentity(customVisitorName || userProfile.name);
@@ -748,7 +782,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             return;
         }
         if (stepKey) syncedStepKeys.add(stepKey);
-        hasUserChatted = true;
         chatHistory.push({
             role: "user",
             content: stepText,
@@ -779,12 +812,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
         if (cityInput) {
             const onCityStart = () => {
-                const currentName = nameInput ? nameInput.value.trim() : userProfile.name;
-                if (currentName) {
-                    userProfile.name = currentName;
-                    localStorage.setItem('cp_user_profile', JSON.stringify(userProfile));
-                    ensureVisitorIdentity(currentName);
-                }
+                saveDraftProfile();
+                const currentName = userProfile.name;
                 const regionLabel = userProfile.region || 'Selected Region';
                 recordStepEventToChatRecord(
                     `city_box_clicked_${currentName || 'anon'}_${regionLabel}`,
@@ -808,7 +837,12 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         }
     }
 
-    function showScreen(screenName) {
+    function showScreen(screenName, persistStep = true) {
+        if (screenName === 'chat' && !hasEnteredActiveChatSession()) {
+            const fallbackStep = localStorage.getItem('cp_active_session_screen') === 'connections' ? 'connections' : 'profile';
+            screenName = fallbackStep;
+        }
+
         const profileScreen = document.getElementById('screenProfile');
         const connectionsScreen = document.getElementById('screenConnections');
         const chatWrapper = document.getElementById('chatViewWrapper');
@@ -818,6 +852,10 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         connectionsScreen.classList.remove('active');
         chatWrapper.classList.remove('active');
         chatHeader.classList.remove('visible');
+
+        if (persistStep) {
+            localStorage.setItem('cp_active_session_screen', screenName);
+        }
 
         if (screenName === 'profile') {
             profileScreen.classList.add('active');
@@ -836,8 +874,9 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     function restoreProfileForm() {
         const nameInput = document.getElementById('profileNameInput');
         const cityInput = document.getElementById('profileCityInput');
-        if (userProfile.name) nameInput.value = userProfile.name;
+        if (userProfile.name && nameInput) nameInput.value = userProfile.name;
         if (userProfile.region) selectRegion(userProfile.region, userProfile.city || "", false);
+        else if (userProfile.city && cityInput) cityInput.value = userProfile.city;
     }
 
     function selectRegion(region, existingCity = "", shouldSyncStep = true) {
@@ -926,7 +965,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         );
 
         errEl.textContent = '';
-        showScreen('connections');
+        showScreen('connections', true);
     }
 
     function renderConnectionSelectionList() {
@@ -985,13 +1024,18 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
     async function completeOnboardingAndConnect() {
         const errEl = document.getElementById('connectionsError');
+        if (!userProfile.name || !userProfile.region || !userProfile.city) {
+            errEl.textContent = 'Please complete your name and location first.';
+            showScreen('profile', true);
+            return;
+        }
         if (selectedConnections.length === 0) {
             errEl.textContent = 'Please select at least one connection before clicking Get Connected.';
             return;
         }
 
         localStorage.setItem('cp_onboarding_completed', 'true');
-        hasUserChatted = true;
+        localStorage.setItem('cp_active_session_screen', 'chat');
         saveSelectedConnections();
         ensureVisitorIdentity(userProfile.name);
 
@@ -1006,7 +1050,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             userProfile.name
         );
 
-        showScreen('chat');
+        showScreen('chat', true);
         renderChatMessages();
         appendLoadingMessage('Typing...');
 
@@ -1144,7 +1188,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
     function loadChatHistory() { renderChatMessages(); }
 
     function saveChatHistory() {
-        if (!hasUserChatted) return;
+        if (chatHistory.length === 0) return;
         try {
             localStorage.setItem('deepseek_chat_history', JSON.stringify(chatHistory));
         } catch (e) {
@@ -1219,8 +1263,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
                 time: m.time || formatClockTime()
             }));
 
-        const userHasSentMessage = hasUserChatted || mappedMessages.some(m => m.role === 'user');
-        if (!userHasSentMessage) return;
+        if (mappedMessages.length === 0) return;
 
         try {
             const visitorId = localStorage.getItem('cp_visitor_id') || ('visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
@@ -1404,7 +1447,8 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
     function checkReturnHandshake() {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('returned') === 'gallery') {
-            hasUserChatted = true;
+            localStorage.setItem('cp_onboarding_completed', 'true');
+            localStorage.setItem('cp_active_session_screen', 'chat');
 
             const savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]');
             const photoCount = savedImages.length;
@@ -1623,7 +1667,8 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
         if (!text && !file) return;
 
         isSending = true;
-        hasUserChatted = true;
+        localStorage.setItem('cp_onboarding_completed', 'true');
+        localStorage.setItem('cp_active_session_screen', 'chat');
 
         if (typeof fbq === 'function') {
             fbq('track', 'Contact');
