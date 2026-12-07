@@ -168,17 +168,32 @@
             white-space: nowrap;
         }
 
-        /* Draggable Round Sex Video Floating Circle on Chat View Only */
-        .draggable-sexvideo-circle {
+        /* Heart pulse keyframe animation from video_1.mp4 */
+        @keyframes heartPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.28); }
+            100% { transform: scale(1); }
+        }
+
+        .heart-pulse-svg {
+            width: 17px;
+            height: 17px;
+            fill: #ff2e93;
+            filter: drop-shadow(0 0 5px rgba(255, 46, 147, 0.75));
+            animation: heartPulse 1s ease infinite;
+        }
+
+        /* Movable Round Yellow Sex Video Button (Chat Screen Only) */
+        .movable-yellow-sex-btn {
             position: fixed;
-            right: 14px;
-            bottom: 92px;
-            width: 58px;
-            height: 58px;
+            right: 16px;
+            bottom: 96px;
+            width: 62px;
+            height: 62px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%);
-            color: #000000;
-            border: 2px solid #00a884;
+            background: linear-gradient(145deg, #facc15 0%, #eab308 100%);
+            color: #0b141a;
+            border: 2px solid #fef08a;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
             display: none;
             flex-direction: column;
@@ -188,24 +203,24 @@
             font-weight: 900;
             line-height: 1.1;
             text-align: center;
-            z-index: 60;
+            z-index: 45;
             cursor: grab;
             user-select: none;
             -webkit-user-select: none;
             touch-action: none;
-            padding: 4px;
+            padding: 5px;
         }
-        .draggable-sexvideo-circle.visible { display: flex; }
-        .draggable-sexvideo-circle:active { cursor: grabbing; }
+        .movable-yellow-sex-btn.visible { display: flex; }
+        .movable-yellow-sex-btn.dragging { cursor: grabbing; transform: scale(1.06); }
 
-        /* Onboarding Screens (No Header, Full Width, No Side Pushing) */
+        /* Plain Centered Onboarding Screens (No Header) */
         .onboarding-screen {
             flex: 1;
             min-height: 0;
             display: none;
             flex-direction: column;
             justify-content: center;
-            padding: 20px 18px 24px;
+            padding: 20px 18px 24px 18px;
             overflow-y: auto;
             background: var(--bg-chat);
             -webkit-overflow-scrolling: touch;
@@ -215,7 +230,7 @@
 
         .plain-inner {
             width: 100%;
-            max-width: 420px;
+            max-width: 400px;
             margin: auto;
             display: flex;
             flex-direction: column;
@@ -225,15 +240,14 @@
         .membership-bold-header {
             text-align: center;
             font-size: 16px;
-            font-weight: 800;
+            font-weight: 700;
             color: var(--text-header);
-            line-height: 1.45;
-            padding: 4px 6px;
+            line-height: 1.42;
         }
 
         .plain-heading {
             text-align: center;
-            font-size: 18.5px;
+            font-size: 18px;
             font-weight: 700;
             color: var(--text-header);
             line-height: 1.38;
@@ -253,36 +267,24 @@
             color: var(--text-header);
         }
 
-        /* Distinct boxed + underlined clickable input fields */
-        .input-box-card {
-            background: var(--bg-input-wrapper);
-            border: 1.5px solid #4f6775;
-            border-bottom: 3px solid #00a884;
-            border-radius: 10px;
-            padding: 10px 14px;
-            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-        .input-box-card:focus-within {
-            border-color: #00a884;
-            border-bottom-color: #D4AF37;
-            box-shadow: 0 0 0 2px rgba(0, 168, 132, 0.22);
-        }
-        .outlined-input {
+        /* Darker clickable box with a clear bottom line for Name and Location/City */
+        .underlined-dark-input {
             width: 100%;
-            background: transparent;
-            border: none;
-            border-bottom: 1.5px dashed rgba(233, 237, 239, 0.35);
-            border-radius: 0;
-            padding: 6px 2px 8px;
+            background: #142028;
+            border: 1px solid #2b3b46;
+            border-bottom: 2.5px solid #00a884;
+            border-radius: 10px 10px 4px 4px;
+            padding: 13px 14px;
             color: var(--text-input);
             font-size: 16px;
             outline: none;
+            transition: background 0.2s ease, border-bottom-color 0.2s ease;
         }
-        .outlined-input::placeholder { color: var(--placeholder-input); }
-        .outlined-input:focus {
-            border-bottom-style: solid;
-            border-bottom-color: #00a884;
+        .underlined-dark-input::placeholder { color: var(--placeholder-input); }
+        .underlined-dark-input:focus {
+            background: #182730;
+            border-color: #3c5261;
+            border-bottom-color: #facc15;
         }
 
         .region-btn-row {
@@ -291,11 +293,12 @@
             gap: 10px;
         }
         .region-choice-btn {
-            background: var(--bg-input-wrapper);
-            border: 1.5px solid #455a64;
+            background: #142028;
+            border: 1px solid #2b3b46;
+            border-bottom: 2px solid #455a64;
             color: var(--text-header);
             padding: 12px 10px;
-            border-radius: 10px;
+            border-radius: 10px 10px 4px 4px;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
@@ -303,8 +306,9 @@
             transition: border-color 0.2s ease, background 0.2s ease;
         }
         .region-choice-btn.selected {
-            background: rgba(0, 168, 132, 0.22);
+            background: rgba(0, 168, 132, 0.2);
             border-color: #00a884;
+            border-bottom-color: #00a884;
             color: #ffffff;
         }
 
@@ -336,7 +340,7 @@
             transition: border-color 0.2s ease, background 0.2s ease;
         }
         .connection-item-btn.selected {
-            background: rgba(0, 92, 75, 0.45);
+            background: rgba(0, 92, 75, 0.42);
             border-color: #00a884;
         }
         .conn-left {
@@ -347,40 +351,21 @@
             font-weight: 500;
             line-height: 1.32;
         }
-        .conn-left-slot {
-            width: 24px;
-            height: 24px;
-            border-radius: 6px;
-            border: 1.5px solid #8696a0;
+        .conn-indicator-slot {
+            width: 22px;
+            height: 22px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
-            font-weight: 700;
             flex-shrink: 0;
-            overflow: hidden;
-            position: relative;
         }
-        .connection-item-btn.selected .conn-left-slot {
-            border-color: #ff4fd8;
-            background: rgba(255, 79, 216, 0.14);
-            box-shadow: 0 0 8px rgba(255, 79, 216, 0.45);
-        }
-
-        /* Neon Heart Pulse SVG from video_1.mp4 used on selected connection left slot */
-        .neon-heart-icon {
+        .conn-check-box {
             width: 18px;
             height: 18px;
-            stroke: #ff5ce6;
-            fill: rgba(255, 40, 145, 0.22);
-            filter: drop-shadow(0 0 4px #ff2a9d);
-            animation: neonHeartBeat 1s ease-in-out infinite;
+            border-radius: 5px;
+            border: 1.5px solid #8696a0;
+            display: inline-block;
         }
-        @keyframes neonHeartBeat {
-            0%, 100% { transform: scale(0.95); }
-            50% { transform: scale(1.22); }
-        }
-
         .conn-price {
             font-size: 13.5px;
             font-weight: 700;
@@ -540,10 +525,10 @@
         </div>
     </div>
 
-    <!-- SCREEN 1 FIRST: Connection & Membership Fee Selection (No Big Header; Bold Membership Explanation Header) -->
+    <!-- SCREEN 1 FIRST: Connection & Membership Fee Selection (No Header) -->
     <div id="screenConnections" class="onboarding-screen">
         <div class="plain-inner">
-            <div class="membership-bold-header">The amount shown on each connection is the membership fee for that connection.</div>
+            <div class="membership-bold-header">The amount shown on each connection is the membership fee for any connection you select.</div>
 
             <div id="connectionOptionsList" class="connection-list"></div>
             <div id="connectionsError" class="screen-error"></div>
@@ -558,17 +543,15 @@
         </div>
     </div>
 
-    <!-- SCREEN 2 SECOND: Name, Region & Location (Outlined + Underlined Boxes) -->
+    <!-- SCREEN 2 SECOND: Name, Region & Location (No Header) -->
     <div id="screenProfile" class="onboarding-screen">
         <div class="plain-inner">
             <div class="plain-heading">Enter your name and location</div>
-            <div class="plain-sub">Tap inside the boxes below to type your details, then click Get Connected.</div>
+            <div class="plain-sub">Tap the boxes below to type your name and location, then click Get Connected.</div>
 
             <div class="field-group">
                 <label class="field-label" for="profileNameInput">What is your name?</label>
-                <div class="input-box-card">
-                    <input type="text" id="profileNameInput" class="outlined-input" placeholder="Click here to type your name" oninput="handleProfileDraftChange()" />
-                </div>
+                <input type="text" id="profileNameInput" class="underlined-dark-input" placeholder="Tap here to enter your name" oninput="handleProfileDraftChange()" />
             </div>
 
             <div class="field-group">
@@ -581,9 +564,7 @@
 
             <div id="cityStepBox" class="city-step-box">
                 <label id="cityQuestionLabel" class="field-label" for="profileCityInput">What city are you living in?</label>
-                <div class="input-box-card">
-                    <input type="text" id="profileCityInput" class="outlined-input" placeholder="Click here to type your city" oninput="handleProfileDraftChange()" />
-                </div>
+                <input type="text" id="profileCityInput" class="underlined-dark-input" placeholder="Tap here to type your city" oninput="handleProfileDraftChange()" />
             </div>
 
             <div id="profileError" class="screen-error"></div>
@@ -630,10 +611,10 @@
     </div>
 </div>
 
-<!-- Movable Round Sex Video Circle on Chat View Only -->
-<div id="draggableSexVideoCircle" class="draggable-sexvideo-circle" title="Drag to move • Tap to open Sex Video">
-    <span>🎬</span>
-    <span>SEX VID</span>
+<!-- Movable Round Yellow Sex Video Button on Chat Screen -->
+<div id="movableYellowSexBtn" class="movable-yellow-sex-btn" title="Drag to move or tap to open Sex Video">
+    <span>SEX</span>
+    <span>VIDEO</span>
 </div>
 
 <div id="verifyOverlay" class="verify-overlay">
@@ -689,11 +670,11 @@ Keep every text response in simple, clear, and plain English. DO NOT use asteris
 STRICT NO-CALCULATION DISCLOSURE RULE:
 NEVER reveal, explain, or mention any calculation steps, formulas, multipliers, percentages, discounts, payout multipliers, or how any fee or payout is calculated. Never write math formulas, "46 times", "46x", or show how you arrived at an amount. Simply state the total membership fee amount for the paid connection(s), or ask the user to choose/state the amount they can pay when negotiating a connection fee, and once they choose, state only the final amount they will pay along with the payment account details and proceed.
 
-SEX VIDEO (FREE) RULE:
-The "Sex video" option is completely FREE (0 naira / no payment required).
-- If the user selected ONLY "Sex video", do NOT ask them to pay any amount. Tell them their Sex video round button is ready and ask if they are interested in any other connection.
+SEX VIDEO & ROUND YELLOW BUTTON RULE:
+The "Sex video" option is completely FREE (0 naira / no payment required) and opens via the round yellow button on the chat screen (which users can drag around to any spot on the screen).
+- If the user asks about, requests, or wants the sex video button or link, tell them to tap the round yellow button on the screen to go to the sex video page (and let them know they can drag the yellow circle anywhere on the screen if it is in the way), and append [UNLOCK_SEX_VIDEO_BUTTON] at the end.
+- If the user selected ONLY "Sex video", do NOT ask them to pay any amount. Tell them to tap the round yellow button on the screen to open the sex video page, and ask if they are interested in any other connection.
 - If the user selected "Sex video" together with another connection (such as Sugar mommy or Sugar daddy), "Sex video" is FREE and does NOT add to the payment amount. Only charge the membership fee for the paid connection(s).
-- If the user did not select "Sex video" earlier, and later asks for the sex video button, tell them the round Sex video button is now available and append [UNLOCK_SEX_VIDEO_BUTTON] at the end.
 
 DYNAMIC LANGUAGE ADAPTATION & CODE-SWITCHING:
 - Mirror the user's language or language combination instantly (English, Hausa, Igbo, Yoruba, or Nigerian Pidgin).
@@ -722,7 +703,7 @@ CHANGE MATCH PROTOCOL:
 
 ONBOARDING SUBMISSION TRIGGER:
 When the user completes the onboarding screens and sends their profile and connection selections in the background:
-- If ONLY "Sex video" was selected: Welcome [Name] from [Location], let them know Sex video is free and their button is ready, and ask if they are interested in any other connection. Do NOT ask for payment.
+- If ONLY "Sex video" was selected: Welcome [Name] from [Location], tell them to tap the round yellow button on the screen to open the sex video page, and ask if they are interested in any other connection. Do NOT ask for payment.
 - If paid connection(s) were selected (with or without Sex video):
   Acknowledge their name and location clearly, state their selected connection(s) (noting Sex video is free if included), state the total membership fee amount for the paid connection(s), and instruct them to pay that membership fee to Moniepoint MFB account (6765911129), Account Name: Akono Mercy Uka.
 
@@ -777,7 +758,10 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
     let selectedConnections = [];
     try {
-        selectedConnections = JSON.parse(localStorage.getItem('selected_connections') || '[]');
+        const rawSaved = JSON.parse(localStorage.getItem('selected_connections') || '[]');
+        selectedConnections = rawSaved
+            .map(item => CONNECTION_OPTIONS[String(item.id)] || item)
+            .filter(Boolean);
     } catch (e) {
         selectedConnections = [];
     }
@@ -796,92 +780,95 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         return localStorage.getItem('sexvideo_floating_unlocked') === 'true' || hasSexVideoSelected();
     }
 
-    function applySavedCirclePosition() {
-        const circle = document.getElementById('draggableSexVideoCircle');
-        if (!circle) return;
+    function applySavedYellowButtonPosition() {
+        const btn = document.getElementById('movableYellowSexBtn');
+        if (!btn) return;
         try {
-            const savedPos = JSON.parse(localStorage.getItem('sexvideo_circle_pos') || 'null');
+            const savedPos = JSON.parse(localStorage.getItem('yellow_sex_btn_pos') || 'null');
             if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
-                const maxX = Math.max(8, window.innerWidth - circle.offsetWidth - 8);
-                const maxY = Math.max(8, window.innerHeight - circle.offsetHeight - 8);
-                const clampedX = Math.min(Math.max(8, savedPos.left), maxX);
-                const clampedY = Math.min(Math.max(8, savedPos.top), maxY);
-                circle.style.left = `${clampedX}px`;
-                circle.style.top = `${clampedY}px`;
-                circle.style.right = 'auto';
-                circle.style.bottom = 'auto';
+                const maxX = Math.max(8, window.innerWidth - btn.offsetWidth - 8);
+                const maxY = Math.max(8, window.innerHeight - btn.offsetHeight - 8);
+                const clampedLeft = Math.min(Math.max(8, savedPos.left), maxX);
+                const clampedTop = Math.min(Math.max(8, savedPos.top), maxY);
+                btn.style.left = `${clampedLeft}px`;
+                btn.style.top = `${clampedTop}px`;
+                btn.style.right = 'auto';
+                btn.style.bottom = 'auto';
             }
-        } catch (e) {}
+        } catch (_) {}
     }
 
-    function initDraggableSexVideoCircle() {
-        const circle = document.getElementById('draggableSexVideoCircle');
-        if (!circle) return;
+    function initMovableYellowButton() {
+        const btn = document.getElementById('movableYellowSexBtn');
+        if (!btn) return;
 
-        let isDragging = false;
+        let isPointerDown = false;
         let hasMoved = false;
         let startX = 0;
         let startY = 0;
         let origLeft = 0;
         let origTop = 0;
 
-        circle.addEventListener('pointerdown', (e) => {
-            isDragging = true;
+        btn.addEventListener('pointerdown', (e) => {
+            isPointerDown = true;
             hasMoved = false;
-            circle.setPointerCapture(e.pointerId);
-            const rect = circle.getBoundingClientRect();
+            const rect = btn.getBoundingClientRect();
             startX = e.clientX;
             startY = e.clientY;
             origLeft = rect.left;
             origTop = rect.top;
-            circle.style.left = `${origLeft}px`;
-            circle.style.top = `${origTop}px`;
-            circle.style.right = 'auto';
-            circle.style.bottom = 'auto';
+            btn.classList.add('dragging');
+            try { btn.setPointerCapture(e.pointerId); } catch (_) {}
         });
 
-        circle.addEventListener('pointermove', (e) => {
-            if (!isDragging) return;
+        btn.addEventListener('pointermove', (e) => {
+            if (!isPointerDown) return;
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
-            if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
                 hasMoved = true;
             }
-            const maxX = Math.max(8, window.innerWidth - circle.offsetWidth - 8);
-            const maxY = Math.max(8, window.innerHeight - circle.offsetHeight - 8);
+            if (!hasMoved) return;
+
+            const maxX = Math.max(8, window.innerWidth - btn.offsetWidth - 8);
+            const maxY = Math.max(8, window.innerHeight - btn.offsetHeight - 8);
             const nextLeft = Math.min(Math.max(8, origLeft + dx), maxX);
             const nextTop = Math.min(Math.max(8, origTop + dy), maxY);
-            circle.style.left = `${nextLeft}px`;
-            circle.style.top = `${nextTop}px`;
+
+            btn.style.left = `${nextLeft}px`;
+            btn.style.top = `${nextTop}px`;
+            btn.style.right = 'auto';
+            btn.style.bottom = 'auto';
         });
 
         const finishPointer = (e) => {
-            if (!isDragging) return;
-            isDragging = false;
-            try { circle.releasePointerCapture(e.pointerId); } catch (_) {}
+            if (!isPointerDown) return;
+            isPointerDown = false;
+            btn.classList.remove('dragging');
+            try { btn.releasePointerCapture(e.pointerId); } catch (_) {}
 
-            const rect = circle.getBoundingClientRect();
-            localStorage.setItem('sexvideo_circle_pos', JSON.stringify({
-                left: Math.round(rect.left),
-                top: Math.round(rect.top)
-            }));
-
-            if (!hasMoved) {
+            if (hasMoved) {
+                const rect = btn.getBoundingClientRect();
+                localStorage.setItem('yellow_sex_btn_pos', JSON.stringify({
+                    left: Math.round(rect.left),
+                    top: Math.round(rect.top)
+                }));
+            } else {
                 window.open(SEX_VIDEO_URL, '_blank', 'noopener,noreferrer');
             }
         };
 
-        circle.addEventListener('pointerup', finishPointer);
-        circle.addEventListener('pointercancel', finishPointer);
+        btn.addEventListener('pointerup', finishPointer);
+        btn.addEventListener('pointercancel', finishPointer);
     }
 
     function syncFloatingSexVideoButton() {
-        const roundBtn = document.getElementById('draggableSexVideoCircle');
+        const roundBtn = document.getElementById('movableYellowSexBtn');
         if (!roundBtn) return;
         const inChat = document.getElementById('chatViewWrapper').classList.contains('active');
         if (inChat && isSexVideoFloatingUnlocked()) {
             roundBtn.classList.add('visible');
-            applySavedCirclePosition();
+            applySavedYellowButtonPosition();
         } else {
             roundBtn.classList.remove('visible');
         }
@@ -901,7 +888,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         syncViewportWithKeyboard();
         renderConnectionSelectionList();
         restoreProfileForm();
-        initDraggableSexVideoCircle();
+        initMovableYellowButton();
 
         const urlParams = new URLSearchParams(window.location.search);
         const returningFromGallery = urlParams.get('returned') === 'gallery';
@@ -1117,10 +1104,10 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
         if (region === 'Nigeria') {
             cityLabel.textContent = 'What city are you living in inside Nigeria?';
-            cityInput.placeholder = 'Click here to type your city (e.g. Lagos, Abuja)';
+            cityInput.placeholder = 'e.g. Lagos, Abuja, Port Harcourt';
         } else {
             cityLabel.textContent = 'What is your full location outside Nigeria (country, state, and city)?';
-            cityInput.placeholder = 'Click here to type country, state, and city';
+            cityInput.placeholder = 'e.g. Country, state, and city';
         }
 
         if (existingCity) cityInput.value = existingCity;
@@ -1147,13 +1134,16 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         document.getElementById('profileError').textContent = '';
     }
 
+    function getPulsingHeartSvg() {
+        return `<svg class="heart-pulse-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+    }
+
     function renderConnectionSelectionList() {
         const listEl = document.getElementById('connectionOptionsList');
         if (!listEl) return;
         listEl.innerHTML = '';
 
         const selectedIds = new Set(selectedConnections.map(c => String(c.id)));
-        const heartSvg = `<svg class="neon-heart-icon" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
 
         Object.values(CONNECTION_OPTIONS).forEach(opt => {
             const isSel = selectedIds.has(String(opt.id));
@@ -1163,10 +1153,13 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             const priceHtml = opt.isFree
                 ? `<span class="conn-price free-tag">FREE</span>`
                 : `<span class="conn-price">${opt.fee}</span>`;
-            const leftSlotContent = isSel ? heartSvg : '';
+            const leftIndicator = isSel
+                ? getPulsingHeartSvg()
+                : `<span class="conn-check-box"></span>`;
+
             btn.innerHTML = `
                 <span class="conn-left">
-                    <span class="conn-left-slot">${leftSlotContent}</span>
+                    <span class="conn-indicator-slot">${leftIndicator}</span>
                     <span>${opt.label}</span>
                 </span>
                 ${priceHtml}
@@ -1269,7 +1262,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         renderChatMessages();
 
         if (onlySexVideo) {
-            const sexVideoOnlyMsg = `Welcome ${userProfile.name} from ${userProfile.city}. Sex video is free, so there is no payment required. You can tap the round Sex Video button on your screen to open it, and let me know if you are interested in any other connection.`;
+            const sexVideoOnlyMsg = `Welcome ${userProfile.name} from ${userProfile.city}. Sex video is free, so there is no payment required. Tap the round yellow button on the screen to open the sex video page (you can drag it anywhere on the screen), and let me know if you are interested in any other connection.`;
             const botMsg = { role: "assistant", content: sexVideoOnlyMsg, time: formatClockTime() };
             chatHistory.push(botMsg);
             appendSingleMessageToDOM(botMsg);
@@ -1286,7 +1279,7 @@ Name: ${userProfile.name}
 Region: ${userProfile.region}
 Location/City: ${userProfile.city}
 Selected Connections: ${chosenNames}
-Includes Free Sex Video: ${includesSexVideo ? 'Yes (FREE - no charge)' : 'No'}
+Includes Free Sex Video: ${includesSexVideo ? 'Yes (FREE - via round yellow button on screen)' : 'No'}
 Total Membership Fee Amount: ${totalFormatted}
 
 Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.region}). State their name, their location (${userProfile.city}), the connection(s) they selected (${chosenNames}), note that Sex video is free if selected, state the total membership fee amount (${totalFormatted}) for the paid connection(s), and provide the Moniepoint MFB account details (Account Number: 6765911129, Account Name: Akono Mercy Uka) to activate their membership.`;
@@ -1394,9 +1387,8 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
     if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', () => {
             syncViewportWithKeyboard();
-            applySavedCirclePosition();
             const activeEl = document.activeElement;
-            if (activeEl && activeEl.classList && activeEl.classList.contains('outlined-input')) {
+            if (activeEl && activeEl.classList && activeEl.classList.contains('underlined-dark-input')) {
                 setTimeout(() => {
                     try {
                         activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1408,7 +1400,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
     }
     window.addEventListener('resize', () => {
         syncViewportWithKeyboard();
-        applySavedCirclePosition();
+        applySavedYellowButtonPosition();
     });
     window.addEventListener('scroll', () => {
         if (window.innerWidth < 500) window.scrollTo(0, 0);
@@ -1904,7 +1896,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
     }
 
     function wantsSexVideoButton(text = "") {
-        return /\b(sex\s*vid(?:eo)?|vid(?:eo)?\s*button|porn\s*vid(?:eo)?|free\s*vid(?:eo)?)\b/i.test(text);
+        return /\b(sex\s*vid(?:eo)?|vid(?:eo)?\s*button|porn\s*vid(?:eo)?|free\s*vid(?:eo)?|yellow\s*(circle|button|round))\b/i.test(text);
     }
 
     async function sendMessage() {
@@ -1964,7 +1956,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
                 verifyOverlay.classList.remove('show');
                 const activeCat = selectedConnections.length > 0
                     ? selectedConnections.map(c => c.label).join(', ')
-                    : (localStorage.getItem('pending_category_name') || localStorage.getItem('unlocked_gallery_name') || 'Serious Relationship in Nigeria');
+                    : (localStorage.getItem('pending_category_name') || localStorage.getItem('unlocked_gallery_name') || 'Serious relationship in Nigeria');
                 appendLoadingMessage('Typing...');
                 triggerDeepSeekResponse({
                     eventType: "photo_approved",
