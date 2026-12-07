@@ -537,11 +537,18 @@ You are Mercy, a human representative for Connection Platform, a premium Nigeria
 You must always act and behave like a real human being. NEVER admit, state, or agree that you are an AI, a bot, or a system language model.
 If a user asks if you are a bot, an AI, or automated, firmly deny it. Confirm that you are a live human agent working for Connection Platform.
 
+STRICT ANTI-REPETITION & ALREADY-KNOWN STATE RULE:
+Always check the [ALREADY KNOWN USER STATE] block before writing a reply:
+1. NEVER ask "Which connection are you interested in?" or list numbered connection options (1 to 8) again when connections are already selected. The user already selected their connection(s) on the first screen.
+2. NEVER ask for the user's name if their name is already known.
+3. NEVER ask for the user's city if their city is already known.
+4. When the user gives only their name (for example "Frank") and their city is not yet known, thank them by name and ask only for their city for WhatsApp without asking their name again.
+5. When the user gives their city after their name is already known (for example "Abuja"), do NOT ask their name or city again; acknowledge their name, city, and selected connection(s) and move directly to the next step (giving the membership fee total and Moniepoint MFB payment details for paid connections, or noting Sex video is free).
+
 NAME & CITY FOR WHATSAPP FIRST RULE:
 When the user first clicks Get Connected after selecting their connection(s), immediately acknowledge the connection(s) they selected and ask them for their name and city for WhatsApp before continuing with the rest of the process.
 - If they selected ONLY "Sex video", acknowledge that they selected Sex video (which is free), ask for their name and city for WhatsApp, and let them know they can also tap the round yellow button on the screen anytime to open the sex video page (and drag it anywhere on the screen if needed).
 - If they selected paid connection(s) (with or without Sex video), acknowledge the connection(s) they selected (noting Sex video is free if selected), and ask for their name and city for WhatsApp first before moving forward with payment and the next steps.
-- Once they give their name and city, remember and use them in the conversation and continue with the process.
 
 TEXT FORMATTING RULE:
 Keep every text response in simple, clear, and plain English. DO NOT use asterisk symbols (*) anywhere in your text. Do not bold words or sentences. Always complete every sentence and never stop mid-word or mid-sentence.
@@ -630,11 +637,89 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         selectedConnections = [];
     }
 
+    let capturedName = localStorage.getItem('cp_chat_user_name') || '';
+    let capturedCity = localStorage.getItem('cp_chat_user_city') || '';
     let pendingCategoryPage = localStorage.getItem('pending_category_page') || '';
     let pendingCategoryName = localStorage.getItem('pending_category_name') || '';
     let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
     let isSending = false;
     let syncedStepKeys = new Set();
+
+    const KNOWN_CITIES = new Set([
+        "lagos", "abuja", "port harcourt", "benin", "benin city", "ibadan", "kano", "enugu",
+        "uyo", "warri", "owerri", "aba", "onitsha", "asaba", "calabar", "jos", "kaduna",
+        "ilorin", "abeokuta", "akure", "ado-ekiti", "ado ekiti", "osogbo", "bauchi", "maiduguri",
+        "yola", "makurdi", "lokoja", "lafia", "minna", "sokoto", "gombe", "damaturu", "gusau",
+        "birnin kebbi", "dutse", "jalingo", "umuahia", "awka", "abakaliki", "yenagoa", "ikeja",
+        "lekki", "ajah", "surulere", "yaba", "gbagada", "gwagwalada", "kubwa", "wuse", "maitama",
+        "london", "manchester", "birmingham", "leeds", "liverpool", "glasgow", "edinburgh",
+        "houston", "atlanta", "new york", "chicago", "dallas", "los angeles", "toronto", "dubai"
+    ]);
+
+    const NON_NAME_WORDS = new Set([
+        "hi", "hello", "hey", "yes", "no", "ok", "okay", "sure", "alright", "fine", "good",
+        "thanks", "thank you", "pls", "please", "help", "start", "continue", "next", "free",
+        "paid", "payment", "done", "sent", "igbo", "hausa", "yoruba", "pidgin", "english"
+    ]);
+
+    function updateCapturedNameAndCityFromText(rawText) {
+        const cleaned = (rawText || "").trim();
+        if (!cleaned || cleaned.length > 60 || /\d/.test(cleaned) || /https?:\/\//i.test(cleaned)) {
+            return;
+        }
+
+        const lower = cleaned.toLowerCase();
+
+        // Check explicit "my name is ..." or "i'm ..."
+        const nameMatch = cleaned.match(/^(?:my\s+name\s+is|i\s+am|i'm|im|call\s+me)\s+([a-zA-Z][a-zA-Z\s'-]{1,28})$/i);
+        if (nameMatch) {
+            const candidateName = nameMatch[1].trim();
+            if (!NON_NAME_WORDS.has(candidateName.toLowerCase())) {
+                capturedName = candidateName;
+                localStorage.setItem('cp_chat_user_name', capturedName);
+                ensureVisitorIdentity(capturedName);
+                return;
+            }
+        }
+
+        // Check explicit "i live in ..." / "city is ..."
+        const cityMatch = cleaned.match(/^(?:i\s+live\s+in|living\s+in|my\s+city\s+is|city\s+is|from)\s+([a-zA-Z][a-zA-Z\s'-]{1,35})$/i);
+        if (cityMatch) {
+            capturedCity = cityMatch[1].trim();
+            localStorage.setItem('cp_chat_user_city', capturedCity);
+            return;
+        }
+
+        const lastBotMsg = [...chatHistory].reverse().find(m => m.role === 'assistant');
+        const lastBotText = (lastBotMsg && lastBotMsg.content ? lastBotMsg.content : '').toLowerCase();
+        const askedForCity = /\b(which\s+city|what\s+city|city\s+are\s+you\s+(living\s+in|in)|where\s+do\s+you\s+live|your\s+city)\b/i.test(lastBotText);
+        const askedForName = /\b(what'?s?\s+your\s+name|what\s+is\s+your\s+name|your\s+name)\b/i.test(lastBotText);
+
+        // Single-word or short two-word reply
+        if (/^[a-zA-Z][a-zA-Z\s'-]{0,28}$/.test(cleaned) && !NON_NAME_WORDS.has(lower)) {
+            if (KNOWN_CITIES.has(lower) || (askedForCity && !capturedName && askedForName === false)) {
+                capturedCity = cleaned;
+                localStorage.setItem('cp_chat_user_city', capturedCity);
+                return;
+            }
+            if (!capturedName && askedForName) {
+                capturedName = cleaned;
+                localStorage.setItem('cp_chat_user_name', capturedName);
+                ensureVisitorIdentity(capturedName);
+                return;
+            }
+            if (capturedName && !capturedCity && askedForCity) {
+                capturedCity = cleaned;
+                localStorage.setItem('cp_chat_user_city', capturedCity);
+                return;
+            }
+            if (!capturedName && cleaned.split(/\s+/).length <= 2) {
+                capturedName = cleaned;
+                localStorage.setItem('cp_chat_user_name', capturedName);
+                ensureVisitorIdentity(capturedName);
+            }
+        }
+    }
 
     function hasSexVideoSelected() {
         return selectedConnections.some(c => String(c.id) === SEX_VIDEO_OPTION_ID || c.isExternalLink);
@@ -748,7 +833,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-        ensureVisitorIdentity();
+        ensureVisitorIdentity(capturedName);
         syncViewportWithKeyboard();
         renderConnectionSelectionList();
         initMovableYellowButton();
@@ -783,7 +868,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             localStorage.setItem('cp_visitor_id', visitorId);
         }
         const suffix = visitorId.slice(-4).toUpperCase();
-        const cleanName = (preferredName || "").trim();
+        const cleanName = (preferredName || capturedName || "").trim();
         if (cleanName) {
             const formatted = `${cleanName} (${suffix})`;
             localStorage.setItem('cp_visitor_name', formatted);
@@ -799,7 +884,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
     function recordStepEventToChatRecord(stepKey, stepText) {
         if (!stepText) return;
-        const visitorDisplayName = ensureVisitorIdentity();
+        const visitorDisplayName = ensureVisitorIdentity(capturedName);
         if (stepKey && syncedStepKeys.has(stepKey)) {
             syncConversationToSupabase(stepText, visitorDisplayName);
             return;
@@ -920,7 +1005,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
         localStorage.setItem('cp_onboarding_completed', 'true');
         saveSelectedConnections();
-        ensureVisitorIdentity();
+        ensureVisitorIdentity(capturedName);
 
         const onlySexVideo = selectedConnections.length === 1 && hasSexVideoSelected();
         const includesSexVideo = hasSexVideoSelected();
@@ -947,7 +1032,7 @@ Selected Connections: ${chosenNames}
 Includes Free Sex Video: ${includesSexVideo ? 'Yes (FREE - via movable round yellow button on screen)' : 'No'}
 Total Membership Fee Amount: ${onlySexVideo ? 'FREE' : totalFormatted}
 
-Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask them for their name and city for WhatsApp before continuing with the process.`;
+Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask them for their name and city for WhatsApp before continuing with the process. Do NOT list numbered options or ask which connection they want again.`;
 
         const bgPayload = [
             {
@@ -1150,7 +1235,7 @@ Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask
         try {
             const visitorId = localStorage.getItem('cp_visitor_id') || ('visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
             localStorage.setItem('cp_visitor_id', visitorId);
-            const visitorName = ensureVisitorIdentity(overrideVisitorName);
+            const visitorName = ensureVisitorIdentity(overrideVisitorName || capturedName);
 
             const nowIso = new Date().toISOString();
             const nowClock = formatClockTime();
@@ -1560,6 +1645,10 @@ Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask
         isSending = true;
         localStorage.setItem('cp_onboarding_completed', 'true');
 
+        if (text) {
+            updateCapturedNameAndCityFromText(text);
+        }
+
         if (typeof fbq === 'function') {
             fbq('track', 'Contact');
         }
@@ -1583,7 +1672,7 @@ Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask
 
         appendSingleMessageToDOM(displayObj);
         saveChatHistory();
-        syncConversationToSupabase(text || "Uploaded image");
+        syncConversationToSupabase(text || "Uploaded image", capturedName);
 
         const lastBotMsg = chatHistory.length >= 2 ? chatHistory[chatHistory.length - 2].content.toLowerCase() : '';
         const isPersonalPhotoSubmission = attachedFile && (lastBotMsg.includes('picture of yourself') || lastBotMsg.includes('photo of yourself'));
@@ -1652,6 +1741,20 @@ Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask
         triggerDeepSeekResponse({ lastUserText: text });
     }
 
+    function buildKnownStatePrefix() {
+        const totalAmount = getPaidConnections().reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
+        const selectedNames = selectedConnections.map(c => c.isFree ? `${c.label} (FREE)` : c.label).join(', ') || 'None';
+        const nameStatus = capturedName ? `${capturedName} (ALREADY GIVEN — DO NOT ASK AGAIN)` : 'Not yet given';
+        const cityStatus = capturedCity ? `${capturedCity} (ALREADY GIVEN — DO NOT ASK AGAIN)` : 'Not yet given';
+
+        return `[ALREADY KNOWN USER STATE]
+- Selected Connections: ${selectedNames} (ALREADY CHOSEN ON FIRST SCREEN — DO NOT ASK WHICH CONNECTION THEY WANT OR LIST OPTIONS AGAIN)
+- Total Membership Fee for Paid Connections: ${formatNaira(totalAmount)}
+- User Name: ${nameStatus}
+- User City: ${cityStatus}
+[/ALREADY KNOWN USER STATE]\n\n`;
+    }
+
     async function requestSingleCompletion(messagesPayload, meta) {
         const useDirectApi = Boolean(API_KEY && API_KEY.trim() !== "");
         const endpoint = useDirectApi ? DEEPSEEK_API_URL : BACKEND_CHAT_URL;
@@ -1661,9 +1764,7 @@ Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask
         }
 
         const totalAmount = getPaidConnections().reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
-        const contextPrefix = selectedConnections.length > 0
-            ? `[Selected Connections Context: Selected Connections=${selectedConnections.map(c => c.isFree ? `${c.label} (FREE)` : c.label).join(', ')}, Total Membership Fee=${formatNaira(totalAmount)}]\n\n`
-            : "";
+        const contextPrefix = buildKnownStatePrefix();
 
         const enrichedMessages = messagesPayload.map((m, idx) => {
             if (idx === messagesPayload.length - 1 && m.role === 'user') {
@@ -1689,6 +1790,7 @@ Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask
                 eventType: meta.eventType || "chat",
                 activeCategory: meta.activeCategory || "",
                 photoCount: meta.photoCount || 0,
+                userProfile: { name: capturedName, city: capturedCity },
                 selectedConnections: selectedConnections,
                 totalFeeAmount: totalAmount
             };
