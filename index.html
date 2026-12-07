@@ -144,7 +144,10 @@
         .chat-container { width: 100%; max-width: 480px; height: 100%; background: var(--bg-container); display: flex; flex-direction: column; position: fixed; top: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
         @media (min-width: 500px) { .chat-container { position: relative; top: auto; left: auto; transform: none; height: 92vh; border-radius: 12px; border: 1px solid var(--border-container); box-shadow: 0 4px 20px rgba(0,0,0,0.15); } }
 
-        .chat-header { background: var(--bg-header); color: var(--text-header); padding: 10px 16px; display: flex; align-items: center; gap: 12px; min-height: 60px; flex-shrink: 0; border-bottom: 1px solid var(--border-container); z-index: 20; }
+        /* Header only appears on Chat view */
+        .chat-header { display: none; background: var(--bg-header); color: var(--text-header); padding: 10px 16px; align-items: center; gap: 12px; min-height: 60px; flex-shrink: 0; border-bottom: 1px solid var(--border-container); z-index: 20; }
+        .chat-header.visible { display: flex; }
+
         .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
         .header-info { flex: 1; display: flex; flex-direction: column; }
@@ -165,106 +168,109 @@
             white-space: nowrap;
         }
 
-        /* Pre-Chat Onboarding Screens */
+        /* Plain Centered Onboarding Screens (No Header) */
         .onboarding-screen {
             flex: 1;
             min-height: 0;
             display: none;
             flex-direction: column;
-            justify-content: space-between;
-            padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+            justify-content: center;
+            padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
             overflow-y: auto;
             background: var(--bg-chat);
             -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
         }
         .onboarding-screen.active { display: flex; }
 
-        .screen-card {
-            background: var(--bg-bot-msg);
-            border: 1px solid var(--border-container);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 14px;
+        .plain-inner {
+            width: 100%;
+            max-width: 400px;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
         }
-        .screen-step-label {
-            font-size: 12px;
-            font-weight: 700;
-            color: #00a884;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            margin-bottom: 6px;
-        }
-        .screen-title {
-            font-size: 18px;
-            font-weight: 700;
+
+        .plain-heading {
+            text-align: center;
+            font-size: 19px;
+            font-weight: 600;
             color: var(--text-header);
-            margin-bottom: 6px;
+            line-height: 1.4;
         }
-        .screen-subtitle {
+        .plain-sub {
+            text-align: center;
             font-size: 13.5px;
             color: var(--text-status);
             line-height: 1.45;
+            margin-top: -10px;
         }
 
-        .field-group { margin-top: 14px; }
+        .field-group { display: flex; flex-direction: column; gap: 8px; }
         .field-label {
-            display: block;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 500;
             color: var(--text-header);
-            margin-bottom: 8px;
         }
-        .screen-input {
+
+        /* Distinct outlined text input boxes */
+        .outlined-input {
             width: 100%;
             background: var(--bg-input-wrapper);
-            border: 1px solid #374853;
+            border: 1.5px solid #455a64;
             border-radius: 10px;
-            padding: 12px 14px;
+            padding: 13px 14px;
             color: var(--text-input);
             font-size: 16px;
             outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .screen-input:focus { border-color: #00a884; }
+        .outlined-input::placeholder { color: var(--placeholder-input); }
+        .outlined-input:focus {
+            border-color: #00a884;
+            box-shadow: 0 0 0 2px rgba(0, 168, 132, 0.2);
+        }
 
         .region-btn-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
-            margin-top: 8px;
         }
         .region-choice-btn {
             background: var(--bg-input-wrapper);
-            border: 1.5px solid #374853;
+            border: 1.5px solid #455a64;
             color: var(--text-header);
             padding: 12px 10px;
             border-radius: 10px;
             font-size: 14px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
             text-align: center;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
         .region-choice-btn.selected {
-            background: rgba(0, 168, 132, 0.2);
+            background: rgba(0, 168, 132, 0.22);
             border-color: #00a884;
             color: #ffffff;
         }
 
         .city-step-box {
             display: none;
-            margin-top: 16px;
+            flex-direction: column;
+            gap: 8px;
         }
-        .city-step-box.show { display: block; }
+        .city-step-box.show { display: flex; }
 
         .connection-list {
             display: flex;
             flex-direction: column;
             gap: 10px;
-            margin-top: 10px;
         }
         .connection-item-btn {
             width: 100%;
             background: var(--bg-bot-msg);
-            border: 1.5px solid var(--border-container);
+            border: 1.5px solid #374853;
             border-radius: 10px;
             padding: 12px 14px;
             color: var(--text-header);
@@ -274,6 +280,7 @@
             gap: 10px;
             text-align: left;
             cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
         .connection-item-btn.selected {
             background: rgba(0, 92, 75, 0.45);
@@ -284,7 +291,7 @@
             align-items: center;
             gap: 10px;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 500;
             line-height: 1.35;
         }
         .conn-check {
@@ -296,7 +303,7 @@
             align-items: center;
             justify-content: center;
             font-size: 12px;
-            font-weight: 800;
+            font-weight: 700;
             flex-shrink: 0;
         }
         .connection-item-btn.selected .conn-check {
@@ -306,33 +313,29 @@
         }
         .conn-price {
             font-size: 14px;
-            font-weight: 800;
+            font-weight: 700;
             color: #D4AF37;
             white-space: nowrap;
         }
 
         .screen-footer {
-            padding-top: 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
+            margin-top: 4px;
         }
-        .primary-action-btn {
+        .outlined-cta-btn {
             width: 100%;
-            background: #00a884;
-            color: #ffffff;
-            border: none;
+            background: var(--bg-input-wrapper);
+            border: 1.5px solid #00a884;
+            color: var(--text-header);
             border-radius: 10px;
-            padding: 14px 16px;
+            padding: 13px 16px;
             font-size: 15px;
-            font-weight: 800;
+            font-weight: 700;
             cursor: pointer;
         }
-        .primary-action-btn:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
-        .gold-action-btn {
+        .gold-cta-btn {
             width: 100%;
             background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%);
             color: #000000;
@@ -343,10 +346,6 @@
             font-weight: 800;
             text-transform: uppercase;
             cursor: pointer;
-        }
-        .gold-action-btn:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
         }
         .back-link-btn {
             background: transparent;
@@ -360,11 +359,12 @@
         .screen-error {
             color: #f87171;
             font-size: 12.5px;
-            margin-top: 6px;
             min-height: 16px;
+            text-align: center;
         }
         .selected-summary-bar {
             background: var(--bg-input-wrapper);
+            border: 1px solid #374853;
             border-radius: 8px;
             padding: 10px 12px;
             font-size: 13px;
@@ -448,7 +448,7 @@
 <body>
 
 <div class="chat-container" id="chatContainer">
-    <div class="chat-header">
+    <div class="chat-header" id="chatHeader">
         <div class="avatar">
             <img src="icon.png" alt="Profile" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%238696a0\'><path d=\'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\'/></svg>'">
         </div>
@@ -461,65 +461,59 @@
         </div>
     </div>
 
-    <!-- SCREEN 1: Name, Region & City -->
+    <!-- SCREEN 1: Name, Region & City (No Header) -->
     <div id="screenProfile" class="onboarding-screen">
-        <div>
-            <div class="screen-card">
-                <div class="screen-step-label">Step 1 of 2</div>
-                <div class="screen-title">Welcome to Connection Platform</div>
-                <div class="screen-subtitle">Enter your name and location details first so we can match you properly.</div>
+        <div class="plain-inner">
+            <div class="plain-heading">Enter your name and location to get started</div>
+            <div class="plain-sub">We use your details to connect you with the right match.</div>
 
-                <div class="field-group">
-                    <label class="field-label" for="profileNameInput">What is your name?</label>
-                    <input type="text" id="profileNameInput" class="screen-input" placeholder="Enter your full name" oninput="clearProfileError()" />
-                </div>
-
-                <div class="field-group">
-                    <div class="field-label">Are you living in Nigeria or outside Nigeria?</div>
-                    <div class="region-btn-row">
-                        <button type="button" id="btnRegionNigeria" class="region-choice-btn" onclick="selectRegion('Nigeria')">Nigeria</button>
-                        <button type="button" id="btnRegionOutside" class="region-choice-btn" onclick="selectRegion('Outside Nigeria')">Outside Nigeria</button>
-                    </div>
-                </div>
-
-                <div id="cityStepBox" class="city-step-box">
-                    <label id="cityQuestionLabel" class="field-label" for="profileCityInput">What city are you living in?</label>
-                    <input type="text" id="profileCityInput" class="screen-input" placeholder="Enter your city" oninput="clearProfileError()" />
-                </div>
-
-                <div id="profileError" class="screen-error"></div>
+            <div class="field-group">
+                <label class="field-label" for="profileNameInput">What is your name?</label>
+                <input type="text" id="profileNameInput" class="outlined-input" placeholder="Tap here to enter your name" oninput="clearProfileError()" />
             </div>
-        </div>
 
-        <div class="screen-footer">
-            <button type="button" id="nextToConnectionsBtn" class="primary-action-btn" onclick="goToConnectionsScreen()">Continue</button>
+            <div class="field-group">
+                <div class="field-label">Are you living in Nigeria or outside Nigeria?</div>
+                <div class="region-btn-row">
+                    <button type="button" id="btnRegionNigeria" class="region-choice-btn" onclick="selectRegion('Nigeria')">Nigeria</button>
+                    <button type="button" id="btnRegionOutside" class="region-choice-btn" onclick="selectRegion('Outside Nigeria')">Outside Nigeria</button>
+                </div>
+            </div>
+
+            <div id="cityStepBox" class="city-step-box">
+                <label id="cityQuestionLabel" class="field-label" for="profileCityInput">What city are you living in?</label>
+                <input type="text" id="profileCityInput" class="outlined-input" placeholder="Tap here to type your city" oninput="clearProfileError()" />
+            </div>
+
+            <div id="profileError" class="screen-error"></div>
+
+            <div class="screen-footer">
+                <button type="button" id="nextToConnectionsBtn" class="outlined-cta-btn" onclick="goToConnectionsScreen()">Continue</button>
+            </div>
         </div>
     </div>
 
-    <!-- SCREEN 2: Connection & Pricing Selection -->
+    <!-- SCREEN 2: Connection & Pricing Selection (No Header) -->
     <div id="screenConnections" class="onboarding-screen">
-        <div>
-            <div class="screen-card">
-                <div class="screen-step-label">Step 2 of 2</div>
-                <div class="screen-title">Choose Your Connection(s)</div>
-                <div class="screen-subtitle">Tap one or more connections below, then click Get Connected.</div>
-            </div>
+        <div class="plain-inner">
+            <div class="plain-heading">Select the connection(s) you want</div>
+            <div class="plain-sub">Tap any connection below to select it, then click Get Connected.</div>
 
             <div id="connectionOptionsList" class="connection-list"></div>
             <div id="connectionsError" class="screen-error"></div>
-        </div>
 
-        <div class="screen-footer">
-            <div class="selected-summary-bar">
-                <span id="selectedCountLabel">0 selected</span>
-                <span id="selectedTotalLabel" style="color:#D4AF37;font-weight:800;">₦0</span>
+            <div class="screen-footer">
+                <div class="selected-summary-bar">
+                    <span id="selectedCountLabel">0 selected</span>
+                    <span id="selectedTotalLabel" style="color:#D4AF37;font-weight:800;">₦0</span>
+                </div>
+                <button type="button" id="getConnectedBtn" class="gold-cta-btn" onclick="completeOnboardingAndConnect()">Get Connected</button>
+                <button type="button" class="back-link-btn" onclick="showScreen('profile')">← Back to Name & Location</button>
             </div>
-            <button type="button" id="getConnectedBtn" class="gold-action-btn" onclick="completeOnboardingAndConnect()">Get Connected</button>
-            <button type="button" class="back-link-btn" onclick="showScreen('profile')">← Back to Name & City</button>
         </div>
     </div>
 
-    <!-- SCREEN 3: Active Chat -->
+    <!-- SCREEN 3: Active Chat (Header Visible Only Here) -->
     <div id="chatViewWrapper" class="chat-view-wrapper">
         <div id="chatBox" class="chat-box"></div>
 
@@ -632,10 +626,10 @@ CHANGE MATCH PROTOCOL:
 
 ONBOARDING SUBMISSION TRIGGER:
 When the user completes the onboarding screens and sends their profile and connection selections in the background:
-- Acknowledge their name and city clearly (for example: "[Name] from [City]").
+- Acknowledge their name and location clearly (for example: "[Name] from [Location]").
 - State the connection(s) they selected and the total price amount clearly.
 - Then send the membership payment instruction:
-  "Alright [Name] from [City], you selected [Selected Connections] and the total price amount is [Total Amount]. Before you can connect with anyone, you have to register and become a member of our platform. To activate your Membership and Member ID, please make a payment of [Total Amount]. This fee helps cover operational costs, ads, and improve match quality. Use this Moniepoint MFB bank account: (6765911129). The name is Akono Mercy Uka."
+  "Alright [Name] from [Location], you selected [Selected Connections] and the total price amount is [Total Amount]. Before you can connect with anyone, you have to register and become a member of our platform. To activate your Membership and Member ID, please make a payment of [Total Amount]. This fee helps cover operational costs, ads, and improve match quality. Use this Moniepoint MFB bank account: (6765911129). The name is Akono Mercy Uka."
 
 Question 4 TRIGGER: User sends valid proof of payment for initial membership fee.
 - Action: Confirm payment is verified, tell them to click the gallery button(s) below to pick their match, and append [PAYMENT_VERIFIED_UNLOCK].
@@ -720,23 +714,53 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         }
 
         initSpeechRecognition();
+        bindOnboardingFocusShift();
     });
+
+    function bindOnboardingFocusShift() {
+        const focusableInputs = [
+            document.getElementById('profileNameInput'),
+            document.getElementById('profileCityInput')
+        ];
+        focusableInputs.forEach(inputEl => {
+            if (!inputEl) return;
+            const shiftIntoView = () => {
+                syncViewportWithKeyboard();
+                setTimeout(() => {
+                    syncViewportWithKeyboard();
+                    try {
+                        inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } catch (_) {
+                        const screen = document.getElementById('screenProfile');
+                        if (screen) screen.scrollTop = screen.scrollHeight;
+                    }
+                }, 140);
+            };
+            inputEl.addEventListener('focus', shiftIntoView);
+            inputEl.addEventListener('click', shiftIntoView);
+        });
+    }
 
     function showScreen(screenName) {
         const profileScreen = document.getElementById('screenProfile');
         const connectionsScreen = document.getElementById('screenConnections');
         const chatWrapper = document.getElementById('chatViewWrapper');
+        const chatHeader = document.getElementById('chatHeader');
 
         profileScreen.classList.remove('active');
         connectionsScreen.classList.remove('active');
         chatWrapper.classList.remove('active');
+        chatHeader.classList.remove('visible');
 
         if (screenName === 'profile') {
             profileScreen.classList.add('active');
+            profileScreen.scrollTop = 0;
         } else if (screenName === 'connections') {
             renderConnectionSelectionList();
             connectionsScreen.classList.add('active');
+            connectionsScreen.scrollTop = 0;
         } else if (screenName === 'chat') {
+            chatHeader.classList.add('visible');
             chatWrapper.classList.add('active');
             scrollToBottom(false);
         }
@@ -764,13 +788,19 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             cityLabel.textContent = 'What city are you living in inside Nigeria?';
             cityInput.placeholder = 'e.g. Lagos, Abuja, Port Harcourt';
         } else {
-            cityLabel.textContent = 'What city are you living in outside Nigeria?';
-            cityInput.placeholder = 'Enter the city where you live';
+            cityLabel.textContent = 'What is your full location outside Nigeria (country, state, and city)?';
+            cityInput.placeholder = 'e.g. Country, state, and city';
         }
 
         if (existingCity) cityInput.value = existingCity;
         cityBox.classList.add('show');
         clearProfileError();
+
+        setTimeout(() => {
+            try {
+                cityInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } catch (_) {}
+        }, 100);
     }
 
     function clearProfileError() {
@@ -793,7 +823,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         if (!cityVal) {
             errEl.textContent = userProfile.region === 'Nigeria'
                 ? 'Please enter which city you are living in inside Nigeria.'
-                : 'Please enter which city you are living in outside Nigeria.';
+                : 'Please enter your full location outside Nigeria (country, state, and city).';
             return;
         }
 
@@ -881,15 +911,14 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         renderChatMessages();
         appendLoadingMessage('Typing...');
 
-        // Sent automatically to the AI in the background without rendering a raw form bubble in the chat UI
         const backgroundBrief = `[BACKGROUND USER DETAILS — DO NOT ECHO RAW BRACKETS]
 Name: ${userProfile.name}
 Region: ${userProfile.region}
-City: ${userProfile.city}
+Location/City: ${userProfile.city}
 Selected Connections: ${chosenNames}
 Total Fee Amount: ${totalFormatted}
 
-Respond directly to ${userProfile.name} from ${locationDesc}. Tell them their name, their city (${userProfile.city}), the connection(s) they selected (${chosenNames}), and the total price amount (${totalFormatted}), then provide the Moniepoint MFB account details (Account Number: 6765911129, Account Name: Akono Mercy Uka) to activate their membership.`;
+Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.region}). Tell them their name, their location (${userProfile.city}), the connection(s) they selected (${chosenNames}), and the total price amount (${totalFormatted}), then provide the Moniepoint MFB account details (Account Number: 6765911129, Account Name: Akono Mercy Uka) to activate their membership.`;
 
         const bgPayload = [
             {
@@ -991,7 +1020,17 @@ Respond directly to ${userProfile.name} from ${locationDesc}. Tell them their na
     }
 
     if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', syncViewportWithKeyboard);
+        window.visualViewport.addEventListener('resize', () => {
+            syncViewportWithKeyboard();
+            const activeEl = document.activeElement;
+            if (activeEl && activeEl.classList && activeEl.classList.contains('outlined-input')) {
+                setTimeout(() => {
+                    try {
+                        activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } catch (_) {}
+                }, 60);
+            }
+        });
         window.visualViewport.addEventListener('scroll', syncViewportWithKeyboard);
     }
     window.addEventListener('resize', syncViewportWithKeyboard);
@@ -1599,7 +1638,7 @@ Respond directly to ${userProfile.name} from ${locationDesc}. Tell them their na
 
         const totalAmount = selectedConnections.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
         const contextPrefix = (userProfile.name || userProfile.city || selectedConnections.length > 0)
-            ? `[User Profile Context: Name=${userProfile.name || 'Unknown'}, Region=${userProfile.region || 'Nigeria'}, City=${userProfile.city || 'Unknown'}, Selected Connections=${selectedConnections.map(c => c.label).join(', ') || 'None'}, Total Fee=${formatNaira(totalAmount)}]\n\n`
+            ? `[User Profile Context: Name=${userProfile.name || 'Unknown'}, Region=${userProfile.region || 'Nigeria'}, Location=${userProfile.city || 'Unknown'}, Selected Connections=${selectedConnections.map(c => c.label).join(', ') || 'None'}, Total Fee=${formatNaira(totalAmount)}]\n\n`
             : "";
 
         const enrichedMessages = messagesPayload.map((m, idx) => {
