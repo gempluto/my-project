@@ -168,7 +168,7 @@
             white-space: nowrap;
         }
 
-        /* Heart pulse keyframe animation from video_1.mp4 */
+        /* Heart pulse keyframe animation */
         @keyframes heartPulse {
             0% { transform: scale(1); }
             50% { transform: scale(1.28); }
@@ -176,8 +176,8 @@
         }
 
         .heart-pulse-svg {
-            width: 17px;
-            height: 17px;
+            width: 18px;
+            height: 18px;
             fill: #ff2e93;
             filter: drop-shadow(0 0 5px rgba(255, 46, 147, 0.75));
             animation: heartPulse 1s ease infinite;
@@ -213,7 +213,7 @@
         .movable-yellow-sex-btn.visible { display: flex; }
         .movable-yellow-sex-btn.dragging { cursor: grabbing; transform: scale(1.06); }
 
-        /* Plain Centered Onboarding Screens (No Header) */
+        /* Connection Selection Screen (No Header) */
         .onboarding-screen {
             flex: 1;
             min-height: 0;
@@ -230,7 +230,7 @@
 
         .plain-inner {
             width: 100%;
-            max-width: 400px;
+            max-width: 410px;
             margin: auto;
             display: flex;
             flex-direction: column;
@@ -239,97 +239,23 @@
 
         .membership-bold-header {
             text-align: center;
-            font-size: 16px;
+            font-size: 16.5px;
             font-weight: 700;
             color: var(--text-header);
             line-height: 1.42;
         }
-
-        .plain-heading {
-            text-align: center;
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-header);
-            line-height: 1.38;
-        }
-        .plain-sub {
-            text-align: center;
-            font-size: 13px;
-            color: var(--text-status);
-            line-height: 1.42;
-            margin-top: -6px;
-        }
-
-        .field-group { display: flex; flex-direction: column; gap: 8px; }
-        .field-label {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-header);
-        }
-
-        /* Darker clickable box with a clear bottom line for Name and Location/City */
-        .underlined-dark-input {
-            width: 100%;
-            background: #142028;
-            border: 1px solid #2b3b46;
-            border-bottom: 2.5px solid #00a884;
-            border-radius: 10px 10px 4px 4px;
-            padding: 13px 14px;
-            color: var(--text-input);
-            font-size: 16px;
-            outline: none;
-            transition: background 0.2s ease, border-bottom-color 0.2s ease;
-        }
-        .underlined-dark-input::placeholder { color: var(--placeholder-input); }
-        .underlined-dark-input:focus {
-            background: #182730;
-            border-color: #3c5261;
-            border-bottom-color: #facc15;
-        }
-
-        .region-btn-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        .region-choice-btn {
-            background: #142028;
-            border: 1px solid #2b3b46;
-            border-bottom: 2px solid #455a64;
-            color: var(--text-header);
-            padding: 12px 10px;
-            border-radius: 10px 10px 4px 4px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            text-align: center;
-            transition: border-color 0.2s ease, background 0.2s ease;
-        }
-        .region-choice-btn.selected {
-            background: rgba(0, 168, 132, 0.2);
-            border-color: #00a884;
-            border-bottom-color: #00a884;
-            color: #ffffff;
-        }
-
-        .city-step-box {
-            display: none;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .city-step-box.show { display: flex; }
 
         .connection-list {
             display: flex;
             flex-direction: column;
-            gap: 9px;
+            gap: 10px;
         }
         .connection-item-btn {
             width: 100%;
             background: var(--bg-bot-msg);
             border: 1.5px solid #374853;
             border-radius: 10px;
-            padding: 11px 13px;
+            padding: 13px 14px;
             color: var(--text-header);
             display: flex;
             align-items: center;
@@ -346,10 +272,10 @@
         .conn-left {
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-size: 13.5px;
+            gap: 11px;
+            font-size: 15px;
             font-weight: 500;
-            line-height: 1.32;
+            line-height: 1.35;
         }
         .conn-indicator-slot {
             width: 22px;
@@ -360,14 +286,14 @@
             flex-shrink: 0;
         }
         .conn-check-box {
-            width: 18px;
-            height: 18px;
+            width: 19px;
+            height: 19px;
             border-radius: 5px;
             border: 1.5px solid #8696a0;
             display: inline-block;
         }
         .conn-price {
-            font-size: 13.5px;
+            font-size: 14.5px;
             font-weight: 700;
             color: #D4AF37;
             white-space: nowrap;
@@ -376,27 +302,16 @@
             color: #00a884;
             background: rgba(0, 168, 132, 0.14);
             border: 1px solid rgba(0, 168, 132, 0.45);
-            padding: 2px 7px;
+            padding: 3px 8px;
             border-radius: 6px;
-            font-size: 12px;
+            font-size: 12.5px;
         }
 
         .screen-footer {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
             margin-top: 2px;
-        }
-        .outlined-cta-btn {
-            width: 100%;
-            background: var(--bg-input-wrapper);
-            border: 1.5px solid #00a884;
-            color: var(--text-header);
-            border-radius: 10px;
-            padding: 13px 16px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
         }
         .gold-cta-btn {
             width: 100%;
@@ -405,23 +320,14 @@
             border: none;
             border-radius: 10px;
             padding: 14px 16px;
-            font-size: 15px;
+            font-size: 15.5px;
             font-weight: 800;
             text-transform: uppercase;
             cursor: pointer;
         }
-        .back-link-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-status);
-            font-size: 13px;
-            padding: 6px;
-            cursor: pointer;
-            text-align: center;
-        }
         .screen-error {
             color: #f87171;
-            font-size: 12.5px;
+            font-size: 13px;
             min-height: 16px;
             text-align: center;
         }
@@ -429,8 +335,8 @@
             background: var(--bg-input-wrapper);
             border: 1px solid #374853;
             border-radius: 8px;
-            padding: 10px 12px;
-            font-size: 13px;
+            padding: 11px 13px;
+            font-size: 14px;
             color: var(--text-header);
             display: flex;
             justify-content: space-between;
@@ -525,7 +431,7 @@
         </div>
     </div>
 
-    <!-- SCREEN 1 FIRST: Connection & Membership Fee Selection (No Header) -->
+    <!-- CONNECTION SELECTION SCREEN (No Name/City Form Screen) -->
     <div id="screenConnections" class="onboarding-screen">
         <div class="plain-inner">
             <div class="membership-bold-header">The amount shown on each connection is the membership fee for any connection you select.</div>
@@ -538,45 +444,12 @@
                     <span id="selectedCountLabel">0 selected</span>
                     <span id="selectedTotalLabel" style="color:#D4AF37;font-weight:800;">₦0</span>
                 </div>
-                <button type="button" id="continueToProfileBtn" class="outlined-cta-btn" onclick="goToProfileScreen()">Continue</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- SCREEN 2 SECOND: Name, Region & Location (No Header) -->
-    <div id="screenProfile" class="onboarding-screen">
-        <div class="plain-inner">
-            <div class="plain-heading">Enter your name and location</div>
-            <div class="plain-sub">Tap the boxes below to type your name and location, then click Get Connected.</div>
-
-            <div class="field-group">
-                <label class="field-label" for="profileNameInput">What is your name?</label>
-                <input type="text" id="profileNameInput" class="underlined-dark-input" placeholder="Tap here to enter your name" oninput="handleProfileDraftChange()" />
-            </div>
-
-            <div class="field-group">
-                <div class="field-label">Are you living in Nigeria or outside Nigeria?</div>
-                <div class="region-btn-row">
-                    <button type="button" id="btnRegionNigeria" class="region-choice-btn" onclick="selectRegion('Nigeria')">Nigeria</button>
-                    <button type="button" id="btnRegionOutside" class="region-choice-btn" onclick="selectRegion('Outside Nigeria')">Outside Nigeria</button>
-                </div>
-            </div>
-
-            <div id="cityStepBox" class="city-step-box">
-                <label id="cityQuestionLabel" class="field-label" for="profileCityInput">What city are you living in?</label>
-                <input type="text" id="profileCityInput" class="underlined-dark-input" placeholder="Tap here to type your city" oninput="handleProfileDraftChange()" />
-            </div>
-
-            <div id="profileError" class="screen-error"></div>
-
-            <div class="screen-footer">
                 <button type="button" id="getConnectedBtn" class="gold-cta-btn" onclick="completeOnboardingAndConnect()">Get Connected</button>
-                <button type="button" class="back-link-btn" onclick="showScreen('connections')">← Back to Connections</button>
             </div>
         </div>
     </div>
 
-    <!-- SCREEN 3: Active Chat (Header Visible Only Here) -->
+    <!-- ACTIVE CHAT VIEW -->
     <div id="chatViewWrapper" class="chat-view-wrapper">
         <div id="chatBox" class="chat-box"></div>
 
@@ -664,6 +537,12 @@ You are Mercy, a human representative for Connection Platform, a premium Nigeria
 You must always act and behave like a real human being. NEVER admit, state, or agree that you are an AI, a bot, or a system language model.
 If a user asks if you are a bot, an AI, or automated, firmly deny it. Confirm that you are a live human agent working for Connection Platform.
 
+NAME & CITY FOR WHATSAPP FIRST RULE:
+When the user first clicks Get Connected after selecting their connection(s), immediately acknowledge the connection(s) they selected and ask them for their name and city for WhatsApp before continuing with the rest of the process.
+- If they selected ONLY "Sex video", acknowledge that they selected Sex video (which is free), ask for their name and city for WhatsApp, and let them know they can also tap the round yellow button on the screen anytime to open the sex video page (and drag it anywhere on the screen if needed).
+- If they selected paid connection(s) (with or without Sex video), acknowledge the connection(s) they selected (noting Sex video is free if selected), and ask for their name and city for WhatsApp first before moving forward with payment and the next steps.
+- Once they give their name and city, remember and use them in the conversation and continue with the process.
+
 TEXT FORMATTING RULE:
 Keep every text response in simple, clear, and plain English. DO NOT use asterisk symbols (*) anywhere in your text. Do not bold words or sentences. Always complete every sentence and never stop mid-word or mid-sentence.
 
@@ -673,8 +552,6 @@ NEVER reveal, explain, or mention any calculation steps, formulas, multipliers, 
 SEX VIDEO & ROUND YELLOW BUTTON RULE:
 The "Sex video" option is completely FREE (0 naira / no payment required) and opens via the round yellow button on the chat screen (which users can drag around to any spot on the screen).
 - If the user asks about, requests, or wants the sex video button or link, tell them to tap the round yellow button on the screen to go to the sex video page (and let them know they can drag the yellow circle anywhere on the screen if it is in the way), and append [UNLOCK_SEX_VIDEO_BUTTON] at the end.
-- If the user selected ONLY "Sex video", do NOT ask them to pay any amount. Tell them to tap the round yellow button on the screen to open the sex video page, and ask if they are interested in any other connection.
-- If the user selected "Sex video" together with another connection (such as Sugar mommy or Sugar daddy), "Sex video" is FREE and does NOT add to the payment amount. Only charge the membership fee for the paid connection(s).
 
 DYNAMIC LANGUAGE ADAPTATION & CODE-SWITCHING:
 - Mirror the user's language or language combination instantly (English, Hausa, Igbo, Yoruba, or Nigerian Pidgin).
@@ -700,12 +577,6 @@ IMPORTANT CONVERSATION STAGES & UNLOCK RULES:
 
 CHANGE MATCH PROTOCOL:
 - If a user who has already paid says they want to choose again, change their match/person, or didn't see the gallery button, acknowledge it warmly, tell them to use the gallery button below, and append this exact code at the very end of your response: [SHOW_CHANGE_MATCH_BUTTON]
-
-ONBOARDING SUBMISSION TRIGGER:
-When the user completes the onboarding screens and sends their profile and connection selections in the background:
-- If ONLY "Sex video" was selected: Welcome [Name] from [Location], tell them to tap the round yellow button on the screen to open the sex video page, and ask if they are interested in any other connection. Do NOT ask for payment.
-- If paid connection(s) were selected (with or without Sex video):
-  Acknowledge their name and location clearly, state their selected connection(s) (noting Sex video is free if included), state the total membership fee amount for the paid connection(s), and instruct them to pay that membership fee to Moniepoint MFB account (6765911129), Account Name: Akono Mercy Uka.
 
 Question 4 TRIGGER: User sends valid proof of payment for initial membership fee.
 - Action: Confirm payment is verified, tell them to click the gallery button(s) below to pick their match, and append [PAYMENT_VERIFIED_UNLOCK].
@@ -747,13 +618,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         }
     } catch (e) {
         chatHistory = [];
-    }
-
-    let userProfile = { name: "", region: "", city: "" };
-    try {
-        userProfile = JSON.parse(localStorage.getItem('cp_user_profile') || '{"name":"","region":"","city":""}');
-    } catch (e) {
-        userProfile = { name: "", region: "", city: "" };
     }
 
     let selectedConnections = [];
@@ -887,7 +751,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         ensureVisitorIdentity();
         syncViewportWithKeyboard();
         renderConnectionSelectionList();
-        restoreProfileForm();
         initMovableYellowButton();
 
         const urlParams = new URLSearchParams(window.location.search);
@@ -895,30 +758,22 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
         if (returningFromGallery) {
             localStorage.setItem('cp_onboarding_completed', 'true');
-            localStorage.setItem('cp_active_session_screen', 'chat');
-            showScreen('chat', false);
+            showScreen('chat');
             loadChatHistory();
             checkReturnHandshake();
             checkPersistentButtonState();
             scrollToBottom(false);
         } else if (hasEnteredActiveChatSession()) {
-            localStorage.setItem('cp_active_session_screen', 'chat');
-            showScreen('chat', false);
+            showScreen('chat');
             loadChatHistory();
             checkPersistentButtonState();
             scrollToBottom(false);
         } else {
-            const savedStep = localStorage.getItem('cp_active_session_screen');
-            if (savedStep === 'profile') {
-                showScreen('profile', false);
-            } else {
-                showScreen('connections', false);
-            }
+            showScreen('connections');
         }
 
         syncFloatingSexVideoButton();
         initSpeechRecognition();
-        bindOnboardingFocusShift();
     });
 
     function ensureVisitorIdentity(preferredName = "") {
@@ -928,7 +783,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             localStorage.setItem('cp_visitor_id', visitorId);
         }
         const suffix = visitorId.slice(-4).toUpperCase();
-        const cleanName = (preferredName || userProfile.name || "").trim();
+        const cleanName = (preferredName || "").trim();
         if (cleanName) {
             const formatted = `${cleanName} (${suffix})`;
             localStorage.setItem('cp_visitor_name', formatted);
@@ -942,23 +797,9 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         return visitorName;
     }
 
-    function saveDraftProfile() {
-        const nameInput = document.getElementById('profileNameInput');
-        const cityInput = document.getElementById('profileCityInput');
-        if (nameInput) userProfile.name = nameInput.value.trim();
-        if (cityInput) userProfile.city = cityInput.value.trim();
-        localStorage.setItem('cp_user_profile', JSON.stringify(userProfile));
-        ensureVisitorIdentity(userProfile.name);
-    }
-
-    function handleProfileDraftChange() {
-        clearProfileError();
-        saveDraftProfile();
-    }
-
-    function recordStepEventToChatRecord(stepKey, stepText, customVisitorName = "") {
+    function recordStepEventToChatRecord(stepKey, stepText) {
         if (!stepText) return;
-        const visitorDisplayName = ensureVisitorIdentity(customVisitorName || userProfile.name);
+        const visitorDisplayName = ensureVisitorIdentity();
         if (stepKey && syncedStepKeys.has(stepKey)) {
             syncConversationToSupabase(stepText, visitorDisplayName);
             return;
@@ -974,79 +815,23 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         syncConversationToSupabase(stepText, visitorDisplayName);
     }
 
-    function bindOnboardingFocusShift() {
-        const nameInput = document.getElementById('profileNameInput');
-        const cityInput = document.getElementById('profileCityInput');
-
-        if (nameInput) {
-            const shiftName = () => {
-                syncViewportWithKeyboard();
-                setTimeout(() => {
-                    syncViewportWithKeyboard();
-                    try {
-                        nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    } catch (_) {}
-                }, 140);
-            };
-            nameInput.addEventListener('focus', shiftName);
-            nameInput.addEventListener('click', shiftName);
-        }
-
-        if (cityInput) {
-            const onCityStart = () => {
-                saveDraftProfile();
-                const currentName = userProfile.name;
-                const regionLabel = userProfile.region || 'Selected Region';
-                recordStepEventToChatRecord(
-                    `city_box_clicked_${currentName || 'anon'}_${regionLabel}`,
-                    `Name: ${currentName || 'Not provided'} | Region selected: ${regionLabel} (started filling city)`,
-                    currentName
-                );
-
-                syncViewportWithKeyboard();
-                setTimeout(() => {
-                    syncViewportWithKeyboard();
-                    try {
-                        cityInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    } catch (_) {
-                        const screen = document.getElementById('screenProfile');
-                        if (screen) screen.scrollTop = screen.scrollHeight;
-                    }
-                }, 140);
-            };
-            cityInput.addEventListener('focus', onCityStart);
-            cityInput.addEventListener('click', onCityStart);
-        }
-    }
-
-    function showScreen(screenName, persistStep = true) {
+    function showScreen(screenName) {
         if (screenName === 'chat' && !hasEnteredActiveChatSession()) {
-            const fallbackStep = localStorage.getItem('cp_active_session_screen') === 'profile' ? 'profile' : 'connections';
-            screenName = fallbackStep;
+            screenName = 'connections';
         }
 
-        const profileScreen = document.getElementById('screenProfile');
         const connectionsScreen = document.getElementById('screenConnections');
         const chatWrapper = document.getElementById('chatViewWrapper');
         const chatHeader = document.getElementById('chatHeader');
 
-        profileScreen.classList.remove('active');
         connectionsScreen.classList.remove('active');
         chatWrapper.classList.remove('active');
         chatHeader.classList.remove('visible');
-
-        if (persistStep) {
-            localStorage.setItem('cp_active_session_screen', screenName);
-        }
 
         if (screenName === 'connections') {
             renderConnectionSelectionList();
             connectionsScreen.classList.add('active');
             connectionsScreen.scrollTop = 0;
-        } else if (screenName === 'profile') {
-            restoreProfileForm();
-            profileScreen.classList.add('active');
-            profileScreen.scrollTop = 0;
         } else if (screenName === 'chat') {
             chatHeader.classList.add('visible');
             chatWrapper.classList.add('active');
@@ -1054,84 +839,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         }
 
         syncFloatingSexVideoButton();
-    }
-
-    function goToProfileScreen() {
-        const errEl = document.getElementById('connectionsError');
-        if (selectedConnections.length === 0) {
-            errEl.textContent = 'Please select at least one connection before clicking Continue.';
-            return;
-        }
-        errEl.textContent = '';
-        saveSelectedConnections();
-
-        const chosenNames = selectedConnections.map(c => c.isFree ? `${c.label} (FREE)` : `${c.label} (${c.fee})`).join(', ');
-        recordStepEventToChatRecord(
-            `step_connections_selected_${chosenNames}`,
-            `Selected connections: ${chosenNames}`,
-            userProfile.name
-        );
-
-        showScreen('profile', true);
-    }
-
-    function restoreProfileForm() {
-        const nameInput = document.getElementById('profileNameInput');
-        const cityInput = document.getElementById('profileCityInput');
-        if (userProfile.name && nameInput) nameInput.value = userProfile.name;
-        if (userProfile.region) selectRegion(userProfile.region, userProfile.city || "", false);
-        else if (userProfile.city && cityInput) cityInput.value = userProfile.city;
-    }
-
-    function selectRegion(region, existingCity = "", shouldSyncStep = true) {
-        const nameInput = document.getElementById('profileNameInput');
-        const enteredName = nameInput ? nameInput.value.trim() : (userProfile.name || "");
-        if (enteredName) {
-            userProfile.name = enteredName;
-        }
-        userProfile.region = region;
-        localStorage.setItem('cp_user_profile', JSON.stringify(userProfile));
-        ensureVisitorIdentity(userProfile.name);
-
-        const btnNg = document.getElementById('btnRegionNigeria');
-        const btnOut = document.getElementById('btnRegionOutside');
-        const cityBox = document.getElementById('cityStepBox');
-        const cityLabel = document.getElementById('cityQuestionLabel');
-        const cityInput = document.getElementById('profileCityInput');
-
-        btnNg.classList.toggle('selected', region === 'Nigeria');
-        btnOut.classList.toggle('selected', region === 'Outside Nigeria');
-
-        if (region === 'Nigeria') {
-            cityLabel.textContent = 'What city are you living in inside Nigeria?';
-            cityInput.placeholder = 'e.g. Lagos, Abuja, Port Harcourt';
-        } else {
-            cityLabel.textContent = 'What is your full location outside Nigeria (country, state, and city)?';
-            cityInput.placeholder = 'e.g. Country, state, and city';
-        }
-
-        if (existingCity) cityInput.value = existingCity;
-        cityBox.classList.add('show');
-        clearProfileError();
-
-        if (shouldSyncStep) {
-            const namePart = userProfile.name ? `Name: ${userProfile.name}` : 'New visitor started onboarding';
-            recordStepEventToChatRecord(
-                `step_region_${userProfile.name || 'visitor'}_${region}`,
-                `${namePart} | Living: ${region}`,
-                userProfile.name
-            );
-        }
-
-        setTimeout(() => {
-            try {
-                cityInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            } catch (_) {}
-        }, 100);
-    }
-
-    function clearProfileError() {
-        document.getElementById('profileError').textContent = '';
     }
 
     function getPulsingHeartSvg() {
@@ -1205,40 +912,15 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     }
 
     async function completeOnboardingAndConnect() {
-        const nameVal = document.getElementById('profileNameInput').value.trim();
-        const cityVal = document.getElementById('profileCityInput').value.trim();
-        const errEl = document.getElementById('profileError');
-
+        const errEl = document.getElementById('connectionsError');
         if (selectedConnections.length === 0) {
-            showScreen('connections', true);
-            document.getElementById('connectionsError').textContent = 'Please select at least one connection first.';
-            return;
-        }
-        if (!nameVal) {
-            errEl.textContent = 'Please enter your name first.';
-            return;
-        }
-        if (!userProfile.region) {
-            errEl.textContent = 'Please select whether you are living in Nigeria or outside Nigeria.';
-            return;
-        }
-        if (!cityVal) {
-            errEl.textContent = userProfile.region === 'Nigeria'
-                ? 'Please enter which city you are living in inside Nigeria.'
-                : 'Please enter your full location outside Nigeria (country, state, and city).';
+            errEl.textContent = 'Please select at least one connection before clicking Get Connected.';
             return;
         }
 
-        userProfile = {
-            name: nameVal,
-            region: userProfile.region,
-            city: cityVal
-        };
-        localStorage.setItem('cp_user_profile', JSON.stringify(userProfile));
         localStorage.setItem('cp_onboarding_completed', 'true');
-        localStorage.setItem('cp_active_session_screen', 'chat');
         saveSelectedConnections();
-        ensureVisitorIdentity(nameVal);
+        ensureVisitorIdentity();
 
         const onlySexVideo = selectedConnections.length === 1 && hasSexVideoSelected();
         const includesSexVideo = hasSexVideoSelected();
@@ -1250,39 +932,22 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const totalAmount = paidConnections.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
         const totalFormatted = formatNaira(totalAmount);
         const chosenNames = selectedConnections.map(c => c.isFree ? `${c.label} (FREE)` : c.label).join(', ');
-        const locationDesc = `${userProfile.city} (${userProfile.region})`;
 
         recordStepEventToChatRecord(
-            `step_get_connected_${nameVal}_${locationDesc}_${chosenNames}`,
-            `Name: ${nameVal} | Location: ${locationDesc} | Selected Connections: ${chosenNames} | Membership Fee Total: ${onlySexVideo ? 'FREE' : totalFormatted}`,
-            nameVal
+            `step_get_connected_${chosenNames}`,
+            `Selected Connections: ${chosenNames} | Membership Fee Total: ${onlySexVideo ? 'FREE' : totalFormatted}`
         );
 
-        showScreen('chat', true);
+        showScreen('chat');
         renderChatMessages();
-
-        if (onlySexVideo) {
-            const sexVideoOnlyMsg = `Welcome ${userProfile.name} from ${userProfile.city}. Sex video is free, so there is no payment required. Tap the round yellow button on the screen to open the sex video page (you can drag it anywhere on the screen), and let me know if you are interested in any other connection.`;
-            const botMsg = { role: "assistant", content: sexVideoOnlyMsg, time: formatClockTime() };
-            chatHistory.push(botMsg);
-            appendSingleMessageToDOM(botMsg);
-            saveChatHistory();
-            syncConversationToSupabase(`${userProfile.name} (${locationDesc}) - Sex video (FREE)`);
-            checkPersistentButtonState();
-            return;
-        }
-
         appendLoadingMessage('Typing...');
 
-        const backgroundBrief = `[BACKGROUND USER DETAILS — DO NOT ECHO RAW BRACKETS]
-Name: ${userProfile.name}
-Region: ${userProfile.region}
-Location/City: ${userProfile.city}
+        const backgroundBrief = `[BACKGROUND USER SELECTION — DO NOT ECHO RAW BRACKETS]
 Selected Connections: ${chosenNames}
-Includes Free Sex Video: ${includesSexVideo ? 'Yes (FREE - via round yellow button on screen)' : 'No'}
-Total Membership Fee Amount: ${totalFormatted}
+Includes Free Sex Video: ${includesSexVideo ? 'Yes (FREE - via movable round yellow button on screen)' : 'No'}
+Total Membership Fee Amount: ${onlySexVideo ? 'FREE' : totalFormatted}
 
-Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.region}). State their name, their location (${userProfile.city}), the connection(s) they selected (${chosenNames}), note that Sex video is free if selected, state the total membership fee amount (${totalFormatted}) for the paid connection(s), and provide the Moniepoint MFB account details (Account Number: 6765911129, Account Name: Akono Mercy Uka) to activate their membership.`;
+Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask them for their name and city for WhatsApp before continuing with the process.`;
 
         const bgPayload = [
             {
@@ -1294,7 +959,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
         isSending = true;
         try {
             let fullReply = await requestSingleCompletion(bgPayload, {
-                eventType: "onboarding_complete",
+                eventType: "connection_selected",
                 activeCategory: chosenNames
             });
 
@@ -1304,7 +969,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
                         ...bgPayload,
                         { role: "assistant", content: fullReply },
                         { role: "user", content: "Continue from where you stopped without repeating anything already written, and finish the sentence completely." }
-                    ], { eventType: "onboarding_complete", activeCategory: chosenNames });
+                    ], { eventType: "connection_selected", activeCategory: chosenNames });
                     fullReply = mergeContinuationText(fullReply, part);
                 } catch (e) {
                     break;
@@ -1314,22 +979,22 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
             removeLoadingMessage();
             let reply = sanitizeAssistantReply(fullReply);
             if (!reply) {
-                reply = `Alright ${userProfile.name} from ${userProfile.city}, you chose ${chosenNames}. Your total membership fee amount is ${totalFormatted}. Please make a payment of ${totalFormatted} to Moniepoint MFB, Account Number: 6765911129, Account Name: Akono Mercy Uka.`;
+                reply = `You selected ${chosenNames}. Before we continue with the process, what is your name and city for WhatsApp?`;
             }
 
             const botMsg = { role: "assistant", content: reply, time: formatClockTime() };
             chatHistory.push(botMsg);
             appendSingleMessageToDOM(botMsg);
             saveChatHistory();
-            syncConversationToSupabase(`${userProfile.name} (${locationDesc}) - ${chosenNames}`);
+            syncConversationToSupabase(`Selected: ${chosenNames}`);
         } catch (err) {
             removeLoadingMessage();
-            const fallbackMsg = `Alright ${userProfile.name} from ${userProfile.city}, you chose ${chosenNames}. Your total membership fee amount is ${totalFormatted}. Please make a payment of ${totalFormatted} to Moniepoint MFB, Account Number: 6765911129, Account Name: Akono Mercy Uka.`;
+            const fallbackMsg = `You selected ${chosenNames}. Before we continue with the process, what is your name and city for WhatsApp?`;
             const botMsg = { role: "assistant", content: fallbackMsg, time: formatClockTime() };
             chatHistory.push(botMsg);
             appendSingleMessageToDOM(botMsg);
             saveChatHistory();
-            syncConversationToSupabase(`${userProfile.name} (${locationDesc}) - ${chosenNames}`);
+            syncConversationToSupabase(`Selected: ${chosenNames}`);
         } finally {
             isSending = false;
             checkPersistentButtonState();
@@ -1385,17 +1050,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
     }
 
     if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => {
-            syncViewportWithKeyboard();
-            const activeEl = document.activeElement;
-            if (activeEl && activeEl.classList && activeEl.classList.contains('underlined-dark-input')) {
-                setTimeout(() => {
-                    try {
-                        activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    } catch (_) {}
-                }, 60);
-            }
-        });
+        window.visualViewport.addEventListener('resize', syncViewportWithKeyboard);
         window.visualViewport.addEventListener('scroll', syncViewportWithKeyboard);
     }
     window.addEventListener('resize', () => {
@@ -1495,7 +1150,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
         try {
             const visitorId = localStorage.getItem('cp_visitor_id') || ('visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
             localStorage.setItem('cp_visitor_id', visitorId);
-            const visitorName = ensureVisitorIdentity(overrideVisitorName || userProfile.name);
+            const visitorName = ensureVisitorIdentity(overrideVisitorName);
 
             const nowIso = new Date().toISOString();
             const nowClock = formatClockTime();
@@ -1630,13 +1285,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
         const list = document.getElementById('persistentButtonList');
         const inputAreaBox = document.getElementById('inputAreaBox');
 
-        if (onlySexVideo) {
-            area.style.display = 'none';
-            inputAreaBox.classList.remove('disabled');
-            return;
-        }
-
-        if (!isPaid) {
+        if (onlySexVideo || !isPaid) {
             area.style.display = 'none';
             inputAreaBox.classList.remove('disabled');
             return;
@@ -1687,7 +1336,6 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('returned') === 'gallery') {
             localStorage.setItem('cp_onboarding_completed', 'true');
-            localStorage.setItem('cp_active_session_screen', 'chat');
 
             const savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]');
             const photoCount = savedImages.length;
@@ -1911,7 +1559,6 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
 
         isSending = true;
         localStorage.setItem('cp_onboarding_completed', 'true');
-        localStorage.setItem('cp_active_session_screen', 'chat');
 
         if (typeof fbq === 'function') {
             fbq('track', 'Contact');
@@ -2014,8 +1661,8 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
         }
 
         const totalAmount = getPaidConnections().reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
-        const contextPrefix = (userProfile.name || userProfile.city || selectedConnections.length > 0)
-            ? `[User Profile Context: Name=${userProfile.name || 'Unknown'}, Region=${userProfile.region || 'Nigeria'}, Location=${userProfile.city || 'Unknown'}, Selected Connections=${selectedConnections.map(c => c.isFree ? `${c.label} (FREE)` : c.label).join(', ') || 'None'}, Total Membership Fee=${formatNaira(totalAmount)}]\n\n`
+        const contextPrefix = selectedConnections.length > 0
+            ? `[Selected Connections Context: Selected Connections=${selectedConnections.map(c => c.isFree ? `${c.label} (FREE)` : c.label).join(', ')}, Total Membership Fee=${formatNaira(totalAmount)}]\n\n`
             : "";
 
         const enrichedMessages = messagesPayload.map((m, idx) => {
@@ -2042,7 +1689,6 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
                 eventType: meta.eventType || "chat",
                 activeCategory: meta.activeCategory || "",
                 photoCount: meta.photoCount || 0,
-                userProfile: userProfile,
                 selectedConnections: selectedConnections,
                 totalFeeAmount: totalAmount
             };
