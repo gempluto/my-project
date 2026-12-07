@@ -693,8 +693,10 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     let pendingCategoryName = localStorage.getItem('pending_category_name') || '';
     let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
     let isSending = false;
+    let syncedStepKeys = new Set();
 
     window.addEventListener('DOMContentLoaded', () => {
+        ensureVisitorIdentity();
         syncViewportWithKeyboard();
         renderConnectionSelectionList();
         restoreProfileForm();
@@ -717,28 +719,93 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         bindOnboardingFocusShift();
     });
 
+    function ensureVisitorIdentity(preferredName = "") {
+        let visitorId = localStorage.getItem('cp_visitor_id');
+        if (!visitorId) {
+            visitorId = 'visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            localStorage.setItem('cp_visitor_id', visitorId);
+        }
+        const suffix = visitorId.slice(-4).toUpperCase();
+        const cleanName = (preferredName || userProfile.name || "").trim();
+        if (cleanName) {
+            const formatted = `${cleanName} (${suffix})`;
+            localStorage.setItem('cp_visitor_name', formatted);
+            return formatted;
+        }
+        let visitorName = localStorage.getItem('cp_visitor_name');
+        if (!visitorName) {
+            visitorName = 'Visitor #' + suffix;
+            localStorage.setItem('cp_visitor_name', visitorName);
+        }
+        return visitorName;
+    }
+
+    function recordStepEventToChatRecord(stepKey, stepText, customVisitorName = "") {
+        if (!stepText) return;
+        const visitorDisplayName = ensureVisitorIdentity(customVisitorName || userProfile.name);
+        if (stepKey && syncedStepKeys.has(stepKey)) {
+            syncConversationToSupabase(stepText, visitorDisplayName);
+            return;
+        }
+        if (stepKey) syncedStepKeys.add(stepKey);
+        hasUserChatted = true;
+        chatHistory.push({
+            role: "user",
+            content: stepText,
+            hiddenInUI: true,
+            time: formatClockTime()
+        });
+        saveChatHistory();
+        syncConversationToSupabase(stepText, visitorDisplayName);
+    }
+
     function bindOnboardingFocusShift() {
-        const focusableInputs = [
-            document.getElementById('profileNameInput'),
-            document.getElementById('profileCityInput')
-        ];
-        focusableInputs.forEach(inputEl => {
-            if (!inputEl) return;
-            const shiftIntoView = () => {
+        const nameInput = document.getElementById('profileNameInput');
+        const cityInput = document.getElementById('profileCityInput');
+
+        if (nameInput) {
+            const shiftName = () => {
                 syncViewportWithKeyboard();
                 setTimeout(() => {
                     syncViewportWithKeyboard();
                     try {
-                        inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } catch (_) {}
+                }, 140);
+            };
+            nameInput.addEventListener('focus', shiftName);
+            nameInput.addEventListener('click', shiftName);
+        }
+
+        if (cityInput) {
+            const onCityStart = () => {
+                const currentName = nameInput ? nameInput.value.trim() : userProfile.name;
+                if (currentName) {
+                    userProfile.name = currentName;
+                    localStorage.setItem('cp_user_profile', JSON.stringify(userProfile));
+                    ensureVisitorIdentity(currentName);
+                }
+                const regionLabel = userProfile.region || 'Selected Region';
+                recordStepEventToChatRecord(
+                    `city_box_clicked_${currentName || 'anon'}_${regionLabel}`,
+                    `Name: ${currentName || 'Not provided'} | Region selected: ${regionLabel} (started filling city)`,
+                    currentName
+                );
+
+                syncViewportWithKeyboard();
+                setTimeout(() => {
+                    syncViewportWithKeyboard();
+                    try {
+                        cityInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     } catch (_) {
                         const screen = document.getElementById('screenProfile');
                         if (screen) screen.scrollTop = screen.scrollHeight;
                     }
                 }, 140);
             };
-            inputEl.addEventListener('focus', shiftIntoView);
-            inputEl.addEventListener('click', shiftIntoView);
-        });
+            cityInput.addEventListener('focus', onCityStart);
+            cityInput.addEventListener('click', onCityStart);
+        }
     }
 
     function showScreen(screenName) {
@@ -770,11 +837,19 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const nameInput = document.getElementById('profileNameInput');
         const cityInput = document.getElementById('profileCityInput');
         if (userProfile.name) nameInput.value = userProfile.name;
-        if (userProfile.region) selectRegion(userProfile.region, userProfile.city || "");
+        if (userProfile.region) selectRegion(userProfile.region, userProfile.city || "", false);
     }
 
-    function selectRegion(region, existingCity = "") {
+    function selectRegion(region, existingCity = "", shouldSyncStep = true) {
+        const nameInput = document.getElementById('profileNameInput');
+        const enteredName = nameInput ? nameInput.value.trim() : (userProfile.name || "");
+        if (enteredName) {
+            userProfile.name = enteredName;
+        }
         userProfile.region = region;
+        localStorage.setItem('cp_user_profile', JSON.stringify(userProfile));
+        ensureVisitorIdentity(userProfile.name);
+
         const btnNg = document.getElementById('btnRegionNigeria');
         const btnOut = document.getElementById('btnRegionOutside');
         const cityBox = document.getElementById('cityStepBox');
@@ -795,6 +870,15 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         if (existingCity) cityInput.value = existingCity;
         cityBox.classList.add('show');
         clearProfileError();
+
+        if (shouldSyncStep) {
+            const namePart = userProfile.name ? `Name: ${userProfile.name}` : 'New visitor started onboarding';
+            recordStepEventToChatRecord(
+                `step_region_${userProfile.name || 'visitor'}_${region}`,
+                `${namePart} | Living: ${region}`,
+                userProfile.name
+            );
+        }
 
         setTimeout(() => {
             try {
@@ -833,6 +917,14 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             city: cityVal
         };
         localStorage.setItem('cp_user_profile', JSON.stringify(userProfile));
+        ensureVisitorIdentity(nameVal);
+
+        recordStepEventToChatRecord(
+            `step_city_${nameVal}_${userProfile.region}_${cityVal}`,
+            `Name: ${nameVal} | Region: ${userProfile.region} | Location/City: ${cityVal}`,
+            nameVal
+        );
+
         errEl.textContent = '';
         showScreen('connections');
     }
@@ -901,11 +993,18 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         localStorage.setItem('cp_onboarding_completed', 'true');
         hasUserChatted = true;
         saveSelectedConnections();
+        ensureVisitorIdentity(userProfile.name);
 
         const totalAmount = selectedConnections.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
         const totalFormatted = formatNaira(totalAmount);
         const chosenNames = selectedConnections.map(c => c.label).join(', ');
         const locationDesc = `${userProfile.city} (${userProfile.region})`;
+
+        recordStepEventToChatRecord(
+            `step_connections_${userProfile.name}_${chosenNames}_${totalFormatted}`,
+            `Name: ${userProfile.name} | Location: ${locationDesc} | Selected Connections: ${chosenNames} | Total Price: ${totalFormatted}`,
+            userProfile.name
+        );
 
         showScreen('chat');
         renderChatMessages();
@@ -1111,7 +1210,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
         return cleanBase + " " + cleanNext;
     }
 
-    async function syncConversationToSupabase(firstUserText = "") {
+    async function syncConversationToSupabase(firstUserText = "", overrideVisitorName = "") {
         const mappedMessages = chatHistory
             .filter(m => m.role === 'user' || m.role === 'assistant')
             .map(m => ({
@@ -1124,19 +1223,9 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
         if (!userHasSentMessage) return;
 
         try {
-            let visitorId = localStorage.getItem('cp_visitor_id');
-            let visitorName = localStorage.getItem('cp_visitor_name');
-
-            if (!visitorId) {
-                visitorId = 'visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-                localStorage.setItem('cp_visitor_id', visitorId);
-            }
-
-            if (!visitorName) {
-                const suffix = visitorId.slice(-4).toUpperCase();
-                visitorName = userProfile.name ? `${userProfile.name} (${suffix})` : ('Visitor #' + suffix);
-                localStorage.setItem('cp_visitor_name', visitorName);
-            }
+            const visitorId = localStorage.getItem('cp_visitor_id') || ('visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+            localStorage.setItem('cp_visitor_id', visitorId);
+            const visitorName = ensureVisitorIdentity(overrideVisitorName || userProfile.name);
 
             const nowIso = new Date().toISOString();
             const nowClock = formatClockTime();
@@ -1175,7 +1264,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
 
     function appendSingleMessageToDOM(msg) {
         const chatBox = document.getElementById('chatBox');
-        if (!chatBox || msg.role === 'system') return;
+        if (!chatBox || msg.role === 'system' || msg.hiddenInUI) return;
         const loadingEl = document.getElementById('loading-msg');
         const div = document.createElement('div');
         div.className = `message ${msg.role === 'assistant' ? 'bot' : 'user'}`;
@@ -1200,7 +1289,7 @@ Respond directly to ${userProfile.name} from ${userProfile.city} (${userProfile.
         chatBox.innerHTML = '';
 
         chatHistory.forEach(msg => {
-            if (msg.role === 'system') return;
+            if (msg.role === 'system' || msg.hiddenInUI) return;
             const div = document.createElement('div');
             div.className = `message ${msg.role === 'assistant' ? 'bot' : 'user'}`;
             const timeLabel = `<span class="msg-time">${msg.time || formatClockTime()}</span>`;
