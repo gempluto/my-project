@@ -213,8 +213,8 @@
         .movable-yellow-sex-btn.visible { display: flex; }
         .movable-yellow-sex-btn.dragging { cursor: grabbing; transform: scale(1.06); }
 
-        /* Connection Selection Screen (No Header) */
-        .onboarding-screen {
+        /* Full-Screen Stage Screens */
+        .stage-screen {
             flex: 1;
             min-height: 0;
             display: none;
@@ -226,7 +226,7 @@
             -webkit-overflow-scrolling: touch;
             scroll-behavior: smooth;
         }
-        .onboarding-screen.active { display: flex; }
+        .stage-screen.active { display: flex; }
 
         .plain-inner {
             width: 100%;
@@ -325,6 +325,23 @@
             text-transform: uppercase;
             cursor: pointer;
         }
+        .true-green-btn {
+            width: 100%;
+            background: #16a34a;
+            color: #ffffff;
+            border: 1.5px solid #22c55e;
+            border-radius: 10px;
+            padding: 15px 16px;
+            font-size: 15px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+            transition: background 0.15s ease, transform 0.12s ease;
+        }
+        .true-green-btn:hover { background: #15803d; }
+        .true-green-btn:active { transform: scale(0.99); }
+
         .screen-error {
             color: #f87171;
             font-size: 13px;
@@ -342,6 +359,84 @@
             justify-content: space-between;
             align-items: center;
         }
+
+        /* Payment & Profile Cards */
+        .info-card {
+            background: var(--bg-bot-msg);
+            border: 1px solid #374853;
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .info-card-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: var(--text-header);
+        }
+        .info-card-text {
+            font-size: 14px;
+            color: #cbd5e1;
+            line-height: 1.48;
+        }
+        .account-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-header);
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .account-row:last-child { border-bottom: none; }
+
+        .upload-pop-box {
+            background: var(--bg-input-wrapper);
+            border: 1.5px dashed #22c55e;
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .upload-icon-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(22, 163, 74, 0.2);
+            color: #4ade80;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .field-group label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-header);
+        }
+        .stage-input {
+            width: 100%;
+            background: var(--bg-input-wrapper);
+            border: 1.5px solid #374853;
+            border-radius: 8px;
+            padding: 12px 13px;
+            color: var(--text-input);
+            font-size: 15px;
+            outline: none;
+        }
+        .stage-input:focus { border-color: #22c55e; }
 
         /* Active Chat View */
         .chat-view-wrapper {
@@ -392,11 +487,6 @@
 
         .message img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 6px; margin-bottom: 4px; display: block; cursor: pointer; }
 
-        .persistent-btn-area { display: none; padding: 12px 16px; background: var(--bg-input-area); border-top: 1.5px solid #D4AF37; text-align: center; flex-shrink: 0; z-index: 25; }
-        .persistent-btn-hint { font-size: 12px; color: #e9edef; margin-bottom: 8px; opacity: 0.9; }
-        .persistent-btn-list { display: flex; flex-direction: column; gap: 8px; }
-        .match-gallery-btn { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); color: #000000; padding: 13px 14px; border-radius: 8px; text-decoration: none; font-weight: 800; display: block; width: 100%; font-size: 14px; text-transform: uppercase; box-shadow: 0 2px 10px rgba(212, 175, 55, 0.4); border: none; cursor: pointer; }
-
         .copy-btn { background: rgba(0, 168, 132, 0.2); color: #00a884; padding: 3px 8px; border-radius: 6px; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(0, 168, 132, 0.4); margin: 2px 0; font-size: 13px; }
 
         #file-preview { display: none; background: var(--file-preview-bg); color: var(--text-bot-msg); padding: 6px 16px; font-size: 13px; border-top: 1px solid var(--border-container); align-items: center; justify-content: space-between; flex-shrink: 0; }
@@ -411,8 +501,6 @@
         .mic-send-btn { background: #00a884; color: #ffffff; border: none; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; flex-shrink: 0; transition: background 0.2s; touch-action: manipulation; }
         .mic-send-btn.recording { background: #ef4444; color: white; animation: pulse 1.5s infinite; }
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-
-        .input-area.disabled { opacity: 0.4; pointer-events: none; }
     </style>
 </head>
 <body>
@@ -431,8 +519,8 @@
         </div>
     </div>
 
-    <!-- CONNECTION SELECTION SCREEN (No Name/City Form Screen) -->
-    <div id="screenConnections" class="onboarding-screen">
+    <!-- SCREEN 1: CONNECTION SELECTION -->
+    <div id="screenConnections" class="stage-screen">
         <div class="plain-inner">
             <div class="membership-bold-header">The amount shown on each connection is the membership fee for any connection you select.</div>
 
@@ -449,14 +537,90 @@
         </div>
     </div>
 
-    <!-- ACTIVE CHAT VIEW -->
+    <!-- SCREEN 2: PAYMENT & PROOF OF PAYMENT UPLOAD -->
+    <div id="screenPayment" class="stage-screen">
+        <div class="plain-inner">
+            <div class="membership-bold-header">Membership Payment & Proof of Payment</div>
+
+            <div class="info-card">
+                <div class="info-card-title">Why This Payment Is Required</div>
+                <div class="info-card-text" id="paymentReasonText">
+                    This membership fee activates your member pass and unlocks access to view available connection profiles so you can pick the person you are interested in.
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-card-title">Payment Account Details</div>
+                <div class="account-row">
+                    <span>Account Name</span>
+                    <strong>Akono Mercy Uka</strong>
+                </div>
+                <div class="account-row">
+                    <span>Account Number</span>
+                    <span class="copy-btn" onclick="copyAccount('6765911129', this)">6765911129 📋</span>
+                </div>
+                <div class="account-row">
+                    <span>Bank Name</span>
+                    <strong>Moniepoint MFB</strong>
+                </div>
+                <div class="account-row">
+                    <span>Total Amount</span>
+                    <strong id="paymentTotalDisplay" style="color:#D4AF37;">₦0</strong>
+                </div>
+            </div>
+
+            <input type="file" id="popFileInput" accept="image/*,application/pdf" style="display:none;" onchange="handlePopFileChange(this)" />
+            <div class="upload-pop-box" onclick="document.getElementById('popFileInput').click()">
+                <div class="upload-icon-circle">⬆</div>
+                <div style="font-weight:700;font-size:14.5px;color:#e9edef;">Tap to Upload Proof of Payment</div>
+                <div id="popFileName" style="font-size:12.5px;color:#8696a0;">Select your payment receipt screenshot or image</div>
+            </div>
+
+            <div id="paymentError" class="screen-error"></div>
+
+            <button type="button" id="verifyPopBtn" class="true-green-btn" onclick="verifyAndSubmitPop()">Verify Proof of Payment</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: NAME & CITY SCREEN -->
+    <div id="screenProfile" class="stage-screen">
+        <div class="plain-inner">
+            <div class="membership-bold-header">Enter Your Name & City</div>
+            <div class="info-card">
+                <div class="info-card-text">
+                    Your payment is verified. Please enter your name and city before continuing to your connection gallery.
+                </div>
+                <div class="field-group">
+                    <label for="profileNameInput">Your Name</label>
+                    <input type="text" id="profileNameInput" class="stage-input" placeholder="Enter your name" />
+                </div>
+                <div class="field-group">
+                    <label for="profileCityInput">Your City</label>
+                    <input type="text" id="profileCityInput" class="stage-input" placeholder="Enter the city you are living in" />
+                </div>
+            </div>
+            <div id="profileError" class="screen-error"></div>
+            <button type="button" id="continueToGalleryBtn" class="true-green-btn" onclick="submitProfileAndOpenGallery()">Continue</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 4: FULL-SCREEN TRUE-GREEN GALLERY / LINK BUTTON SCREEN -->
+    <div id="screenGallery" class="stage-screen">
+        <div class="plain-inner">
+            <div class="membership-bold-header" id="galleryScreenTitle">Your Connection Gallery</div>
+            <div class="info-card">
+                <div class="info-card-text" id="galleryScreenSubtitle">
+                    Click on the green button below to view your connections, see the pictures of people available, and pick the one you are interested in.
+                </div>
+            </div>
+            <div id="fullScreenGalleryList" class="connection-list"></div>
+            <button type="button" id="returnToChatFromGalleryBtn" class="gold-cta-btn" style="display:none;" onclick="enterActiveChatScreen()">Continue to Chat</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 5: ACTIVE CHAT VIEW -->
     <div id="chatViewWrapper" class="chat-view-wrapper">
         <div id="chatBox" class="chat-box"></div>
-
-        <div id="persistentButtonArea" class="persistent-btn-area">
-            <div id="persistentButtonHint" class="persistent-btn-hint"></div>
-            <div id="persistentButtonList" class="persistent-btn-list"></div>
-        </div>
 
         <div id="file-preview">
             <span id="file-name">file.png</span>
@@ -492,8 +656,8 @@
 
 <div id="verifyOverlay" class="verify-overlay">
     <div class="spinner"></div>
-    <div class="verify-title">Verifying Connection...</div>
-    <div class="verify-subtitle">Please wait while our system submits your photo and verifies availability with your match.</div>
+    <div class="verify-title" id="verifyOverlayTitle">Verifying Proof of Payment...</div>
+    <div class="verify-subtitle" id="verifyOverlaySubtitle">Please wait while we verify your submission.</div>
 </div>
 
 <!-- iOS PWA Install Guide Sheet -->
@@ -507,7 +671,7 @@
 
 <script>
     const DEEPSEEK_API_KEY = "sk-019b6fd9d17b4409a4fac3a0dd9c9f5e";
-    const DEEPSEEK_MODEL = "deepseek-flash";
+    const DEEPSEEK_MODEL = "deepseek-chat";
     const DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions";
 
     const SUPABASE_URL = "https://eupaqmrilobhvmbpvpuw.supabase.co";
@@ -539,21 +703,15 @@ If a user asks if you are a bot, an AI, or automated, firmly deny it. Confirm th
 
 STRICT ANTI-REPETITION & ALREADY-KNOWN STATE RULE:
 Always check the [ALREADY KNOWN USER STATE] block before writing a reply:
-1. NEVER ask "Which connection are you interested in?" or list numbered connection options (1 to 8) again when connections are already selected. The user already selected their connection(s) on the first screen.
+1. NEVER ask "Which connection are you interested in?" or list numbered connection options (1 to 8) again when connections are already selected.
 2. NEVER ask for the user's name if their name is already known.
 3. NEVER ask for the user's city if their city is already known.
-4. When the user gives only their name (for example "Frank") and their city is not yet known, thank them by name and ask only for their city for WhatsApp without asking their name again.
-5. When the user gives their city after their name is already known (for example "Abuja"), do NOT ask their name or city again; acknowledge their name, city, and selected connection(s) and move directly to the next step (giving the membership fee total and Moniepoint MFB payment details for paid connections, or noting Sex video is free).
+4. When the user is in the chat after completing gallery selection, greet them by name and city if known, acknowledge their selected connection(s) and chosen match(es), and continue naturally with the next step.
 
-NAME & CITY FOR WHATSAPP FIRST RULE:
-When the user first clicks Get Connected after selecting their connection(s), immediately acknowledge the connection(s) they selected, leave a blank line, and ask their name and city in this exact format before continuing with the rest of the process:
-
-Please answer this question:
-Question one: What's your name?
-Question two: Which city are you living in?
-
-- If they selected ONLY "Sex video", acknowledge that they selected Sex video (which is free), mention they can also tap the movable round yellow button on the screen anytime to open the sex video page, leave a blank line, and ask using the exact format above.
-- If they selected paid connection(s) (with or without Sex video), acknowledge the connection(s) they selected (noting Sex video is free if selected), leave a blank line, and ask using the exact format above first before moving forward with payment and the next steps.
+CHANGING MATCH / CONNECTION IN CHAT RULE:
+- If the user says they want to change their match or choose a different person:
+  - If they paid for only ONE connection, tell them you are reopening their connection button screen and append [PAYMENT_VERIFIED_UNLOCK] at the end.
+  - If they paid for MULTIPLE connections, ask them clearly which of the connections they paid for they want to change the person for, and once they name it, tell them you are opening that connection button and append [PAYMENT_VERIFIED_UNLOCK] at the end.
 
 TEXT FORMATTING RULE:
 Keep every text response in simple, clear, and plain English. DO NOT use asterisk symbols (*) anywhere in your text. Do not bold words or sentences. Always complete every sentence and never stop mid-word or mid-sentence.
@@ -584,14 +742,8 @@ When evaluating a receipt image or text proof submitted for a payment:
 3. Verify the transferred amount matches the required membership fee for the paid connection(s).
 
 IMPORTANT CONVERSATION STAGES & UNLOCK RULES:
-- STAGE 1 (Initial Membership Fee Proof): When the user pays the initial membership fee for their selected paid connection(s), confirm it is verified and instruct them to click the button(s) below to open their Match Gallery. If they paid for multiple paid connections, tell them to open each button one after the other. You MUST append this exact code at the very end of your response: [PAYMENT_VERIFIED_UNLOCK]
+- STAGE 1 (Initial Membership Fee Proof): When the user pays the initial membership fee for their selected paid connection(s), confirm it is verified and instruct them to click the green button on the gallery screen to open their Match Gallery. If they paid for multiple paid connections, tell them to open each button one after the other. You MUST append this exact code at the very end of your response: [PAYMENT_VERIFIED_UNLOCK]
 - STAGE 2 (Final Connection Fee & Group Integration Proof): Only after they have selected their match(es) from the gallery, uploaded their own photo, and you state the category's specific connection fee.
-
-CHANGE MATCH PROTOCOL:
-- If a user who has already paid says they want to choose again, change their match/person, or didn't see the gallery button, acknowledge it warmly, tell them to use the gallery button below, and append this exact code at the very end of your response: [SHOW_CHANGE_MATCH_BUTTON]
-
-Question 4 TRIGGER: User sends valid proof of payment for initial membership fee.
-- Action: Confirm payment is verified, tell them to click the gallery button(s) below to pick their match, and append [PAYMENT_VERIFIED_UNLOCK].
 
 Question 5 TRIGGER: Immediately when the user returns after submitting or sending the profile picture(s) of the match(es) from all paid galleries.
 - Base message: "please send a picture of yourself so we can submit it to your match."
@@ -647,84 +799,24 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     let pendingCategoryPage = localStorage.getItem('pending_category_page') || '';
     let pendingCategoryName = localStorage.getItem('pending_category_name') || '';
     let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
+    let selectedPopFile = null;
     let isSending = false;
     let syncedStepKeys = new Set();
 
-    const KNOWN_CITIES = new Set([
-        "lagos", "abuja", "port harcourt", "benin", "benin city", "ibadan", "kano", "enugu",
-        "uyo", "warri", "owerri", "aba", "onitsha", "asaba", "calabar", "jos", "kaduna",
-        "ilorin", "abeokuta", "akure", "ado-ekiti", "ado ekiti", "osogbo", "bauchi", "maiduguri",
-        "yola", "makurdi", "lokoja", "lafia", "minna", "sokoto", "gombe", "damaturu", "gusau",
-        "birnin kebbi", "dutse", "jalingo", "umuahia", "awka", "abakaliki", "yenagoa", "ikeja",
-        "lekki", "ajah", "surulere", "yaba", "gbagada", "gwagwalada", "kubwa", "wuse", "maitama",
-        "london", "manchester", "birmingham", "leeds", "liverpool", "glasgow", "edinburgh",
-        "houston", "atlanta", "new york", "chicago", "dallas", "los angeles", "toronto", "dubai"
-    ]);
-
-    const NON_NAME_WORDS = new Set([
-        "hi", "hello", "hey", "yes", "no", "ok", "okay", "sure", "alright", "fine", "good",
-        "thanks", "thank you", "pls", "please", "help", "start", "continue", "next", "free",
-        "paid", "payment", "done", "sent", "igbo", "hausa", "yoruba", "pidgin", "english"
-    ]);
-
-    function updateCapturedNameAndCityFromText(rawText) {
-        const cleaned = (rawText || "").trim();
-        if (!cleaned || cleaned.length > 60 || /\d/.test(cleaned) || /https?:\/\//i.test(cleaned)) {
-            return;
-        }
-
-        const lower = cleaned.toLowerCase();
-
-        const nameMatch = cleaned.match(/^(?:my\s+name\s+is|i\s+am|i'm|im|call\s+me)\s+([a-zA-Z][a-zA-Z\s'-]{1,28})$/i);
-        if (nameMatch) {
-            const candidateName = nameMatch[1].trim();
-            if (!NON_NAME_WORDS.has(candidateName.toLowerCase())) {
-                capturedName = candidateName;
-                localStorage.setItem('cp_chat_user_name', capturedName);
-                ensureVisitorIdentity(capturedName);
-                return;
-            }
-        }
-
-        const cityMatch = cleaned.match(/^(?:i\s+live\s+in|living\s+in|my\s+city\s+is|city\s+is|from)\s+([a-zA-Z][a-zA-Z\s'-]{1,35})$/i);
-        if (cityMatch) {
-            capturedCity = cityMatch[1].trim();
-            localStorage.setItem('cp_chat_user_city', capturedCity);
-            return;
-        }
-
-        const lastBotMsg = [...chatHistory].reverse().find(m => m.role === 'assistant');
-        const lastBotText = (lastBotMsg && lastBotMsg.content ? lastBotMsg.content : '').toLowerCase();
-        const askedForCity = /\b(which\s+city|what\s+city|city\s+are\s+you\s+(living\s+in|in)|where\s+do\s+you\s+live|your\s+city)\b/i.test(lastBotText);
-        const askedForName = /\b(what'?s?\s+your\s+name|what\s+is\s+your\s+name|your\s+name)\b/i.test(lastBotText);
-
-        if (/^[a-zA-Z][a-zA-Z\s'-]{0,28}$/.test(cleaned) && !NON_NAME_WORDS.has(lower)) {
-            if (KNOWN_CITIES.has(lower) || (askedForCity && !capturedName && askedForName === false)) {
-                capturedCity = cleaned;
-                localStorage.setItem('cp_chat_user_city', capturedCity);
-                return;
-            }
-            if (!capturedName && askedForName) {
-                capturedName = cleaned;
-                localStorage.setItem('cp_chat_user_name', capturedName);
-                ensureVisitorIdentity(capturedName);
-                return;
-            }
-            if (capturedName && !capturedCity && askedForCity) {
-                capturedCity = cleaned;
-                localStorage.setItem('cp_chat_user_city', capturedCity);
-                return;
-            }
-            if (!capturedName && cleaned.split(/\s+/).length <= 2) {
-                capturedName = cleaned;
-                localStorage.setItem('cp_chat_user_name', capturedName);
-                ensureVisitorIdentity(capturedName);
-            }
-        }
-    }
-
     function hasSexVideoSelected() {
         return selectedConnections.some(c => String(c.id) === SEX_VIDEO_OPTION_ID || c.isExternalLink);
+    }
+
+    function isOnlySexVideoSelected() {
+        return selectedConnections.length === 1 && hasSexVideoSelected();
+    }
+
+    function getPaidConnections() {
+        return selectedConnections.filter(item => !item.isFree && Number(item.feeAmount || 0) > 0);
+    }
+
+    function formatNaira(amount) {
+        return '₦' + Number(amount || 0).toLocaleString('en-NG');
     }
 
     function isSexVideoFloatingUnlocked() {
@@ -825,15 +917,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         }
     }
 
-    function hasCompletedOnboarding() {
-        return localStorage.getItem('cp_onboarding_completed') === 'true';
-    }
-
-    function hasEnteredActiveChatSession() {
-        if (hasCompletedOnboarding()) return true;
-        return chatHistory.some(m => !m.hiddenInUI && (m.role === 'user' || m.role === 'assistant'));
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
         ensureVisitorIdentity(capturedName);
         syncViewportWithKeyboard();
@@ -844,17 +927,21 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const returningFromGallery = urlParams.get('returned') === 'gallery';
 
         if (returningFromGallery) {
-            localStorage.setItem('cp_onboarding_completed', 'true');
-            showScreen('chat');
-            loadChatHistory();
+            showScreen('gallery');
             checkReturnHandshake();
-            checkPersistentButtonState();
-            scrollToBottom(false);
-        } else if (hasEnteredActiveChatSession()) {
+            renderGalleryStage();
+        } else if (localStorage.getItem('cp_entered_chat') === 'true') {
             showScreen('chat');
             loadChatHistory();
-            checkPersistentButtonState();
             scrollToBottom(false);
+        } else if (localStorage.getItem('cp_gallery_screen_active') === 'true') {
+            showScreen('gallery');
+            renderGalleryStage();
+        } else if (localStorage.getItem('cp_profile_screen_active') === 'true') {
+            showScreen('profile');
+        } else if (localStorage.getItem('cp_payment_screen_active') === 'true') {
+            renderPaymentStage();
+            showScreen('payment');
         } else {
             showScreen('connections');
         }
@@ -903,25 +990,26 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     }
 
     function showScreen(screenName) {
-        if (screenName === 'chat' && !hasEnteredActiveChatSession()) {
-            screenName = 'connections';
-        }
-
-        const connectionsScreen = document.getElementById('screenConnections');
-        const chatWrapper = document.getElementById('chatViewWrapper');
+        const screens = {
+            connections: document.getElementById('screenConnections'),
+            payment: document.getElementById('screenPayment'),
+            profile: document.getElementById('screenProfile'),
+            gallery: document.getElementById('screenGallery'),
+            chat: document.getElementById('chatViewWrapper')
+        };
         const chatHeader = document.getElementById('chatHeader');
 
-        connectionsScreen.classList.remove('active');
-        chatWrapper.classList.remove('active');
+        Object.values(screens).forEach(el => {
+            if (el) el.classList.remove('active');
+        });
         chatHeader.classList.remove('visible');
 
-        if (screenName === 'connections') {
-            renderConnectionSelectionList();
-            connectionsScreen.classList.add('active');
-            connectionsScreen.scrollTop = 0;
-        } else if (screenName === 'chat') {
+        const target = screens[screenName] || screens.connections;
+        target.classList.add('active');
+        if (typeof target.scrollTop === 'number') target.scrollTop = 0;
+
+        if (screenName === 'chat') {
             chatHeader.classList.add('visible');
-            chatWrapper.classList.add('active');
             scrollToBottom(false);
         }
 
@@ -979,14 +1067,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         renderConnectionSelectionList();
     }
 
-    function formatNaira(amount) {
-        return '₦' + Number(amount || 0).toLocaleString('en-NG');
-    }
-
-    function getPaidConnections() {
-        return selectedConnections.filter(item => !item.isFree && Number(item.feeAmount || 0) > 0);
-    }
-
     function updateSelectionSummary() {
         const countEl = document.getElementById('selectedCountLabel');
         const totalEl = document.getElementById('selectedTotalLabel');
@@ -998,101 +1078,411 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         totalEl.textContent = (selectedConnections.length > 0 && totalAmount === 0) ? 'FREE' : formatNaira(totalAmount);
     }
 
-    function buildInitialConnectionPromptText(chosenNames) {
-        return `You selected ${chosenNames}.\n\nPlease answer this question:\nQuestion one: What's your name?\nQuestion two: Which city are you living in?`;
+    function renderPaymentStage() {
+        const paidItems = getPaidConnections();
+        const totalAmount = paidItems.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
+        const chosenNames = paidItems.map(c => c.label).join(', ');
+        const reasonEl = document.getElementById('paymentReasonText');
+        const totalEl = document.getElementById('paymentTotalDisplay');
+        if (reasonEl) {
+            reasonEl.textContent = `You selected ${chosenNames}. This membership payment covers your access pass so you can view available connection pictures and pick the person you are interested in.`;
+        }
+        if (totalEl) {
+            totalEl.textContent = formatNaira(totalAmount);
+        }
+        document.getElementById('paymentError').textContent = '';
     }
 
-    async function completeOnboardingAndConnect() {
+    function completeOnboardingAndConnect() {
         const errEl = document.getElementById('connectionsError');
         if (selectedConnections.length === 0) {
             errEl.textContent = 'Please select at least one connection before clicking Get Connected.';
             return;
         }
 
-        localStorage.setItem('cp_onboarding_completed', 'true');
         saveSelectedConnections();
         ensureVisitorIdentity(capturedName);
 
-        const onlySexVideo = selectedConnections.length === 1 && hasSexVideoSelected();
-        const includesSexVideo = hasSexVideoSelected();
-        if (includesSexVideo) {
+        const chosenNames = selectedConnections.map(c => c.isFree ? `${c.label} (FREE)` : c.label).join(', ');
+        const paidItems = getPaidConnections();
+        const totalAmount = paidItems.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
+
+        if (hasSexVideoSelected()) {
             localStorage.setItem('sexvideo_floating_unlocked', 'true');
         }
 
-        const paidConnections = getPaidConnections();
-        const totalAmount = paidConnections.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
-        const totalFormatted = formatNaira(totalAmount);
-        const chosenNames = selectedConnections.map(c => c.isFree ? `${c.label} (FREE)` : c.label).join(', ');
-
         recordStepEventToChatRecord(
             `step_get_connected_${chosenNames}`,
-            `Selected Connections: ${chosenNames} | Membership Fee Total: ${onlySexVideo ? 'FREE' : totalFormatted}`
+            `Selected Connections: ${chosenNames} | Membership Fee Total: ${isOnlySexVideoSelected() ? 'FREE' : formatNaira(totalAmount)}`
         );
 
-        showScreen('chat');
-        renderChatMessages();
-        appendLoadingMessage('Typing...');
+        if (isOnlySexVideoSelected()) {
+            localStorage.setItem('cp_gallery_screen_active', 'true');
+            renderGalleryStage();
+            showScreen('gallery');
+            return;
+        }
 
-        const backgroundBrief = `[BACKGROUND USER SELECTION — DO NOT ECHO RAW BRACKETS]
-Selected Connections: ${chosenNames}
-Includes Free Sex Video: ${includesSexVideo ? 'Yes (FREE - via movable round yellow button on screen)' : 'No'}
-Total Membership Fee Amount: ${onlySexVideo ? 'FREE' : totalFormatted}
+        localStorage.setItem('cp_payment_screen_active', 'true');
+        renderPaymentStage();
+        showScreen('payment');
+    }
 
-First acknowledge that they selected ${chosenNames}, then leave one blank line and ask in this exact structure:
-Please answer this question:
-Question one: What's your name?
-Question two: Which city are you living in?`;
+    function handlePopFileChange(input) {
+        document.getElementById('paymentError').textContent = '';
+        if (input.files && input.files[0]) {
+            selectedPopFile = input.files[0];
+            document.getElementById('popFileName').textContent = selectedPopFile.name;
+        }
+    }
 
-        const bgPayload = [
-            {
-                role: "user",
-                content: backgroundBrief
-            }
+    function extractReceiptNumber(text) {
+        if (!text) return null;
+        const patterns = [
+            /(?:Transaction\s*No\.?|Session\s*ID|Ref\s*No\.?|Txn\s*ID|Reference)\s*[:\s]*([A-Za-z0-9]{10,35})/i,
+            /\b(202\d{10,25})\b/,
+            /\b([0-9]{15,30})\b/
         ];
+        for (let pattern of patterns) {
+            const match = text.match(pattern);
+            if (match && match[1]) return match[1].trim();
+        }
+        return null;
+    }
 
-        isSending = true;
+    async function verifyAndSubmitPop() {
+        const errEl = document.getElementById('paymentError');
+        if (!selectedPopFile) {
+            errEl.textContent = 'Please upload your proof of payment receipt first.';
+            return;
+        }
+
+        const verifyOverlay = document.getElementById('verifyOverlay');
+        const verifyTitle = document.getElementById('verifyOverlayTitle');
+        const verifySub = document.getElementById('verifyOverlaySubtitle');
+        verifyTitle.textContent = 'Verifying Proof of Payment...';
+        verifySub.textContent = 'Checking your receipt details and confirming membership payment.';
+        verifyOverlay.classList.add('show');
+
+        let ocrText = '';
         try {
-            let fullReply = await requestSingleCompletion(bgPayload, {
-                eventType: "connection_selected",
+            if (typeof Tesseract !== 'undefined' && selectedPopFile.type.startsWith('image/')) {
+                const res = await Tesseract.recognize(selectedPopFile, 'eng');
+                ocrText = (res && res.data && res.data.text) ? res.data.text : '';
+            }
+        } catch (_) {}
+
+        const receiptNo = extractReceiptNumber(ocrText);
+        if (receiptNo && usedReceiptNumbers.includes(receiptNo)) {
+            verifyOverlay.classList.remove('show');
+            errEl.textContent = 'This receipt has already been used. Please upload a fresh payment receipt.';
+            return;
+        }
+        if (receiptNo) {
+            usedReceiptNumbers.push(receiptNo);
+            localStorage.setItem('used_receipt_numbers', JSON.stringify(usedReceiptNumbers));
+        }
+
+        const paidItems = getPaidConnections();
+        const totalAmount = paidItems.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
+
+        chatHistory.push({
+            role: "user",
+            content: `Uploaded membership proof of payment (${selectedPopFile.name}) for ${formatNaira(totalAmount)}.` + (ocrText ? ` [OCR: ${ocrText.slice(0, 400)}]` : ''),
+            displayCaption: `Uploaded membership proof of payment (${selectedPopFile.name})`,
+            time: formatClockTime()
+        });
+        saveChatHistory();
+        syncConversationToSupabase("Uploaded membership proof of payment");
+
+        setTimeout(() => {
+            verifyOverlay.classList.remove('show');
+            localStorage.setItem('membership_fee_paid', 'true');
+            localStorage.removeItem('cp_payment_screen_active');
+            localStorage.setItem('cp_profile_screen_active', 'true');
+            if (capturedName) document.getElementById('profileNameInput').value = capturedName;
+            if (capturedCity) document.getElementById('profileCityInput').value = capturedCity;
+            showScreen('profile');
+        }, 1200);
+    }
+
+    function submitProfileAndOpenGallery() {
+        const nameVal = (document.getElementById('profileNameInput').value || '').trim();
+        const cityVal = (document.getElementById('profileCityInput').value || '').trim();
+        const errEl = document.getElementById('profileError');
+
+        if (!nameVal || !cityVal) {
+            errEl.textContent = 'Please enter both your name and the city you are living in.';
+            return;
+        }
+
+        capturedName = nameVal;
+        capturedCity = cityVal;
+        localStorage.setItem('cp_chat_user_name', capturedName);
+        localStorage.setItem('cp_chat_user_city', capturedCity);
+        ensureVisitorIdentity(capturedName);
+
+        localStorage.removeItem('cp_profile_screen_active');
+        localStorage.setItem('cp_gallery_screen_active', 'true');
+        localStorage.setItem('gallery_selection_completed', 'false');
+        buildGalleryQueueFromSelections(true);
+
+        recordStepEventToChatRecord(
+            `step_profile_${capturedName}_${capturedCity}`,
+            `Name: ${capturedName} | City: ${capturedCity}`
+        );
+
+        renderGalleryStage();
+        showScreen('gallery');
+    }
+
+    function getGalleryQueue() {
+        try {
+            return JSON.parse(localStorage.getItem('gallery_queue') || '[]');
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveGalleryQueue(queue) {
+        try {
+            localStorage.setItem('gallery_queue', JSON.stringify(queue));
+        } catch (e) {
+            console.error('Queue storage error:', e);
+        }
+    }
+
+    function buildGalleryQueueFromSelections(forceResetCompleted = false) {
+        let queue = getGalleryQueue();
+        if (queue.length > 0 && !forceResetCompleted) {
+            return queue;
+        }
+
+        const paidList = getPaidConnections();
+        const sourceList = paidList.length > 0
+            ? paidList
+            : (isOnlySexVideoSelected()
+                ? [CONNECTION_OPTIONS[SEX_VIDEO_OPTION_ID]]
+                : [{
+                    id: "default",
+                    label: localStorage.getItem('unlocked_gallery_name') || localStorage.getItem('pending_category_name') || pendingCategoryName || 'Connection',
+                    page: localStorage.getItem('unlocked_gallery_url') || localStorage.getItem('pending_category_page') || pendingCategoryPage || 'serious_ng.html'
+                }]);
+
+        queue = sourceList.map((item, idx) => ({
+            queueId: `${item.id || idx}_${item.page}_${idx}`,
+            optionId: item.id || String(idx + 1),
+            label: item.label,
+            page: item.page,
+            isExternalLink: Boolean(item.isExternalLink),
+            completed: false
+        }));
+
+        saveGalleryQueue(queue);
+        return queue;
+    }
+
+    function renderGalleryStage() {
+        const listEl = document.getElementById('fullScreenGalleryList');
+        const titleEl = document.getElementById('galleryScreenTitle');
+        const subEl = document.getElementById('galleryScreenSubtitle');
+        const continueBtn = document.getElementById('returnToChatFromGalleryBtn');
+        if (!listEl) return;
+
+        listEl.innerHTML = '';
+        continueBtn.style.display = 'none';
+
+        if (isOnlySexVideoSelected()) {
+            titleEl.textContent = 'Sex Video Link';
+            subEl.textContent = 'Click on the green button below to open your Sex Video link.';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'true-green-btn';
+            btn.textContent = 'Open Sex video';
+            btn.onclick = () => {
+                window.open(SEX_VIDEO_URL, '_blank', 'noopener,noreferrer');
+                continueBtn.style.display = 'block';
+            };
+            listEl.appendChild(btn);
+            continueBtn.style.display = 'block';
+            return;
+        }
+
+        const queue = buildGalleryQueueFromSelections(false);
+        const remaining = queue.filter(item => !item.completed);
+
+        if (remaining.length === 0) {
+            titleEl.textContent = 'All Selections Completed';
+            subEl.textContent = 'You have finished selecting from your connection gallery. Tap below to continue in chat.';
+            continueBtn.style.display = 'block';
+            return;
+        }
+
+        const totalCount = queue.length;
+        const currentStepNum = totalCount - remaining.length + 1;
+        titleEl.textContent = totalCount > 1
+            ? `Connection Gallery (${currentStepNum} of ${totalCount})`
+            : 'Connection Gallery';
+        subEl.textContent = totalCount > 1
+            ? 'Click on the green button below to view your connections, see the pictures of people available, and pick the one you are interested in. After selecting, you will return here for the next one.'
+            : 'Click on the green button below to view your connections, see the pictures of people available, and pick the one you are interested in.';
+
+        remaining.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'true-green-btn';
+            btn.textContent = `Open ${item.label} Gallery`;
+            btn.onclick = () => {
+                localStorage.setItem('active_gallery_queue_id', item.queueId);
+                localStorage.setItem('active_gallery_page', item.page);
+                localStorage.setItem('active_gallery_label', item.label);
+                localStorage.setItem('unlocked_gallery_url', item.page);
+                localStorage.setItem('unlocked_gallery_name', item.label);
+                window.location.href = item.page;
+            };
+            listEl.appendChild(btn);
+        });
+    }
+
+    function enterActiveChatScreen() {
+        localStorage.removeItem('cp_gallery_screen_active');
+        localStorage.setItem('cp_entered_chat', 'true');
+        showScreen('chat');
+        loadChatHistory();
+
+        const hasAssistantMsg = chatHistory.some(m => m.role === 'assistant');
+        if (!hasAssistantMsg) {
+            const chosenNames = selectedConnections.map(c => c.label).join(', ') || 'your selected connection';
+            appendLoadingMessage('Typing...');
+            triggerDeepSeekResponse({
+                eventType: "chat_welcome",
                 activeCategory: chosenNames
             });
-
-            for (let cont = 0; cont < 2 && isReplyIncomplete(fullReply); cont++) {
-                try {
-                    const part = await requestSingleCompletion([
-                        ...bgPayload,
-                        { role: "assistant", content: fullReply },
-                        { role: "user", content: "Continue from where you stopped without repeating anything already written, and finish the sentence completely." }
-                    ], { eventType: "connection_selected", activeCategory: chosenNames });
-                    fullReply = mergeContinuationText(fullReply, part);
-                } catch (e) {
-                    break;
-                }
-            }
-
-            removeLoadingMessage();
-            let reply = sanitizeAssistantReply(fullReply);
-            if (!reply) {
-                reply = buildInitialConnectionPromptText(chosenNames);
-            }
-
-            const botMsg = { role: "assistant", content: reply, time: formatClockTime() };
-            chatHistory.push(botMsg);
-            appendSingleMessageToDOM(botMsg);
-            saveChatHistory();
-            syncConversationToSupabase(`Selected: ${chosenNames}`);
-        } catch (err) {
-            removeLoadingMessage();
-            const fallbackMsg = buildInitialConnectionPromptText(chosenNames);
-            const botMsg = { role: "assistant", content: fallbackMsg, time: formatClockTime() };
-            chatHistory.push(botMsg);
-            appendSingleMessageToDOM(botMsg);
-            saveChatHistory();
-            syncConversationToSupabase(`Selected: ${chosenNames}`);
-        } finally {
-            isSending = false;
-            checkPersistentButtonState();
         }
+    }
+
+    function checkReturnHandshake() {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('returned') === 'gallery') {
+            const savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]');
+            const photoCount = savedImages.length;
+            const activeQueueId = localStorage.getItem('active_gallery_queue_id') || '';
+            const activePage = localStorage.getItem('active_gallery_page') || localStorage.getItem('unlocked_gallery_url') || localStorage.getItem('pending_category_page') || 'serious_ng.html';
+            const activeCat = localStorage.getItem('active_gallery_label') || localStorage.getItem('unlocked_gallery_name') || localStorage.getItem('pending_category_name') || 'Connection';
+
+            window.history.replaceState({}, document.title, window.location.pathname);
+
+            if (SINGLE_MATCH_ONLY_PAGES.has(activePage) && photoCount > 1) {
+                localStorage.removeItem('pending_match_images');
+                const rechooseMsg = `You selected more than one person for ${activeCat}. Please choose only one person.`;
+                chatHistory.push({
+                    role: "assistant",
+                    content: rechooseMsg,
+                    time: formatClockTime()
+                });
+                saveChatHistory();
+                renderGalleryStage();
+                return;
+            }
+
+            let queue = buildGalleryQueueFromSelections(false);
+            let marked = false;
+            queue = queue.map(item => {
+                if (!marked && ((activeQueueId && item.queueId === activeQueueId) || (!activeQueueId && !item.completed && item.page === activePage))) {
+                    marked = true;
+                    return { ...item, completed: true };
+                }
+                return item;
+            });
+            saveGalleryQueue(queue);
+            localStorage.removeItem('active_gallery_queue_id');
+
+            let queuedImages = [];
+            try {
+                queuedImages = JSON.parse(localStorage.getItem('queued_match_images') || '[]');
+            } catch (e) {
+                queuedImages = [];
+            }
+
+            if (savedImages.length > 0) {
+                savedImages.forEach(imgUrl => {
+                    queuedImages.push({
+                        imgUrl: imgUrl,
+                        categoryLabel: activeCat,
+                        page: activePage
+                    });
+                });
+                localStorage.removeItem('pending_match_images');
+            }
+            localStorage.setItem('queued_match_images', JSON.stringify(queuedImages));
+
+            const remaining = queue.filter(item => !item.completed);
+            if (remaining.length > 0) {
+                saveChatHistory();
+                renderGalleryStage();
+                return;
+            }
+
+            localStorage.setItem('gallery_selection_completed', 'true');
+            localStorage.removeItem('cp_gallery_screen_active');
+            localStorage.setItem('cp_entered_chat', 'true');
+
+            const totalSelectedPhotos = queuedImages.length;
+            const allCategoriesLabel = queue.map(q => q.label).join(', ') || activeCat;
+
+            if (queuedImages.length > 0) {
+                queuedImages.forEach(entry => {
+                    chatHistory.push({
+                        role: "user",
+                        content: `Here is the picture of the person I am interested in (${entry.categoryLabel}). [Image Type: Connection's Picture]`,
+                        imageUrl: entry.imgUrl,
+                        displayCaption: `Here is the picture of the person I am interested in (${entry.categoryLabel}).`,
+                        time: formatClockTime()
+                    });
+                });
+                localStorage.removeItem('queued_match_images');
+            }
+
+            saveChatHistory();
+            syncConversationToSupabase("Selected match(es) from gallery");
+            showScreen('chat');
+            renderChatMessages();
+            appendLoadingMessage('Typing...');
+            triggerDeepSeekResponse({
+                eventType: "gallery_return",
+                activeCategory: allCategoriesLabel,
+                photoCount: totalSelectedPhotos
+            });
+        }
+    }
+
+    function openGalleryForCategory(targetLabel = "") {
+        const paidList = getPaidConnections();
+        let queue = buildGalleryQueueFromSelections(true);
+
+        if (targetLabel) {
+            const matched = paidList.find(c =>
+                c.label.toLowerCase().includes(targetLabel.toLowerCase()) ||
+                targetLabel.toLowerCase().includes(c.label.toLowerCase())
+            );
+            if (matched) {
+                queue = [{
+                    queueId: `${matched.id}_${matched.page}_rechoose`,
+                    optionId: matched.id,
+                    label: matched.label,
+                    page: matched.page,
+                    completed: false
+                }];
+                saveGalleryQueue(queue);
+            }
+        }
+
+        localStorage.setItem('membership_fee_paid', 'true');
+        localStorage.setItem('gallery_selection_completed', 'false');
+        localStorage.removeItem('cp_entered_chat');
+        localStorage.setItem('cp_gallery_screen_active', 'true');
+        renderGalleryStage();
+        showScreen('gallery');
     }
 
     function scrollToBottom(smooth = true) {
@@ -1324,207 +1714,6 @@ Question two: Which city are you living in?`;
         scrollToBottom(false);
     }
 
-    function getGalleryQueue() {
-        try {
-            return JSON.parse(localStorage.getItem('gallery_queue') || '[]');
-        } catch (e) {
-            return [];
-        }
-    }
-
-    function saveGalleryQueue(queue) {
-        try {
-            localStorage.setItem('gallery_queue', JSON.stringify(queue));
-        } catch (e) {
-            console.error('Queue storage error:', e);
-        }
-    }
-
-    function buildGalleryQueueFromSelections(forceResetCompleted = false) {
-        let queue = getGalleryQueue();
-        if (queue.length > 0 && !forceResetCompleted) {
-            return queue;
-        }
-
-        const paidList = getPaidConnections();
-        const sourceList = paidList.length > 0
-            ? paidList
-            : (selectedConnections.length === 1 && hasSexVideoSelected()
-                ? []
-                : [{
-                    id: "default",
-                    label: localStorage.getItem('unlocked_gallery_name') || localStorage.getItem('pending_category_name') || pendingCategoryName || 'Match',
-                    page: localStorage.getItem('unlocked_gallery_url') || localStorage.getItem('pending_category_page') || pendingCategoryPage || 'serious_ng.html'
-                }]);
-
-        queue = sourceList.map((item, idx) => ({
-            queueId: `${item.id || idx}_${item.page}_${idx}`,
-            optionId: item.id || String(idx + 1),
-            label: item.label,
-            page: item.page,
-            completed: false
-        }));
-
-        saveGalleryQueue(queue);
-        return queue;
-    }
-
-    function checkPersistentButtonState() {
-        syncFloatingSexVideoButton();
-
-        const onlySexVideo = selectedConnections.length === 1 && hasSexVideoSelected();
-        const isPaid = localStorage.getItem('membership_fee_paid') === 'true';
-        const area = document.getElementById('persistentButtonArea');
-        const hint = document.getElementById('persistentButtonHint');
-        const list = document.getElementById('persistentButtonList');
-        const inputAreaBox = document.getElementById('inputAreaBox');
-
-        if (onlySexVideo || !isPaid) {
-            area.style.display = 'none';
-            inputAreaBox.classList.remove('disabled');
-            return;
-        }
-
-        const queue = buildGalleryQueueFromSelections(false);
-        const remaining = queue.filter(item => !item.completed);
-
-        if (remaining.length === 0) {
-            localStorage.setItem('gallery_selection_completed', 'true');
-            area.style.display = 'none';
-            inputAreaBox.classList.remove('disabled');
-            return;
-        }
-
-        localStorage.setItem('gallery_selection_completed', 'false');
-        list.innerHTML = '';
-
-        if (remaining.length > 1) {
-            hint.textContent = `You have ${remaining.length} galleries to pick from. Choose one after the other:`;
-            hint.style.display = 'block';
-        } else {
-            hint.textContent = '';
-            hint.style.display = 'none';
-        }
-
-        remaining.forEach(item => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'match-gallery-btn';
-            btn.textContent = `Click Here to Open ${item.label} Gallery`;
-            btn.onclick = () => {
-                localStorage.setItem('active_gallery_queue_id', item.queueId);
-                localStorage.setItem('active_gallery_page', item.page);
-                localStorage.setItem('active_gallery_label', item.label);
-                localStorage.setItem('unlocked_gallery_url', item.page);
-                localStorage.setItem('unlocked_gallery_name', item.label);
-                window.location.href = item.page;
-            };
-            list.appendChild(btn);
-        });
-
-        area.style.display = 'block';
-        inputAreaBox.classList.add('disabled');
-    }
-
-    function checkReturnHandshake() {
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('returned') === 'gallery') {
-            localStorage.setItem('cp_onboarding_completed', 'true');
-
-            const savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]');
-            const photoCount = savedImages.length;
-            const activeQueueId = localStorage.getItem('active_gallery_queue_id') || '';
-            const activePage = localStorage.getItem('active_gallery_page') || localStorage.getItem('unlocked_gallery_url') || localStorage.getItem('pending_category_page') || 'serious_ng.html';
-            const activeCat = localStorage.getItem('active_gallery_label') || localStorage.getItem('unlocked_gallery_name') || localStorage.getItem('pending_category_name') || 'Match';
-
-            if (SINGLE_MATCH_ONLY_PAGES.has(activePage) && photoCount > 1) {
-                localStorage.removeItem('pending_match_images');
-                const rechooseMsg = `You selected more than one person for ${activeCat}. Please choose only one person.`;
-                chatHistory.push({
-                    role: "assistant",
-                    content: rechooseMsg,
-                    time: formatClockTime()
-                });
-                saveChatHistory();
-                syncConversationToSupabase("Selected more than one match");
-                window.history.replaceState({}, document.title, window.location.pathname);
-                renderChatMessages();
-                checkPersistentButtonState();
-                return;
-            }
-
-            let queue = buildGalleryQueueFromSelections(false);
-            let marked = false;
-            queue = queue.map(item => {
-                if (!marked && ((activeQueueId && item.queueId === activeQueueId) || (!activeQueueId && !item.completed && item.page === activePage))) {
-                    marked = true;
-                    return { ...item, completed: true };
-                }
-                return item;
-            });
-            saveGalleryQueue(queue);
-            localStorage.removeItem('active_gallery_queue_id');
-
-            let queuedImages = [];
-            try {
-                queuedImages = JSON.parse(localStorage.getItem('queued_match_images') || '[]');
-            } catch (e) {
-                queuedImages = [];
-            }
-
-            if (savedImages.length > 0) {
-                savedImages.forEach(imgUrl => {
-                    queuedImages.push({
-                        imgUrl: imgUrl,
-                        categoryLabel: activeCat,
-                        page: activePage
-                    });
-                });
-                localStorage.removeItem('pending_match_images');
-            }
-            localStorage.setItem('queued_match_images', JSON.stringify(queuedImages));
-
-            window.history.replaceState({}, document.title, window.location.pathname);
-
-            const remaining = queue.filter(item => !item.completed);
-
-            if (remaining.length > 0) {
-                saveChatHistory();
-                renderChatMessages();
-                checkPersistentButtonState();
-                return;
-            }
-
-            localStorage.setItem('gallery_selection_completed', 'true');
-            const totalSelectedPhotos = queuedImages.length;
-            const allCategoriesLabel = queue.map(q => q.label).join(', ') || activeCat;
-
-            if (queuedImages.length > 0) {
-                queuedImages.forEach(entry => {
-                    chatHistory.push({
-                        role: "user",
-                        content: `Here is the picture of the person I am interested in (${entry.categoryLabel}). [Image Type: Connection's Picture]`,
-                        imageUrl: entry.imgUrl,
-                        displayCaption: `Here is the picture of the person I am interested in (${entry.categoryLabel}).`,
-                        time: formatClockTime()
-                    });
-                });
-                localStorage.removeItem('queued_match_images');
-            }
-
-            saveChatHistory();
-            syncConversationToSupabase("Selected match(es) from gallery");
-            checkPersistentButtonState();
-            renderChatMessages();
-            appendLoadingMessage('Typing...');
-            triggerDeepSeekResponse({
-                eventType: "gallery_return",
-                activeCategory: allCategoriesLabel,
-                photoCount: totalSelectedPhotos
-            });
-        }
-    }
-
     function handleFileSelect(input) {
         if (input.files && input.files[0]) {
             document.getElementById('file-name').textContent = input.files[0].name;
@@ -1619,22 +1808,20 @@ Question two: Which city are you living in?`;
         }, 120);
     });
 
-    function extractReceiptNumber(text) {
-        if (!text) return null;
-        const patterns = [
-            /(?:Transaction\s*No\.?|Session\s*ID|Ref\s*No\.?|Txn\s*ID|Reference)\s*[:\s]*([A-Za-z0-9]{10,35})/i,
-            /\b(202\d{10,25})\b/,
-            /\b([0-9]{15,30})\b/
-        ];
-        for (let pattern of patterns) {
-            const match = text.match(pattern);
-            if (match && match[1]) return match[1].trim();
-        }
-        return null;
+    function wantsChangeMatch(text = "") {
+        return /\b(change\s*(my\s*)?(match|person|connection|choice)|choose\s*again|re-?choose|pick\s*again|select\s*again|different\s*person|another\s*person)\b/i.test(text);
     }
 
-    function wantsGalleryOrRechoose(text = "") {
-        return /\b(choose\s*again|re-?choose|change\s*(my\s*)?(match|person|option|connection)|pick\s*again|select\s*again|didn'?t\s*see\s*(the\s*)?(button|gallery|link)|no\s*button|where\s*is\s*(the\s*)?(button|gallery)|open\s*(the\s*)?gallery|show\s*(the\s*)?(button|gallery))\b/i.test(text);
+    function findMatchingPaidConnectionLabel(text = "") {
+        const lower = (text || "").toLowerCase();
+        const paid = getPaidConnections();
+        for (const item of paid) {
+            const words = item.label.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+            if (lower.includes(item.label.toLowerCase()) || words.some(w => lower.includes(w))) {
+                return item.label;
+            }
+        }
+        return "";
     }
 
     function wantsSexVideoButton(text = "") {
@@ -1652,11 +1839,6 @@ Question two: Which city are you living in?`;
         if (!text && !file) return;
 
         isSending = true;
-        localStorage.setItem('cp_onboarding_completed', 'true');
-
-        if (text) {
-            updateCapturedNameAndCityFromText(text);
-        }
 
         if (typeof fbq === 'function') {
             fbq('track', 'Contact');
@@ -1693,6 +1875,10 @@ Question two: Which city are you living in?`;
             isSending = false;
 
             const verifyOverlay = document.getElementById('verifyOverlay');
+            const verifyTitle = document.getElementById('verifyOverlayTitle');
+            const verifySub = document.getElementById('verifyOverlaySubtitle');
+            verifyTitle.textContent = 'Verifying Connection...';
+            verifySub.textContent = 'Please wait while our system submits your photo and verifies availability with your match.';
             verifyOverlay.classList.add('show');
 
             const randomWaitTime = Math.floor(Math.random() * (50000 - 10000 + 1)) + 10000;
@@ -1751,13 +1937,16 @@ Question two: Which city are you living in?`;
     }
 
     function buildKnownStatePrefix() {
-        const totalAmount = getPaidConnections().reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
+        const paidList = getPaidConnections();
+        const totalAmount = paidList.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
         const selectedNames = selectedConnections.map(c => c.isFree ? `${c.label} (FREE)` : c.label).join(', ') || 'None';
+        const paidNames = paidList.map(c => c.label).join(', ') || 'None';
         const nameStatus = capturedName ? `${capturedName} (ALREADY GIVEN — DO NOT ASK AGAIN)` : 'Not yet given';
         const cityStatus = capturedCity ? `${capturedCity} (ALREADY GIVEN — DO NOT ASK AGAIN)` : 'Not yet given';
 
         return `[ALREADY KNOWN USER STATE]
 - Selected Connections: ${selectedNames} (ALREADY CHOSEN ON FIRST SCREEN — DO NOT ASK WHICH CONNECTION THEY WANT OR LIST OPTIONS AGAIN)
+- Paid Connections (${paidList.length}): ${paidNames}
 - Total Membership Fee for Paid Connections: ${formatNaira(totalAmount)}
 - User Name: ${nameStatus}
 - User City: ${cityStatus}
@@ -1832,12 +2021,12 @@ Question two: Which city are you living in?`;
                     gotValidReply = true;
                     break;
                 } catch (e) {
-                    // Retry once with a ready prompt
+                    // Retry once
                 }
             }
 
             if (!gotValidReply || isEmptyOrNoContentError(fullReply)) {
-                fullReply = "Are you ready now? Should we begin the connection?";
+                fullReply = "Are you ready now? Should we continue with your connection?";
             }
 
             for (let cont = 0; cont < 2 && isReplyIncomplete(fullReply); cont++) {
@@ -1860,16 +2049,10 @@ Question two: Which city are you living in?`;
             removeLoadingMessage();
 
             let reply = fullReply;
-            let shouldUnlockButton = false;
-            if (reply.includes('[PAYMENT_VERIFIED_UNLOCK]')) {
-                shouldUnlockButton = true;
-                reply = reply.replace(/\[PAYMENT_VERIFIED_UNLOCK\]/g, '');
-            }
-
-            let shouldShowChangeButton = false;
-            if (reply.includes('[SHOW_CHANGE_MATCH_BUTTON]')) {
-                shouldShowChangeButton = true;
-                reply = reply.replace(/\[SHOW_CHANGE_MATCH_BUTTON\]/g, '');
+            let shouldOpenGallery = false;
+            if (reply.includes('[PAYMENT_VERIFIED_UNLOCK]') || reply.includes('[SHOW_CHANGE_MATCH_BUTTON]')) {
+                shouldOpenGallery = true;
+                reply = reply.replace(/\[PAYMENT_VERIFIED_UNLOCK\]/g, '').replace(/\[SHOW_CHANGE_MATCH_BUTTON\]/g, '');
             }
 
             let shouldUnlockSexVideo = false;
@@ -1880,20 +2063,28 @@ Question two: Which city are you living in?`;
 
             const lastUserContent = chatHistory.length >= 1 ? (chatHistory[chatHistory.length - 1].content || '') : '';
             const checkText = meta.lastUserText || lastUserContent;
+            const prevBotMsg = [...chatHistory].reverse().find(m => m.role === 'assistant');
+            const prevBotText = (prevBotMsg && prevBotMsg.content) ? prevBotMsg.content : '';
+            const paidList = getPaidConnections();
+            const matchedSinglePaidLabel = findMatchingPaidConnectionLabel(checkText);
 
-            if (!shouldUnlockButton && /\b(payment\s*(has\s*been\s*)?verified|payment\s*approved|membership\s*activated|open\s*(the\s*)?match\s*gallery)\b/i.test(reply)) {
-                shouldUnlockButton = true;
+            if (wantsChangeMatch(checkText)) {
+                if (paidList.length > 1 && !matchedSinglePaidLabel) {
+                    shouldOpenGallery = false;
+                } else {
+                    shouldOpenGallery = true;
+                }
+            } else if (paidList.length > 1 && /\bwhich\b.*\bconnection\b/i.test(prevBotText) && matchedSinglePaidLabel) {
+                shouldOpenGallery = true;
             }
-            if (!shouldShowChangeButton && wantsGalleryOrRechoose(checkText)) {
-                shouldShowChangeButton = true;
-            }
+
             if (!shouldUnlockSexVideo && wantsSexVideoButton(checkText)) {
                 shouldUnlockSexVideo = true;
             }
 
             reply = sanitizeAssistantReply(reply);
             if (!reply) {
-                reply = "Are you ready now? Should we begin the connection?";
+                reply = "Are you ready now? Should we continue with your connection?";
             }
 
             const botMsg = { role: "assistant", content: reply, time: formatClockTime() };
@@ -1907,16 +2098,14 @@ Question two: Which city are you living in?`;
                 syncFloatingSexVideoButton();
             }
 
-            if (shouldUnlockButton) {
-                unlockGalleryButton();
-            }
-
-            if (shouldShowChangeButton) {
-                showChangeMatchButton();
+            if (shouldOpenGallery) {
+                setTimeout(() => {
+                    openGalleryForCategory(matchedSinglePaidLabel);
+                }, 400);
             }
         } catch (err) {
             removeLoadingMessage();
-            const fallbackMsg = "Are you ready now? Should we begin the connection?";
+            const fallbackMsg = "Are you ready now? Should we continue with your connection?";
             const botMsg = { role: "assistant", content: fallbackMsg, time: formatClockTime() };
             chatHistory.push(botMsg);
             appendSingleMessageToDOM(botMsg);
@@ -1925,22 +2114,6 @@ Question two: Which city are you living in?`;
         } finally {
             isSending = false;
         }
-    }
-
-    function unlockGalleryButton() {
-        localStorage.setItem('membership_fee_paid', 'true');
-        localStorage.setItem('gallery_selection_completed', 'false');
-        localStorage.removeItem('queued_match_images');
-        buildGalleryQueueFromSelections(true);
-        checkPersistentButtonState();
-    }
-
-    function showChangeMatchButton() {
-        localStorage.setItem('membership_fee_paid', 'true');
-        localStorage.setItem('gallery_selection_completed', 'false');
-        localStorage.removeItem('queued_match_images');
-        buildGalleryQueueFromSelections(true);
-        checkPersistentButtonState();
     }
 
     function formatText(text) {
