@@ -264,7 +264,7 @@
             gap: 15px;
         }
 
-        /* Sleek Name & Address screen inspired by image_587098.jpg on site's normal background */
+        /* Sleek Name & Address screen on site's normal background */
         .sleek-profile-wrap {
             width: 100%;
             max-width: 390px;
@@ -732,17 +732,11 @@
         </div>
     </div>
 
-    <!-- SCREEN 3: SLEEK NAME & ADDRESS/LOCATION SCREEN -->
+    <!-- SCREEN 3: LOCKED NAME & ADDRESS/LOCATION SCREEN (NO GOING BACK) -->
     <div id="screenProfile" class="stage-screen">
-        <div class="top-nav-row">
-            <button type="button" class="top-back-btn" onclick="goBackToConnections()">
-                <span class="top-back-arrow">←</span>
-                <span>Back to Connections</span>
-            </button>
-        </div>
         <div class="sleek-profile-wrap">
-            <div class="sleek-profile-heading">Enter your details below</div>
-            <div class="sleek-profile-sub">Your payment is verified. Add your name and address/location to continue to your gallery.</div>
+            <div class="sleek-profile-heading">Payment Verified — Enter Your Name & Address/Location</div>
+            <div class="sleek-profile-sub">Complete your name and address/location below to continue to the available connection pictures.</div>
 
             <div class="sleek-field-stack">
                 <div class="sleek-input-box">
@@ -752,7 +746,7 @@
 
                 <div class="sleek-input-box">
                     <label class="sleek-input-label" for="profileAddressInput">Address / Location</label>
-                    <input type="text" id="profileAddressInput" class="sleek-dark-input" placeholder="Enter your address or location" />
+                    <input type="text" id="profileAddressInput" class="sleek-dark-input" placeholder="Enter your city, address, or location" />
                 </div>
             </div>
 
@@ -1119,16 +1113,25 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         }
     }
 
+    function isProfileLocked() {
+        return document.getElementById('screenProfile').classList.contains('active') ||
+            localStorage.getItem('cp_profile_screen_active') === 'true';
+    }
+
     function goBackToConnections() {
+        if (isProfileLocked()) return;
         localStorage.removeItem('cp_payment_screen_active');
-        localStorage.removeItem('cp_profile_screen_active');
         showScreen('connections');
     }
 
     function initBackNavigationSupport() {
         window.addEventListener('popstate', () => {
-            if (document.getElementById('screenPayment').classList.contains('active') ||
-                document.getElementById('screenProfile').classList.contains('active')) {
+            if (isProfileLocked()) {
+                try { window.history.pushState({ stage: 'profile' }, ''); } catch (_) {}
+                showScreen('profile');
+                return;
+            }
+            if (document.getElementById('screenPayment').classList.contains('active')) {
                 goBackToConnections();
             }
         });
@@ -1138,17 +1141,23 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         let trackingEdgeSwipe = false;
 
         document.addEventListener('touchstart', (e) => {
+            if (isProfileLocked()) {
+                trackingEdgeSwipe = false;
+                return;
+            }
             if (!e.touches || e.touches.length === 0) return;
-            const onSubScreen =
-                document.getElementById('screenPayment').classList.contains('active') ||
-                document.getElementById('screenProfile').classList.contains('active');
-            if (!onSubScreen) return;
+            const onPaymentScreen = document.getElementById('screenPayment').classList.contains('active');
+            if (!onPaymentScreen) return;
             edgeStartX = e.touches[0].clientX;
             edgeStartY = e.touches[0].clientY;
             trackingEdgeSwipe = edgeStartX <= 32;
         }, { passive: true });
 
         document.addEventListener('touchend', (e) => {
+            if (isProfileLocked()) {
+                trackingEdgeSwipe = false;
+                return;
+            }
             if (!trackingEdgeSwipe || !e.changedTouches || e.changedTouches.length === 0) return;
             trackingEdgeSwipe = false;
             const dx = e.changedTouches[0].clientX - edgeStartX;
@@ -1173,6 +1182,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             showScreen('gallery');
             checkReturnHandshake();
             renderGalleryStage();
+        } else if (localStorage.getItem('cp_profile_screen_active') === 'true') {
+            showScreen('profile');
         } else if (localStorage.getItem('cp_entered_chat') === 'true') {
             showScreen('chat');
             loadChatHistory();
@@ -1180,8 +1191,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         } else if (localStorage.getItem('cp_gallery_screen_active') === 'true') {
             showScreen('gallery');
             renderGalleryStage();
-        } else if (localStorage.getItem('cp_profile_screen_active') === 'true') {
-            showScreen('profile');
         } else if (localStorage.getItem('cp_payment_screen_active') === 'true') {
             renderPaymentStage();
             showScreen('payment');
