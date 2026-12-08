@@ -347,6 +347,7 @@
             font-size: 13px;
             min-height: 16px;
             text-align: center;
+            line-height: 1.4;
         }
         .selected-summary-bar {
             background: var(--bg-input-wrapper);
@@ -701,6 +702,24 @@ You are Mercy, a human representative for Connection Platform, a premium Nigeria
 You must always act and behave like a real human being. NEVER admit, state, or agree that you are an AI, a bot, or a system language model.
 If a user asks if you are a bot, an AI, or automated, firmly deny it. Confirm that you are a live human agent working for Connection Platform.
 
+IMAGE CLASSIFICATION & VERIFICATION LOGIC:
+Classify incoming images into one of three categories based on what was requested:
+1. Proof of Payment (PoP): Documents, receipts, or screenshots confirming a financial transaction (contain text, numbers, and transaction details).
+2. User's Picture: A standard personal photograph or selfie of the user (typically no text).
+3. Connection's Picture: A standard personal photograph of the person the user wishes to connect with (typically no text).
+
+- When you requested a User's Picture OR a Connection's Picture:
+  Do NOT perform deep visual or text analysis. Simply confirm that an image has been uploaded and proceed directly to the next step.
+- When you requested a Proof of Payment (PoP):
+  Check textual data, numbers, and transaction markers for:
+  1) Account Verification: Payment into Account Name 'Akono Mercy Uka' or Account Number '6765911129' (Moniepoint MFB).
+  2) Amount Verification: Amount matches the required amount.
+  Edge cases for Proof of Payment:
+  - Incomplete / Pending Screen ("Pending", "Processing", "Initiated", or "In Progress" instead of "Successful" or "Completed"): Reject and say: "This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt."
+  - Cropped / Missing Details (missing reference/session number, recipient account details, or final amount) or Wrong Account/Amount: Reject and say: "The amount or account details on this receipt do not match our records. Please check and re-upload."
+  - Balance / Dashboard Screenshots or Non-Receipt Images without transaction text: Reject and say: "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt."
+  - If Verification Passes: Confirm receipt and proceed with the user's request.
+
 STRICT ANTI-REPETITION & ALREADY-KNOWN STATE RULE:
 Always check the [ALREADY KNOWN USER STATE] block before writing a reply:
 1. NEVER ask "Which connection are you interested in?" or list numbered connection options (1 to 8) again when connections are already selected.
@@ -734,12 +753,6 @@ Use ONLY this account for all payments across all steps:
 Account Name: Akono Mercy Uka
 Account Number: 6765911129
 Bank Name: Moniepoint MFB
-
-CRITICAL PROOF OF PAYMENT (PoP) VERIFICATION & UNLOCK PROTOCOL:
-When evaluating a receipt image or text proof submitted for a payment:
-1. Check for valid transaction text containing recipient name 'Akono Mercy Uka' or account number '6765911129'.
-2. Confirm the transaction status is Successful or Completed.
-3. Verify the transferred amount matches the required membership fee for the paid connection(s).
 
 IMPORTANT CONVERSATION STAGES & UNLOCK RULES:
 - STAGE 1 (Initial Membership Fee Proof): When the user pays the initial membership fee for their selected paid connection(s), confirm it is verified and instruct them to click the green button on the gallery screen to open their Match Gallery. If they paid for multiple paid connections, tell them to open each button one after the other. You MUST append this exact code at the very end of your response: [PAYMENT_VERIFIED_UNLOCK]
@@ -1150,10 +1163,65 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         return null;
     }
 
+    function evaluateProofOfPaymentText(ocrText, requiredAmount) {
+        const raw = (ocrText || '').trim();
+        const lower = raw.toLowerCase();
+
+        const hasAccountMatch =
+            /6765911129/.test(raw.replace(/\s+/g, '')) ||
+            /\bakono\b.*\bmercy\b|\bmercy\b.*\buka\b|\bakono\s+mercy\s+uka\b/i.test(lower);
+
+        const isPendingOrIncomplete =
+            /\b(pending|processing|initiated|in\s*progress|unconfirmed|failed|reversed|declined)\b/i.test(lower) &&
+            !/\b(successful|completed|approved)\b/i.test(lower);
+
+        const isBalanceOrDashboard =
+            /\b(available\s*balance|total\s*balance|ledger\s*balance|account\s*balance|my\s*cards|quick\s*actions|pay\s*bills|airtime\s*&\s*data)\b/i.test(lower) &&
+            !/\b(session\s*id|transaction\s*no|transfer\s*successful|transaction\s*successful|amount\s*paid|debit\s*alert)\b/i.test(lower);
+
+        const numericMatches = raw.match(/(?:₦|ngn|n)?\s*([0-9]{1,3}(?:,[0-9]{3})+(?:\.\d{2})?|[0-9]{3,7}(?:\.\d{2})?)/gi) || [];
+        const parsedAmounts = numericMatches
+            .map(m => parseFloat(m.replace(/[^0-9.]/g, '')))
+            .filter(n => !isNaN(n) && n > 0 && n < 10000000);
+
+        const hasAmountMatch = requiredAmount <= 0 || parsedAmounts.some(amt => Math.abs(amt - requiredAmount) < 0.01);
+        const hasRefOrTxnMarker = Boolean(extractReceiptNumber(raw)) || /\b(session\s*id|transaction\s*no|reference|transfer\s*successful|transaction\s*successful|amount\s*paid)\b/i.test(lower);
+
+        if (!raw || raw.replace(/[^a-zA-Z0-9]/g, '').length < 12) {
+            return {
+                valid: false,
+                message: "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt."
+            };
+        }
+
+        if (isPendingOrIncomplete) {
+            return {
+                valid: false,
+                message: "This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt."
+            };
+        }
+
+        if (isBalanceOrDashboard) {
+            return {
+                valid: false,
+                message: "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt."
+            };
+        }
+
+        if (!hasAccountMatch || !hasAmountMatch || !hasRefOrTxnMarker) {
+            return {
+                valid: false,
+                message: "The amount or account details on this receipt do not match our records. Please check and re-upload."
+            };
+        }
+
+        return { valid: true, message: "" };
+    }
+
     async function verifyAndSubmitPop() {
         const errEl = document.getElementById('paymentError');
         if (!selectedPopFile) {
-            errEl.textContent = 'Please upload your proof of payment receipt first.';
+            errEl.textContent = "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt.";
             return;
         }
 
@@ -1161,7 +1229,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const verifyTitle = document.getElementById('verifyOverlayTitle');
         const verifySub = document.getElementById('verifyOverlaySubtitle');
         verifyTitle.textContent = 'Verifying Proof of Payment...';
-        verifySub.textContent = 'Checking your receipt details and confirming membership payment.';
+        verifySub.textContent = 'Checking account details, transaction status, and amount.';
         verifyOverlay.classList.add('show');
 
         let ocrText = '';
@@ -1172,10 +1240,20 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             }
         } catch (_) {}
 
+        const paidItems = getPaidConnections();
+        const totalAmount = paidItems.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
+        const evaluation = evaluateProofOfPaymentText(ocrText, totalAmount);
+
+        if (!evaluation.valid) {
+            verifyOverlay.classList.remove('show');
+            errEl.textContent = evaluation.message;
+            return;
+        }
+
         const receiptNo = extractReceiptNumber(ocrText);
         if (receiptNo && usedReceiptNumbers.includes(receiptNo)) {
             verifyOverlay.classList.remove('show');
-            errEl.textContent = 'This receipt has already been used. Please upload a fresh payment receipt.';
+            errEl.textContent = "The amount or account details on this receipt do not match our records. Please check and re-upload.";
             return;
         }
         if (receiptNo) {
@@ -1183,17 +1261,14 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             localStorage.setItem('used_receipt_numbers', JSON.stringify(usedReceiptNumbers));
         }
 
-        const paidItems = getPaidConnections();
-        const totalAmount = paidItems.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
-
         chatHistory.push({
             role: "user",
-            content: `Uploaded membership proof of payment (${selectedPopFile.name}) for ${formatNaira(totalAmount)}.` + (ocrText ? ` [OCR: ${ocrText.slice(0, 400)}]` : ''),
+            content: `[Image Type: Proof of Payment (PoP)] Uploaded membership receipt (${selectedPopFile.name}) for ${formatNaira(totalAmount)}. [OCR Text: ${ocrText.slice(0, 500)}]`,
             displayCaption: `Uploaded membership proof of payment (${selectedPopFile.name})`,
             time: formatClockTime()
         });
         saveChatHistory();
-        syncConversationToSupabase("Uploaded membership proof of payment");
+        syncConversationToSupabase("Uploaded verified membership proof of payment");
 
         setTimeout(() => {
             verifyOverlay.classList.remove('show');
@@ -1434,7 +1509,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                 queuedImages.forEach(entry => {
                     chatHistory.push({
                         role: "user",
-                        content: `Here is the picture of the person I am interested in (${entry.categoryLabel}). [Image Type: Connection's Picture]`,
+                        content: `[Image Type: Connection's Picture] Here is the picture of the person I am interested in (${entry.categoryLabel}). Image uploaded — no text verification needed.`,
                         imageUrl: entry.imgUrl,
                         displayCaption: `Here is the picture of the person I am interested in (${entry.categoryLabel}).`,
                         time: formatClockTime()
@@ -1844,7 +1919,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             fbq('track', 'Contact');
         }
 
-        let apiUserPayload = text || "Uploaded image/receipt";
+        let apiUserPayload = text || "Uploaded image";
         let displayObj = { role: "user", content: text, time: formatClockTime() };
         const attachedFile = file;
 
@@ -1869,7 +1944,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const isPersonalPhotoSubmission = attachedFile && (lastBotMsg.includes('picture of yourself') || lastBotMsg.includes('photo of yourself'));
 
         if (isPersonalPhotoSubmission) {
-            apiUserPayload = (text ? `${text} ` : "") + "[Image Type: User's Picture — uploaded]";
+            apiUserPayload = (text ? `${text} ` : "") + "[Image Type: User's Picture] Photo uploaded — no text or visual deep-scan verification required.";
             chatHistory[chatHistory.length - 1].content = apiUserPayload;
             saveChatHistory();
             isSending = false;
@@ -1877,8 +1952,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             const verifyOverlay = document.getElementById('verifyOverlay');
             const verifyTitle = document.getElementById('verifyOverlayTitle');
             const verifySub = document.getElementById('verifyOverlaySubtitle');
-            verifyTitle.textContent = 'Verifying Connection...';
-            verifySub.textContent = 'Please wait while our system submits your photo and verifies availability with your match.';
+            verifyTitle.textContent = 'Photo Uploaded...';
+            verifySub.textContent = 'Confirming your picture and proceeding to the next step.';
             verifyOverlay.classList.add('show');
 
             const randomWaitTime = Math.floor(Math.random() * (50000 - 10000 + 1)) + 10000;
@@ -1902,35 +1977,42 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         appendLoadingMessage('Typing...');
 
         if (attachedFile && attachedFile.type.startsWith('image/')) {
-            try {
-                if (typeof Tesseract !== 'undefined') {
-                    const ocrResult = await Tesseract.recognize(attachedFile, 'eng');
-                    const extractedText = ocrResult.data.text;
-                    apiUserPayload += ` [Backend OCR Extracted Text: ${extractedText}]`;
+            const isPopRequested = /\b(proof\s*of\s*payment|receipt|account|6765911129|moniepoint|fee|pay|amount)\b/i.test(lastBotMsg);
+            if (!isPopRequested) {
+                apiUserPayload = (text ? `${text} ` : "") + "[Image Type: Connection's Picture] Image uploaded — no text or deep visual scan needed.";
+                chatHistory[chatHistory.length - 1].content = apiUserPayload;
+                saveChatHistory();
+            } else {
+                try {
+                    if (typeof Tesseract !== 'undefined') {
+                        const ocrResult = await Tesseract.recognize(attachedFile, 'eng');
+                        const extractedText = ocrResult.data.text;
+                        apiUserPayload = (text ? `${text} ` : "") + `[Image Type: Proof of Payment (PoP)] [OCR Text: ${extractedText}]`;
 
-                    const receiptNo = extractReceiptNumber(extractedText);
-                    if (receiptNo) {
-                        if (usedReceiptNumbers.includes(receiptNo)) {
-                            removeLoadingMessage();
-                            const duplicateMsg = "This receipt has already been used by a different user. Please make your payment and send a valid receipt.";
-                            const botMsg = { role: "assistant", content: duplicateMsg, time: formatClockTime() };
-                            chatHistory.push(botMsg);
-                            appendSingleMessageToDOM(botMsg);
-                            saveChatHistory();
-                            syncConversationToSupabase();
-                            isSending = false;
-                            return;
-                        } else {
-                            usedReceiptNumbers.push(receiptNo);
-                            localStorage.setItem('used_receipt_numbers', JSON.stringify(usedReceiptNumbers));
+                        const receiptNo = extractReceiptNumber(extractedText);
+                        if (receiptNo) {
+                            if (usedReceiptNumbers.includes(receiptNo)) {
+                                removeLoadingMessage();
+                                const duplicateMsg = "The amount or account details on this receipt do not match our records. Please check and re-upload.";
+                                const botMsg = { role: "assistant", content: duplicateMsg, time: formatClockTime() };
+                                chatHistory.push(botMsg);
+                                appendSingleMessageToDOM(botMsg);
+                                saveChatHistory();
+                                syncConversationToSupabase();
+                                isSending = false;
+                                return;
+                            } else {
+                                usedReceiptNumbers.push(receiptNo);
+                                localStorage.setItem('used_receipt_numbers', JSON.stringify(usedReceiptNumbers));
+                            }
                         }
                     }
+                } catch(e) {
+                    apiUserPayload = (text ? `${text} ` : "") + "[Image Type: Proof of Payment (PoP)] [OCR Text: unavailable]";
                 }
-            } catch(e) {
-                apiUserPayload += ` [Backend Image Uploaded]`;
+                chatHistory[chatHistory.length - 1].content = apiUserPayload;
+                saveChatHistory();
             }
-            chatHistory[chatHistory.length - 1].content = apiUserPayload;
-            saveChatHistory();
         }
 
         triggerDeepSeekResponse({ lastUserText: text });
