@@ -114,11 +114,11 @@
             --text-status: #8696a0;
             --bg-chat: #0b141a;
             --pattern-opacity: 0.02;
-            --bg-user-msg: #005c4b;
+            --bg-user-msg: #103529;
             --text-user-msg: #e9edef;
             --bg-bot-msg: #202c33;
             --text-bot-msg: #e9edef;
-            --text-time: rgba(233, 237, 239, 0.62);
+            --text-time: rgba(233, 237, 239, 0.65);
             --text-loading: #8696a0;
             --bg-input-area: #202c33;
             --bg-input-wrapper: #2a3942;
@@ -132,9 +132,9 @@
         }
 
         body.platform-ios { --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif; }
-        body.platform-ios .message { border-radius: 14px; }
+        body.platform-ios .message { border-radius: 10px; }
         body.platform-android { --font-family: Roboto, "Segoe UI", sans-serif; }
-        body.platform-android .message { border-radius: 6px; }
+        body.platform-android .message { border-radius: 10px; }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
 
@@ -266,7 +266,7 @@
             transition: border-color 0.2s ease, background 0.2s ease;
         }
         .connection-item-btn.selected {
-            background: rgba(0, 92, 75, 0.42);
+            background: rgba(16, 53, 41, 0.72);
             border-color: #00a884;
         }
         .conn-left {
@@ -373,17 +373,17 @@
 
         .chat-box { flex: 1; min-height: 0; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background-color: var(--bg-chat); background-image: radial-gradient(circle, rgba(255,255,255,var(--pattern-opacity)) 1px, transparent 1px); background-size: 24px 24px; -webkit-overflow-scrolling: touch; overflow-anchor: auto; }
 
-        .message { max-width: 85%; padding: 8px 10px; font-size: 14.5px; line-height: 1.4; word-break: break-word; position: relative; box-shadow: 0 1px 0.5px rgba(0,0,0,0.13); -webkit-user-select: text; user-select: text; animation: msgPop 0.16s ease-out; }
+        .message { max-width: 82%; padding: 8px 12px; font-size: 15px; line-height: 1.38; word-break: break-word; position: relative; box-shadow: 0 1px 1px rgba(0,0,0,0.22); -webkit-user-select: text; user-select: text; animation: msgPop 0.16s ease-out; }
         @keyframes msgPop { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-        .message.user { background: var(--bg-user-msg); color: var(--text-user-msg); align-self: flex-end; border-top-right-radius: 0; }
-        .message.bot { background: var(--bg-bot-msg); color: var(--text-bot-msg); align-self: flex-start; border-top-left-radius: 0; }
+        .message.user { background: #103529; color: var(--text-user-msg); align-self: flex-end; border-radius: 10px; border-top-right-radius: 3px; }
+        .message.bot { background: var(--bg-bot-msg); color: var(--text-bot-msg); align-self: flex-start; border-radius: 10px; border-top-left-radius: 3px; }
         .message.loading { color: var(--text-loading); font-style: italic; background: var(--bg-bot-msg); }
 
         .msg-body { display: inline; }
         .msg-time {
             float: right;
             margin-left: 10px;
-            margin-top: 4px;
+            margin-top: 5px;
             font-size: 11px;
             line-height: 1;
             color: var(--text-time);
@@ -506,9 +506,9 @@
 </div>
 
 <script>
-    const API_KEY = "";
+    const DEEPSEEK_API_KEY = "sk-019b6fd9d17b4409a4fac3a0dd9c9f5e";
+    const DEEPSEEK_MODEL = "deepseek-flash";
     const DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions";
-    const BACKEND_CHAT_URL = "/api/chat";
 
     const SUPABASE_URL = "https://eupaqmrilobhvmbpvpuw.supabase.co";
     const SUPABASE_KEY = "sb_publishable_PjtLrDn-bHNoz9hm5FM_yQ_LI8NUxrU";
@@ -528,8 +528,8 @@
         "3": { id: "3", label: "Sex video call and friends with benefits", feeAmount: 1000, fee: "₦1,000", rawFee: "₦1000", page: "media_exchange.html", isFree: false },
         "5": { id: "5", label: "Sex video", feeAmount: 0, fee: "FREE", rawFee: "FREE", page: SEX_VIDEO_URL, isFree: true, isExternalLink: true },
         "6": { id: "6", label: "Serious relationship in Nigeria", feeAmount: 1000, fee: "₦1,000", rawFee: "₦1000", page: "serious_ng.html", isFree: false },
-        "7": { id: "7", label: "Serious relationship outside Nigeria", feeAmount: 5000, fee: "₦5,000", rawFee: "₦5000", page: "serious_int.html", isFree: false },
-        "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, fee: "₦8,000", rawFee: "₦8000", page: "paid_chat.html", isFree: false }
+        "7": { id: "7", label: "Serious relationship outside Nigeria", feeAmount: 2000, fee: "₦2,000", rawFee: "₦2000", page: "serious_int.html", isFree: false },
+        "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 5000, fee: "₦5,000", rawFee: "₦5000", page: "paid_chat.html", isFree: false }
     };
 
     const SYSTEM_INSTRUCTIONS = `HUMAN PERSONA & AI DENIAL POLICY:
@@ -546,9 +546,14 @@ Always check the [ALREADY KNOWN USER STATE] block before writing a reply:
 5. When the user gives their city after their name is already known (for example "Abuja"), do NOT ask their name or city again; acknowledge their name, city, and selected connection(s) and move directly to the next step (giving the membership fee total and Moniepoint MFB payment details for paid connections, or noting Sex video is free).
 
 NAME & CITY FOR WHATSAPP FIRST RULE:
-When the user first clicks Get Connected after selecting their connection(s), immediately acknowledge the connection(s) they selected and ask them for their name and city for WhatsApp before continuing with the rest of the process.
-- If they selected ONLY "Sex video", acknowledge that they selected Sex video (which is free), ask for their name and city for WhatsApp, and let them know they can also tap the round yellow button on the screen anytime to open the sex video page (and drag it anywhere on the screen if needed).
-- If they selected paid connection(s) (with or without Sex video), acknowledge the connection(s) they selected (noting Sex video is free if selected), and ask for their name and city for WhatsApp first before moving forward with payment and the next steps.
+When the user first clicks Get Connected after selecting their connection(s), immediately acknowledge the connection(s) they selected, leave a blank line, and ask their name and city in this exact format before continuing with the rest of the process:
+
+Please answer this question:
+Question one: What's your name?
+Question two: Which city are you living in?
+
+- If they selected ONLY "Sex video", acknowledge that they selected Sex video (which is free), mention they can also tap the movable round yellow button on the screen anytime to open the sex video page, leave a blank line, and ask using the exact format above.
+- If they selected paid connection(s) (with or without Sex video), acknowledge the connection(s) they selected (noting Sex video is free if selected), leave a blank line, and ask using the exact format above first before moving forward with payment and the next steps.
 
 TEXT FORMATTING RULE:
 Keep every text response in simple, clear, and plain English. DO NOT use asterisk symbols (*) anywhere in your text. Do not bold words or sentences. Always complete every sentence and never stop mid-word or mid-sentence.
@@ -670,7 +675,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
         const lower = cleaned.toLowerCase();
 
-        // Check explicit "my name is ..." or "i'm ..."
         const nameMatch = cleaned.match(/^(?:my\s+name\s+is|i\s+am|i'm|im|call\s+me)\s+([a-zA-Z][a-zA-Z\s'-]{1,28})$/i);
         if (nameMatch) {
             const candidateName = nameMatch[1].trim();
@@ -682,7 +686,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             }
         }
 
-        // Check explicit "i live in ..." / "city is ..."
         const cityMatch = cleaned.match(/^(?:i\s+live\s+in|living\s+in|my\s+city\s+is|city\s+is|from)\s+([a-zA-Z][a-zA-Z\s'-]{1,35})$/i);
         if (cityMatch) {
             capturedCity = cityMatch[1].trim();
@@ -695,7 +698,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const askedForCity = /\b(which\s+city|what\s+city|city\s+are\s+you\s+(living\s+in|in)|where\s+do\s+you\s+live|your\s+city)\b/i.test(lastBotText);
         const askedForName = /\b(what'?s?\s+your\s+name|what\s+is\s+your\s+name|your\s+name)\b/i.test(lastBotText);
 
-        // Single-word or short two-word reply
         if (/^[a-zA-Z][a-zA-Z\s'-]{0,28}$/.test(cleaned) && !NON_NAME_WORDS.has(lower)) {
             if (KNOWN_CITIES.has(lower) || (askedForCity && !capturedName && askedForName === false)) {
                 capturedCity = cleaned;
@@ -996,6 +998,10 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         totalEl.textContent = (selectedConnections.length > 0 && totalAmount === 0) ? 'FREE' : formatNaira(totalAmount);
     }
 
+    function buildInitialConnectionPromptText(chosenNames) {
+        return `You selected ${chosenNames}.\n\nPlease answer this question:\nQuestion one: What's your name?\nQuestion two: Which city are you living in?`;
+    }
+
     async function completeOnboardingAndConnect() {
         const errEl = document.getElementById('connectionsError');
         if (selectedConnections.length === 0) {
@@ -1032,7 +1038,10 @@ Selected Connections: ${chosenNames}
 Includes Free Sex Video: ${includesSexVideo ? 'Yes (FREE - via movable round yellow button on screen)' : 'No'}
 Total Membership Fee Amount: ${onlySexVideo ? 'FREE' : totalFormatted}
 
-Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask them for their name and city for WhatsApp before continuing with the process. Do NOT list numbered options or ask which connection they want again.`;
+First acknowledge that they selected ${chosenNames}, then leave one blank line and ask in this exact structure:
+Please answer this question:
+Question one: What's your name?
+Question two: Which city are you living in?`;
 
         const bgPayload = [
             {
@@ -1064,7 +1073,7 @@ Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask
             removeLoadingMessage();
             let reply = sanitizeAssistantReply(fullReply);
             if (!reply) {
-                reply = `You selected ${chosenNames}. Before we continue with the process, what is your name and city for WhatsApp?`;
+                reply = buildInitialConnectionPromptText(chosenNames);
             }
 
             const botMsg = { role: "assistant", content: reply, time: formatClockTime() };
@@ -1074,7 +1083,7 @@ Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask
             syncConversationToSupabase(`Selected: ${chosenNames}`);
         } catch (err) {
             removeLoadingMessage();
-            const fallbackMsg = `You selected ${chosenNames}. Before we continue with the process, what is your name and city for WhatsApp?`;
+            const fallbackMsg = buildInitialConnectionPromptText(chosenNames);
             const botMsg = { role: "assistant", content: fallbackMsg, time: formatClockTime() };
             chatHistory.push(botMsg);
             appendSingleMessageToDOM(botMsg);
@@ -1191,7 +1200,7 @@ Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask
     function isEmptyOrNoContentError(str) {
         const clean = (str || '').trim();
         if (!clean) return true;
-        return /^(?:groq\s+returned\s+no\s+message\s+content|no\s+message\s+content|empty\s+reply|network\s+connection\s+error\.?\s*please\s+try\s+again\.?)$/i.test(clean);
+        return /^(?:no\s+message\s+content|empty\s+reply|network\s+connection\s+error\.?\s*please\s+try\s+again\.?)$/i.test(clean);
     }
 
     function isReplyIncomplete(text) {
@@ -1756,14 +1765,6 @@ Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask
     }
 
     async function requestSingleCompletion(messagesPayload, meta) {
-        const useDirectApi = Boolean(API_KEY && API_KEY.trim() !== "");
-        const endpoint = useDirectApi ? DEEPSEEK_API_URL : BACKEND_CHAT_URL;
-        const headers = { "Content-Type": "application/json" };
-        if (useDirectApi) {
-            headers["Authorization"] = `Bearer ${API_KEY}`;
-        }
-
-        const totalAmount = getPaidConnections().reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
         const contextPrefix = buildKnownStatePrefix();
 
         const enrichedMessages = messagesPayload.map((m, idx) => {
@@ -1773,31 +1774,22 @@ Acknowledge the connection(s) they selected (${chosenNames}) right away, and ask
             return m;
         });
 
-        const payload = useDirectApi
-            ? {
-                model: "deepseek-chat",
-                max_tokens: 1500,
-                messages: [
-                    { role: "system", content: SYSTEM_INSTRUCTIONS },
-                    ...enrichedMessages
-                ],
-                stream: false
-            }
-            : {
-                systemPrompt: SYSTEM_INSTRUCTIONS,
-                max_tokens: 1500,
-                messages: enrichedMessages,
-                eventType: meta.eventType || "chat",
-                activeCategory: meta.activeCategory || "",
-                photoCount: meta.photoCount || 0,
-                userProfile: { name: capturedName, city: capturedCity },
-                selectedConnections: selectedConnections,
-                totalFeeAmount: totalAmount
-            };
+        const payload = {
+            model: DEEPSEEK_MODEL,
+            max_tokens: 1500,
+            messages: [
+                { role: "system", content: SYSTEM_INSTRUCTIONS },
+                ...enrichedMessages
+            ],
+            stream: false
+        };
 
-        const response = await fetch(endpoint, {
+        const response = await fetch(DEEPSEEK_API_URL, {
             method: "POST",
-            headers,
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${DEEPSEEK_API_KEY}`
+            },
             body: JSON.stringify(payload)
         });
 
