@@ -219,8 +219,8 @@
             min-height: 0;
             display: none;
             flex-direction: column;
-            justify-content: center;
-            padding: 20px 18px 24px 18px;
+            justify-content: flex-start;
+            padding: 16px 18px 24px 18px;
             overflow-y: auto;
             background: var(--bg-chat);
             -webkit-overflow-scrolling: touch;
@@ -228,10 +228,34 @@
         }
         .stage-screen.active { display: flex; }
 
+        .top-back-bar {
+            width: 100%;
+            max-width: 410px;
+            margin: 0 auto 12px auto;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        .top-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-input-wrapper);
+            color: var(--text-header);
+            border: 1.5px solid #475d6b;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+        .top-back-btn:active { background: #364954; }
+
         .plain-inner {
             width: 100%;
             max-width: 410px;
-            margin: auto;
+            margin: 0 auto;
             display: flex;
             flex-direction: column;
             gap: 15px;
@@ -344,11 +368,17 @@
 
         .screen-error {
             color: #f87171;
-            font-size: 13px;
-            min-height: 16px;
+            font-size: 13.5px;
+            min-height: 18px;
             text-align: center;
-            line-height: 1.4;
+            line-height: 1.45;
+            background: rgba(248, 113, 113, 0.08);
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: none;
         }
+        .screen-error.visible { display: block; }
+
         .selected-summary-bar {
             background: var(--bg-input-wrapper);
             border: 1px solid #374853;
@@ -417,6 +447,17 @@
             font-size: 22px;
             font-weight: bold;
         }
+        #popPreviewImage {
+            display: none;
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #0b141a;
+            border: 1px solid #374853;
+        }
+        #popPreviewImage.visible { display: block; }
+
         .field-group {
             display: flex;
             flex-direction: column;
@@ -540,6 +581,13 @@
 
     <!-- SCREEN 2: PAYMENT & PROOF OF PAYMENT UPLOAD -->
     <div id="screenPayment" class="stage-screen">
+        <div class="top-back-bar">
+            <button type="button" class="top-back-btn" onclick="goBackToConnectionsScreen()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <span>Back to Connections</span>
+            </button>
+        </div>
+
         <div class="plain-inner">
             <div class="membership-bold-header">Membership Payment & Proof of Payment</div>
 
@@ -572,7 +620,8 @@
 
             <input type="file" id="popFileInput" accept="image/*,application/pdf" style="display:none;" onchange="handlePopFileChange(this)" />
             <div class="upload-pop-box" onclick="document.getElementById('popFileInput').click()">
-                <div class="upload-icon-circle">⬆</div>
+                <img id="popPreviewImage" alt="Uploaded Proof of Payment Preview" />
+                <div class="upload-icon-circle" id="popUploadIcon">⬆</div>
                 <div style="font-weight:700;font-size:14.5px;color:#e9edef;">Tap to Upload Proof of Payment</div>
                 <div id="popFileName" style="font-size:12.5px;color:#8696a0;">Select your payment receipt screenshot or image</div>
             </div>
@@ -585,6 +634,13 @@
 
     <!-- SCREEN 3: NAME & CITY SCREEN -->
     <div id="screenProfile" class="stage-screen">
+        <div class="top-back-bar">
+            <button type="button" class="top-back-btn" onclick="goBackToConnectionsScreen()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <span>Back to Connections</span>
+            </button>
+        </div>
+
         <div class="plain-inner">
             <div class="membership-bold-header">Enter Your Name & City</div>
             <div class="info-card">
@@ -607,6 +663,13 @@
 
     <!-- SCREEN 4: FULL-SCREEN TRUE-GREEN GALLERY / LINK BUTTON SCREEN -->
     <div id="screenGallery" class="stage-screen">
+        <div class="top-back-bar">
+            <button type="button" class="top-back-btn" onclick="goBackToConnectionsScreen()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <span>Back to Connections</span>
+            </button>
+        </div>
+
         <div class="plain-inner">
             <div class="membership-bold-header" id="galleryScreenTitle">Your Connection Gallery</div>
             <div class="info-card">
@@ -715,9 +778,9 @@ Classify incoming images into one of three categories based on what was requeste
   1) Account Verification: Payment into Account Name 'Akono Mercy Uka' or Account Number '6765911129' (Moniepoint MFB).
   2) Amount Verification: Amount matches the required amount.
   Edge cases for Proof of Payment:
-  - Incomplete / Pending Screen ("Pending", "Processing", "Initiated", or "In Progress" instead of "Successful" or "Completed"): Reject and say: "This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt."
-  - Cropped / Missing Details (missing reference/session number, recipient account details, or final amount) or Wrong Account/Amount: Reject and say: "The amount or account details on this receipt do not match our records. Please check and re-upload."
-  - Balance / Dashboard Screenshots or Non-Receipt Images without transaction text: Reject and say: "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt."
+  - Incomplete / Pending Screen ("Pending", "Processing", "Initiated", or "In Progress" instead of "Successful" or "Completed"): Reject and state clearly why it was not approved ("This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt.").
+  - Cropped / Missing Details (missing reference/session number, recipient account details, or final amount) or Wrong Account/Amount: Reject and state clearly why it was not approved ("The amount or account details on this receipt do not match our records. Please check and re-upload.").
+  - Balance / Dashboard Screenshots or Non-Receipt Images without transaction text: Reject and state clearly why it was not approved ("We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt.").
   - If Verification Passes: Confirm receipt and proceed with the user's request.
 
 STRICT ANTI-REPETITION & ALREADY-KNOWN STATE RULE:
@@ -813,8 +876,10 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     let pendingCategoryName = localStorage.getItem('pending_category_name') || '';
     let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
     let selectedPopFile = null;
+    let selectedPopPreviewUrl = '';
     let isSending = false;
     let syncedStepKeys = new Set();
+    let currentActiveScreen = 'connections';
 
     function hasSexVideoSelected() {
         return selectedConnections.some(c => String(c.id) === SEX_VIDEO_OPTION_ID || c.isExternalLink);
@@ -830,6 +895,17 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
     function formatNaira(amount) {
         return '₦' + Number(amount || 0).toLocaleString('en-NG');
+    }
+
+    function setErrorMessage(elId, msg) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.textContent = msg || '';
+        if (msg) {
+            el.classList.add('visible');
+        } else {
+            el.classList.remove('visible');
+        }
     }
 
     function isSexVideoFloatingUnlocked() {
@@ -930,6 +1006,68 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         }
     }
 
+    function goBackToConnectionsScreen() {
+        localStorage.removeItem('cp_payment_screen_active');
+        localStorage.removeItem('cp_profile_screen_active');
+        localStorage.removeItem('cp_gallery_screen_active');
+        localStorage.removeItem('cp_entered_chat');
+        renderConnectionSelectionList();
+        showScreen('connections');
+    }
+
+    function initBackNavigationSupport() {
+        try {
+            window.history.replaceState({ screen: currentActiveScreen }, '', window.location.href);
+            window.history.pushState({ screen: currentActiveScreen }, '', window.location.href);
+        } catch (_) {}
+
+        window.addEventListener('popstate', (e) => {
+            if (currentActiveScreen !== 'connections') {
+                goBackToConnectionsScreen();
+                try {
+                    window.history.pushState({ screen: 'connections' }, '', window.location.href);
+                } catch (_) {}
+            }
+        });
+
+        const container = document.getElementById('chatContainer');
+        if (!container) return;
+
+        let swipeStartX = 0;
+        let swipeStartY = 0;
+        let swipeTracking = false;
+
+        container.addEventListener('touchstart', (e) => {
+            if (currentActiveScreen === 'connections' || !e.touches || e.touches.length !== 1) {
+                swipeTracking = false;
+                return;
+            }
+            const t = e.touches[0];
+            if (t.clientX <= 42) {
+                swipeStartX = t.clientX;
+                swipeStartY = t.clientY;
+                swipeTracking = true;
+            } else {
+                swipeTracking = false;
+            }
+        }, { passive: true });
+
+        container.addEventListener('touchend', (e) => {
+            if (!swipeTracking || !e.changedTouches || e.changedTouches.length === 0) {
+                swipeTracking = false;
+                return;
+            }
+            const t = e.changedTouches[0];
+            const dx = t.clientX - swipeStartX;
+            const dy = Math.abs(t.clientY - swipeStartY);
+            swipeTracking = false;
+
+            if (dx > 75 && dy < 65) {
+                goBackToConnectionsScreen();
+            }
+        }, { passive: true });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
         ensureVisitorIdentity(capturedName);
         syncViewportWithKeyboard();
@@ -959,6 +1097,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             showScreen('connections');
         }
 
+        initBackNavigationSupport();
         syncFloatingSexVideoButton();
         initSpeechRecognition();
     });
@@ -1018,6 +1157,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         chatHeader.classList.remove('visible');
 
         const target = screens[screenName] || screens.connections;
+        currentActiveScreen = screenName in screens ? screenName : 'connections';
         target.classList.add('active');
         if (typeof target.scrollTop === 'number') target.scrollTop = 0;
 
@@ -1076,7 +1216,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             selectedConnections.push(opt);
         }
         saveSelectedConnections();
-        document.getElementById('connectionsError').textContent = '';
+        setErrorMessage('connectionsError', '');
         renderConnectionSelectionList();
     }
 
@@ -1091,6 +1231,38 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         totalEl.textContent = (selectedConnections.length > 0 && totalAmount === 0) ? 'FREE' : formatNaira(totalAmount);
     }
 
+    function syncPopPreviewUI() {
+        const imgEl = document.getElementById('popPreviewImage');
+        const iconEl = document.getElementById('popUploadIcon');
+        const nameEl = document.getElementById('popFileName');
+
+        if (selectedPopFile && selectedPopFile.type && selectedPopFile.type.startsWith('image/')) {
+            if (!selectedPopPreviewUrl) {
+                selectedPopPreviewUrl = URL.createObjectURL(selectedPopFile);
+            }
+            if (imgEl) {
+                imgEl.src = selectedPopPreviewUrl;
+                imgEl.classList.add('visible');
+            }
+            if (iconEl) iconEl.style.display = 'none';
+            if (nameEl) nameEl.textContent = selectedPopFile.name;
+        } else if (selectedPopFile) {
+            if (imgEl) {
+                imgEl.removeAttribute('src');
+                imgEl.classList.remove('visible');
+            }
+            if (iconEl) iconEl.style.display = 'flex';
+            if (nameEl) nameEl.textContent = selectedPopFile.name;
+        } else {
+            if (imgEl) {
+                imgEl.removeAttribute('src');
+                imgEl.classList.remove('visible');
+            }
+            if (iconEl) iconEl.style.display = 'flex';
+            if (nameEl) nameEl.textContent = 'Select your payment receipt screenshot or image';
+        }
+    }
+
     function renderPaymentStage() {
         const paidItems = getPaidConnections();
         const totalAmount = paidItems.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
@@ -1103,13 +1275,13 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         if (totalEl) {
             totalEl.textContent = formatNaira(totalAmount);
         }
-        document.getElementById('paymentError').textContent = '';
+        syncPopPreviewUI();
+        setErrorMessage('paymentError', '');
     }
 
     function completeOnboardingAndConnect() {
-        const errEl = document.getElementById('connectionsError');
         if (selectedConnections.length === 0) {
-            errEl.textContent = 'Please select at least one connection before clicking Get Connected.';
+            setErrorMessage('connectionsError', 'Please select at least one connection before clicking Get Connected.');
             return;
         }
 
@@ -1142,10 +1314,14 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     }
 
     function handlePopFileChange(input) {
-        document.getElementById('paymentError').textContent = '';
+        setErrorMessage('paymentError', '');
         if (input.files && input.files[0]) {
+            if (selectedPopPreviewUrl) {
+                URL.revokeObjectURL(selectedPopPreviewUrl);
+                selectedPopPreviewUrl = '';
+            }
             selectedPopFile = input.files[0];
-            document.getElementById('popFileName').textContent = selectedPopFile.name;
+            syncPopPreviewUI();
         }
     }
 
@@ -1166,6 +1342,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     function evaluateProofOfPaymentText(ocrText, requiredAmount) {
         const raw = (ocrText || '').trim();
         const lower = raw.toLowerCase();
+        const reqFormatted = formatNaira(requiredAmount);
 
         const hasAccountMatch =
             /6765911129/.test(raw.replace(/\s+/g, '')) ||
@@ -1185,33 +1362,55 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             .filter(n => !isNaN(n) && n > 0 && n < 10000000);
 
         const hasAmountMatch = requiredAmount <= 0 || parsedAmounts.some(amt => Math.abs(amt - requiredAmount) < 0.01);
+        const foundAmountLabel = parsedAmounts.length > 0 ? formatNaira(parsedAmounts[0]) : 'an amount that does not match';
         const hasRefOrTxnMarker = Boolean(extractReceiptNumber(raw)) || /\b(session\s*id|transaction\s*no|reference|transfer\s*successful|transaction\s*successful|amount\s*paid)\b/i.test(lower);
 
         if (!raw || raw.replace(/[^a-zA-Z0-9]/g, '').length < 12) {
             return {
                 valid: false,
-                message: "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt."
+                message: "Not approved: We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt."
             };
         }
 
         if (isPendingOrIncomplete) {
             return {
                 valid: false,
-                message: "This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt."
+                message: "Not approved: This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt."
             };
         }
 
         if (isBalanceOrDashboard) {
             return {
                 valid: false,
-                message: "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt."
+                message: "Not approved: This looks like an account balance or dashboard screen rather than a transfer receipt. Please upload a valid receipt."
             };
         }
 
-        if (!hasAccountMatch || !hasAmountMatch || !hasRefOrTxnMarker) {
+        if (!hasAccountMatch && !hasAmountMatch) {
             return {
                 valid: false,
-                message: "The amount or account details on this receipt do not match our records. Please check and re-upload."
+                message: `Not approved: The amount or account details on this receipt do not match our records (required total is ${reqFormatted} to Akono Mercy Uka / 6765911129). Please check and re-upload.`
+            };
+        }
+
+        if (!hasAmountMatch) {
+            return {
+                valid: false,
+                message: `Not approved: The receipt shows ${foundAmountLabel}, but the required total for your selected connections is ${reqFormatted}. The amount or account details on this receipt do not match our records. Please check and re-upload.`
+            };
+        }
+
+        if (!hasAccountMatch) {
+            return {
+                valid: false,
+                message: "Not approved: The recipient account on this receipt does not match Akono Mercy Uka (6765911129, Moniepoint MFB). The amount or account details on this receipt do not match our records. Please check and re-upload."
+            };
+        }
+
+        if (!hasRefOrTxnMarker) {
+            return {
+                valid: false,
+                message: "Not approved: This receipt is missing transaction or reference details. The amount or account details on this receipt do not match our records. Please check and re-upload."
             };
         }
 
@@ -1219,9 +1418,9 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     }
 
     async function verifyAndSubmitPop() {
-        const errEl = document.getElementById('paymentError');
+        syncPopPreviewUI();
         if (!selectedPopFile) {
-            errEl.textContent = "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt.";
+            setErrorMessage('paymentError', "Not approved: We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt.");
             return;
         }
 
@@ -1246,14 +1445,16 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
         if (!evaluation.valid) {
             verifyOverlay.classList.remove('show');
-            errEl.textContent = evaluation.message;
+            syncPopPreviewUI();
+            setErrorMessage('paymentError', evaluation.message);
             return;
         }
 
         const receiptNo = extractReceiptNumber(ocrText);
         if (receiptNo && usedReceiptNumbers.includes(receiptNo)) {
             verifyOverlay.classList.remove('show');
-            errEl.textContent = "The amount or account details on this receipt do not match our records. Please check and re-upload.";
+            syncPopPreviewUI();
+            setErrorMessage('paymentError', "Not approved: This receipt has already been used. The amount or account details on this receipt do not match our records. Please check and re-upload.");
             return;
         }
         if (receiptNo) {
@@ -1284,13 +1485,13 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     function submitProfileAndOpenGallery() {
         const nameVal = (document.getElementById('profileNameInput').value || '').trim();
         const cityVal = (document.getElementById('profileCityInput').value || '').trim();
-        const errEl = document.getElementById('profileError');
 
         if (!nameVal || !cityVal) {
-            errEl.textContent = 'Please enter both your name and the city you are living in.';
+            setErrorMessage('profileError', 'Please enter both your name and the city you are living in.');
             return;
         }
 
+        setErrorMessage('profileError', '');
         capturedName = nameVal;
         capturedCity = cityVal;
         localStorage.setItem('cp_chat_user_name', capturedName);
@@ -1993,7 +2194,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                         if (receiptNo) {
                             if (usedReceiptNumbers.includes(receiptNo)) {
                                 removeLoadingMessage();
-                                const duplicateMsg = "The amount or account details on this receipt do not match our records. Please check and re-upload.";
+                                const duplicateMsg = "Not approved: This receipt has already been used. The amount or account details on this receipt do not match our records. Please check and re-upload.";
                                 const botMsg = { role: "assistant", content: duplicateMsg, time: formatClockTime() };
                                 chatHistory.push(botMsg);
                                 appendSingleMessageToDOM(botMsg);
