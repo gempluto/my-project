@@ -755,7 +755,7 @@
         </div>
     </div>
 
-    <!-- SCREEN 4: FULL-SCREEN TRUE-GREEN GALLERY / LINK BUTTON SCREEN -->
+    <!-- SCREEN 4: CLEAN FULL-SCREEN GALLERY / LINK BUTTON SCREEN (INSTRUCTIONS + BUTTONS ONLY) -->
     <div id="screenGallery" class="stage-screen">
         <div class="plain-inner">
             <div class="membership-bold-header" id="galleryScreenTitle">Your Connection Gallery</div>
@@ -763,10 +763,6 @@
                 <div class="info-card-text" id="galleryScreenSubtitle">
                     Click on the green button below to view your connections, see the pictures of people available, and pick the one you are interested in.
                 </div>
-            </div>
-            <div id="selectedMatchPreviewCard" class="info-card" style="display:none;">
-                <div class="info-card-title">Selected Picture Preview</div>
-                <img id="gallerySelectedPreviewImg" class="stage-preview-img visible" alt="Selected Match Preview" />
             </div>
             <div id="fullScreenGalleryList" class="connection-list"></div>
             <button type="button" id="returnToChatFromGalleryBtn" class="gold-cta-btn" style="display:none;" onclick="enterActiveChatScreen()">Continue to Chat</button>
@@ -908,7 +904,11 @@ Always check the [ALREADY KNOWN USER STATE] block before writing a reply:
 1. NEVER ask "Which connection are you interested in?" or list numbered connection options (1 to 8) again when connections are already selected.
 2. NEVER ask for the user's name if their name is already known.
 3. NEVER ask for the user's address or location if their address is already known.
-4. When the user is in the chat after completing gallery selection, greet them by name and address/location if known, acknowledge their selected connection(s) and chosen match(es), and continue naturally with the next step.
+4. When the user is in the chat after completing gallery selection, greet them by name and address/location if known, acknowledge their selected connection(s), the exact number of pictures they picked per connection, and their chosen match(es), and continue naturally with the next step.
+
+MULTIPLE CONNECTIONS & SEPARATE FEE PROCEDURES RULE:
+- When the user selects multiple connections (such as Sugar mommy or Sugar daddy and Hookup girls group), treat each connection's connection-fee procedure separately according to that connection's category and the exact number of people/pictures selected for that connection.
+- Clearly show the count of pictures selected for each connection and handle each connection's connection fee clearly and separately without blending their rules or steps.
 
 CHANGING MATCH / CONNECTION IN CHAT RULE:
 - If the user says they want to change their match or choose a different person:
@@ -949,7 +949,7 @@ Question 5 TRIGGER: Immediately when the user returns after submitting or sendin
 - Base message: "please send a picture of yourself so we can submit it to your match."
 
 Question 6 TRIGGER: User sends their personal picture (after finishing the verification screen timer).
-- Look at the active category/categories. For Sugar Mommy / Sugar Daddy, Get Paid for Chatting with Rich People Abroad, or Serious Relationship Outside Nigeria, state that the match has approved interest and let the user choose their connection fee amount (₦4,500 to ₦20,000 for Sugar Mommy/Sugar Daddy, or their chosen connection fee for the other categories), then provide the Moniepoint MFB account (6765911129, Akono Mercy Uka) without explaining any calculation method.
+- Look at the active category/categories and how many people were picked for each category. For Sugar Mommy / Sugar Daddy, Get Paid for Chatting with Rich People Abroad, or Serious Relationship Outside Nigeria, state that the match has approved interest and let the user choose their connection fee amount (₦4,500 to ₦20,000 for Sugar Mommy/Sugar Daddy, or their chosen connection fee for the other categories), then provide the Moniepoint MFB account (6765911129, Akono Mercy Uka) without explaining any calculation method.
 
 Question 7 TRIGGER: User sends verified proof of payment for connection fee.
 - Base message: "Final Key Verified. What is your active WhatsApp number for Group Integration?"
@@ -1596,6 +1596,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         localStorage.removeItem('cp_profile_screen_active');
         localStorage.setItem('cp_gallery_screen_active', 'true');
         localStorage.setItem('gallery_selection_completed', 'false');
+        localStorage.removeItem('queued_match_images');
         buildGalleryQueueFromSelections(true);
 
         recordStepEventToChatRecord(
@@ -1646,7 +1647,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             label: item.label,
             page: item.page,
             isExternalLink: Boolean(item.isExternalLink),
-            completed: false
+            completed: false,
+            pickedCount: 0
         }));
 
         saveGalleryQueue(queue);
@@ -1658,34 +1660,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const titleEl = document.getElementById('galleryScreenTitle');
         const subEl = document.getElementById('galleryScreenSubtitle');
         const continueBtn = document.getElementById('returnToChatFromGalleryBtn');
-        const previewCard = document.getElementById('selectedMatchPreviewCard');
-        const previewImg = document.getElementById('gallerySelectedPreviewImg');
         if (!listEl) return;
-
-        let latestPreviewUrl = '';
-        try {
-            const pendingImgs = JSON.parse(localStorage.getItem('pending_match_images') || '[]');
-            const queuedImgs = JSON.parse(localStorage.getItem('queued_match_images') || '[]');
-            if (pendingImgs.length > 0) {
-                latestPreviewUrl = pendingImgs[pendingImgs.length - 1];
-            } else if (queuedImgs.length > 0) {
-                latestPreviewUrl = queuedImgs[queuedImgs.length - 1].imgUrl;
-            }
-        } catch (_) {}
-
-        if (!latestPreviewUrl) {
-            const lastImgMsg = [...chatHistory].reverse().find(m => m.imageUrl);
-            if (lastImgMsg && lastImgMsg.imageUrl) {
-                latestPreviewUrl = lastImgMsg.imageUrl;
-            }
-        }
-
-        if (latestPreviewUrl && previewCard && previewImg) {
-            previewImg.src = latestPreviewUrl;
-            previewCard.style.display = 'flex';
-        } else if (previewCard) {
-            previewCard.style.display = 'none';
-        }
 
         listEl.innerHTML = '';
         continueBtn.style.display = 'none';
@@ -1711,7 +1686,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
 
         if (remaining.length === 0) {
             titleEl.textContent = 'All Selections Completed';
-            subEl.textContent = 'You have finished selecting from your connection gallery. Tap below to continue in chat.';
+            subEl.textContent = 'You have finished selecting from all your paid connection galleries. Tap below to continue in chat.';
             continueBtn.style.display = 'block';
             return;
         }
@@ -1722,24 +1697,23 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             ? `Connection Gallery (${currentStepNum} of ${totalCount})`
             : 'Connection Gallery';
         subEl.textContent = totalCount > 1
-            ? 'Click on the green button below to view your connections, see the pictures of people available, and pick the one you are interested in. After selecting, you will return here for the next one.'
+            ? `Click on the green button below to view ${remaining[0].label} pictures and pick the person you are interested in. Once selected, your choice is saved in the background and you will continue to the next connection.`
             : 'Click on the green button below to view your connections, see the pictures of people available, and pick the one you are interested in.';
 
-        remaining.forEach(item => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'true-green-btn';
-            btn.textContent = `Open ${item.label} Gallery`;
-            btn.onclick = () => {
-                localStorage.setItem('active_gallery_queue_id', item.queueId);
-                localStorage.setItem('active_gallery_page', item.page);
-                localStorage.setItem('active_gallery_label', item.label);
-                localStorage.setItem('unlocked_gallery_url', item.page);
-                localStorage.setItem('unlocked_gallery_name', item.label);
-                window.location.href = item.page;
-            };
-            listEl.appendChild(btn);
-        });
+        const activeItem = remaining[0];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'true-green-btn';
+        btn.textContent = `Open ${activeItem.label} Gallery`;
+        btn.onclick = () => {
+            localStorage.setItem('active_gallery_queue_id', activeItem.queueId);
+            localStorage.setItem('active_gallery_page', activeItem.page);
+            localStorage.setItem('active_gallery_label', activeItem.label);
+            localStorage.setItem('unlocked_gallery_url', activeItem.page);
+            localStorage.setItem('unlocked_gallery_name', activeItem.label);
+            window.location.href = activeItem.page;
+        };
+        listEl.appendChild(btn);
     }
 
     function openConnectionFeePickerScreen(categoryLabel = "") {
@@ -1859,11 +1833,14 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             queue = queue.map(item => {
                 if (!marked && ((activeQueueId && item.queueId === activeQueueId) || (!activeQueueId && !item.completed && item.page === activePage))) {
                     marked = true;
-                    return { ...item, completed: true };
+                    return { ...item, completed: true, pickedCount: photoCount };
                 }
                 return item;
             });
             saveGalleryQueue(queue);
+            localStorage.setItem('gallery_selection_counts', JSON.stringify(
+                queue.map(q => ({ label: q.label, pickedCount: q.pickedCount || 0 }))
+            ));
             localStorage.removeItem('active_gallery_queue_id');
 
             let queuedImages = [];
@@ -1897,7 +1874,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             localStorage.setItem('cp_entered_chat', 'true');
 
             const totalSelectedPhotos = queuedImages.length;
-            const allCategoriesLabel = queue.map(q => q.label).join(', ') || activeCat;
+            const allCategoriesLabel = queue.map(q => `${q.label} (${q.pickedCount || 0} selected)`).join(', ') || activeCat;
 
             if (queuedImages.length > 0) {
                 queuedImages.forEach(entry => {
@@ -1940,7 +1917,8 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                     optionId: matched.id,
                     label: matched.label,
                     page: matched.page,
-                    completed: false
+                    completed: false,
+                    pickedCount: 0
                 }];
                 saveGalleryQueue(queue);
             }
@@ -2435,9 +2413,18 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const nameStatus = capturedName ? `${capturedName} (ALREADY GIVEN — DO NOT ASK AGAIN)` : 'Not yet given';
         const addressStatus = capturedAddress ? `${capturedAddress} (ALREADY GIVEN — DO NOT ASK AGAIN)` : 'Not yet given';
 
+        let selectionCountsSummary = 'None';
+        try {
+            const counts = JSON.parse(localStorage.getItem('gallery_selection_counts') || '[]');
+            if (counts.length > 0) {
+                selectionCountsSummary = counts.map(c => `${c.label}: ${c.pickedCount} picture(s)`).join(' | ');
+            }
+        } catch (_) {}
+
         return `[ALREADY KNOWN USER STATE]
 - Selected Connections: ${selectedNames} (ALREADY CHOSEN ON FIRST SCREEN — DO NOT ASK WHICH CONNECTION THEY WANT OR LIST OPTIONS AGAIN)
 - Paid Connections (${paidList.length}): ${paidNames}
+- Pictures Chosen Per Connection: ${selectionCountsSummary}
 - Total Membership Fee for Paid Connections: ${formatNaira(totalAmount)}
 - User Name: ${nameStatus}
 - User Address / Location: ${addressStatus}
