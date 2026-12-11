@@ -2,24 +2,23 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- Prevents page zooming and mobile viewport clipping -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>All Candidate Pictures - Gallery</title>
     <style>
         :root {
-            --bg-color: #0b0b0b;
-            --card-bg: #161616;
+            --bg-color: #000000;
+            --card-bg: #0c1016;
             --accent-gold: #D4AF37;
             --accent-gold-dark: #AA7C11;
             --text-color: #FFFFFF;
-            --border-color: #333333;
+            --border-color: #26313d;
         }
 
-        * { 
-            box-sizing: border-box; 
-            margin: 0; 
-            padding: 0; 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -32,86 +31,137 @@
             overflow-x: hidden;
         }
 
-        body { 
-            padding: 16px; 
-            max-width: 600px; 
-            margin: 0 auto; 
-        }
-        
-        header { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            padding-bottom: 16px; 
-            border-bottom: 1.5px solid var(--accent-gold); 
-            margin-bottom: 20px; 
+        body {
+            padding: 16px 16px 40px 16px;
+            max-width: 600px;
+            margin: 0 auto;
         }
 
-        h1 { 
-            font-size: 18px; 
-            color: var(--accent-gold); 
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 1.5px solid var(--accent-gold);
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: 17px;
+            color: var(--accent-gold);
             font-weight: 800;
             text-transform: uppercase;
         }
 
-        .nav-link { 
-            color: var(--accent-gold); 
-            text-decoration: none; 
-            font-size: 15px; 
+        .nav-link {
+            color: var(--accent-gold);
+            text-decoration: none;
+            font-size: 14.5px;
             font-weight: 700;
         }
 
-        /* 2-Column Responsive Mobile Grid */
-        .grid-container { 
-            display: grid; 
-            grid-template-columns: repeat(2, 1fr); 
-            gap: 14px; 
-        }
-
-        .profile-card { 
-            background: var(--card-bg); 
-            border-radius: 12px; 
-            overflow: hidden; 
-            border: 1.5px solid var(--accent-gold);
-            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.15); 
-            display: flex; 
-            flex-direction: column; 
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
             position: relative;
         }
 
-        .card-label {
-            position: absolute;
-            top: 8px;
-            left: 8px;
-            background: rgba(0, 0, 0, 0.7);
-            color: #FFFFFF;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 700;
-            z-index: 2;
+        .profile-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1.5px solid var(--border-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            transition: filter 0.25s ease, opacity 0.25s ease;
         }
 
-        /* Displays entire photo fully without cropping */
-        .profile-card img { 
-            width: 100%; 
-            height: 220px; 
-            object-fit: contain; 
+        .profile-card img {
+            width: 100%;
+            height: 210px;
+            object-fit: contain;
             background: #000000;
             display: block;
         }
 
-        /* Loading Spinner */
-        .spinner { 
-            border: 4px solid rgba(255,255,255,0.1); 
-            width: 48px; 
-            height: 48px; 
-            border-radius: 50%; 
-            border-left-color: var(--accent-gold); 
-            animation: spin 1s linear infinite; 
-            margin: 40px auto; 
+        .card-connection-footer {
+            padding: 9px 10px;
+            background: #070a0e;
+            border-top: 1px solid #1d2733;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            text-align: center;
+            line-height: 1.3;
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .profile-card.locked-blur img,
+        .profile-card.locked-blur .card-connection-footer {
+            filter: blur(11px);
+            opacity: 0.45;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .half-lock-card {
+            grid-column: 1 / -1;
+            background: #0b1118;
+            border: 1.5px solid var(--accent-gold);
+            border-radius: 12px;
+            padding: 18px 16px;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin: 4px 0;
+        }
+
+        .half-lock-card.visible {
+            display: flex;
+        }
+
+        .half-lock-title {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--accent-gold);
+        }
+
+        .half-lock-desc {
+            font-size: 13.5px;
+            color: #d6e0ea;
+            line-height: 1.45;
+            max-width: 420px;
+        }
+
+        .pay-back-btn {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-dark) 100%);
+            color: #000000;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 13.5px;
+            text-transform: uppercase;
+            padding: 11px 16px;
+            border-radius: 9px;
+            display: inline-block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border-left-color: var(--accent-gold);
+            animation: spin 1s linear infinite;
+            margin: 40px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
@@ -132,29 +182,55 @@
     const GITHUB_USERNAME = "gempluto";
     const REPO_NAME = "my-project";
 
-    // All possible folders where candidate pictures are stored
-    const foldersToScan = [
-        '', // Root images folder
-        'sugar_mommy',
-        'vip_social',
-        'private_video',
-        'casual_friendship',
-        'media_exchange',
-        'serious_ng',
-        'serious_int',
-        'paid_chat'
-    ];
+    const FOLDER_CONNECTION_NAMES = {
+        "": "General Connection",
+        "sugar_mommy": "Sugar mommy or Sugar daddy",
+        "vip_social": "VIP Social Connection",
+        "private_video": "Sex video",
+        "casual_friendship": "Friends with benefits",
+        "media_exchange": "Hookup girls group",
+        "serious_ng": "Serious relationship in Nigeria",
+        "serious_int": "Serious relationship outside Nigeria",
+        "paid_chat": "Get paid for chatting with rich people abroad"
+    };
 
-    window.addEventListener('DOMContentLoaded', () => {
+    const foldersToScan = Object.keys(FOLDER_CONNECTION_NAMES);
+    let halfLockTriggered = false;
+
+    window.addEventListener("DOMContentLoaded", () => {
         loadAllPhotosImmediately();
+        window.addEventListener("scroll", evaluateHalfScrollLock, { passive: true });
     });
 
+    function evaluateHalfScrollLock() {
+        const cards = Array.from(document.querySelectorAll(".profile-card"));
+        if (cards.length < 2) return;
+
+        const halfIndex = Math.ceil(cards.length / 2);
+        const midpointCard = cards[halfIndex - 1];
+        if (!midpointCard) return;
+
+        const rect = midpointCard.getBoundingClientRect();
+        const viewportMid = window.innerHeight * 0.6;
+
+        if (rect.top <= viewportMid || window.scrollY + window.innerHeight >= document.documentElement.scrollHeight * 0.5) {
+            halfLockTriggered = true;
+            const lockBanner = document.getElementById("halfLockBanner");
+            if (lockBanner) lockBanner.classList.add("visible");
+
+            cards.forEach((card, idx) => {
+                if (idx >= halfIndex) {
+                    card.classList.add("locked-blur");
+                }
+            });
+        }
+    }
+
     async function loadAllPhotosImmediately() {
-        const grid = document.getElementById('galleryGrid');
+        const grid = document.getElementById("galleryGrid");
         let allImageFiles = [];
 
         try {
-            // Fetch images across ALL folders simultaneously
             const fetchPromises = foldersToScan.map(folder => {
                 const path = folder ? `images/${folder}` : `images`;
                 return fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${path}`)
@@ -167,16 +243,18 @@
             results.forEach((files, index) => {
                 if (Array.isArray(files)) {
                     const folder = foldersToScan[index];
+                    const connectionName = FOLDER_CONNECTION_NAMES[folder] || "Connection";
+
                     files.forEach(file => {
-                        // Keep only valid image files
-                        if (file.type === 'file' && file.name.match(/\.(jpg|jpeg|png|webp)$/i)) {
-                            const rawUrl = folder 
+                        if (file.type === "file" && file.name.match(/\.(jpg|jpeg|png|webp)$/i)) {
+                            const rawUrl = folder
                                 ? `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${REPO_NAME}/main/images/${folder}/${file.name}`
                                 : `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${REPO_NAME}/main/images/${file.name}`;
 
                             allImageFiles.push({
                                 url: file.download_url || rawUrl,
-                                fallback: rawUrl
+                                fallback: rawUrl,
+                                connectionName: connectionName
                             });
                         }
                     });
@@ -188,21 +266,36 @@
                 return;
             }
 
-            // Render all collected pictures immediately
-            grid.innerHTML = '';
-            allImageFiles.forEach((imgObj) => {
+            const halfIndex = Math.ceil(allImageFiles.length / 2);
+            grid.innerHTML = "";
+
+            allImageFiles.forEach((imgObj, idx) => {
+                if (idx === halfIndex) {
+                    grid.innerHTML += `
+                        <div id="halfLockBanner" class="half-lock-card ${halfLockTriggered ? "visible" : ""}">
+                            <div class="half-lock-title">Remaining Pictures Locked</div>
+                            <div class="half-lock-desc">
+                                The rest of the pictures are blurred and locked. Head back and make payment for the membership fee to view all connections.
+                            </div>
+                            <a href="index.html" class="pay-back-btn">Go Back &amp; Make Membership Payment</a>
+                        </div>
+                    `;
+                }
+
+                const blurClass = (halfLockTriggered && idx >= halfIndex) ? " locked-blur" : "";
                 grid.innerHTML += `
-                    <div class="profile-card">
-                        <span class="card-label">Candidate</span>
-                        <img 
-                            src="${imgObj.url}" 
-                            alt="Candidate" 
+                    <div class="profile-card${blurClass}">
+                        <img
+                            src="${imgObj.url}"
+                            alt="${imgObj.connectionName}"
                             onerror="this.onerror=null; this.src='${imgObj.fallback}';"
                         >
+                        <div class="card-connection-footer">${imgObj.connectionName}</div>
                     </div>
                 `;
             });
 
+            evaluateHalfScrollLock();
         } catch (err) {
             grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#FFFFFF; font-weight:700; margin-top:20px;'>Error loading pictures. Please refresh the page.</p>";
         }
