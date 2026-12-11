@@ -32,7 +32,7 @@
         }
 
         body {
-            padding: 16px 16px 40px 16px;
+            padding: 16px 16px 48px 16px;
             max-width: 600px;
             margin: 0 auto;
         }
@@ -76,14 +76,13 @@
             display: flex;
             flex-direction: column;
             position: relative;
-            transition: filter 0.25s ease, opacity 0.25s ease;
         }
 
         .profile-card img {
             width: 100%;
             height: 210px;
-            object-fit: contain;
-            background: #000000;
+            object-fit: cover;
+            background: #05080c;
             display: block;
         }
 
@@ -98,24 +97,55 @@
             line-height: 1.3;
         }
 
-        /* Dark shadow & blur over the next two rows past the 5-cycle lock */
-        .profile-card.locked-shadow {
+        /* Progressive blur & dark shadow across the two rows after the lock button */
+        .profile-card.gradual-lock {
             pointer-events: none;
             user-select: none;
+            border-color: rgba(255, 255, 255, 0.06);
         }
 
-        .profile-card.locked-shadow img,
-        .profile-card.locked-shadow .card-connection-footer {
-            filter: blur(12px) brightness(0.22);
-            opacity: 0.35;
+        .profile-card.gradual-lock .card-media-wrap {
+            position: relative;
+            overflow: hidden;
         }
 
-        .profile-card.locked-shadow::after {
+        .profile-card.gradual-lock img,
+        .profile-card.gradual-lock .card-connection-footer {
+            filter: blur(calc(var(--lock-blur, 6px) + var(--scroll-boost, 0px))) brightness(var(--lock-bright, 0.65));
+            transition: filter 0.18s ease-out, opacity 0.18s ease-out;
+        }
+
+        .profile-card.gradual-lock::after {
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.94) 100%);
+            background: rgba(0, 0, 0, var(--lock-dark, 0.35));
             pointer-events: none;
+            transition: background 0.18s ease-out;
+        }
+
+        .profile-card.gradual-lock[data-lock-step="0"] {
+            --lock-blur: 4px;
+            --lock-dark: 0.25;
+            --lock-bright: 0.78;
+        }
+
+        .profile-card.gradual-lock[data-lock-step="1"] {
+            --lock-blur: 9px;
+            --lock-dark: 0.48;
+            --lock-bright: 0.56;
+        }
+
+        .profile-card.gradual-lock[data-lock-step="2"] {
+            --lock-blur: 16px;
+            --lock-dark: 0.74;
+            --lock-bright: 0.32;
+        }
+
+        .profile-card.gradual-lock[data-lock-step="3"] {
+            --lock-blur: 24px;
+            --lock-dark: 0.94;
+            --lock-bright: 0.12;
         }
 
         .lock-gate-card {
@@ -125,7 +155,7 @@
             border-radius: 12px;
             padding: 18px 16px;
             text-align: center;
-            display: none;
+            display: flex;
             flex-direction: column;
             align-items: center;
             gap: 10px;
@@ -133,10 +163,6 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
             position: relative;
             z-index: 5;
-        }
-
-        .lock-gate-card.visible {
-            display: flex;
         }
 
         .lock-gate-title {
@@ -190,7 +216,7 @@
 <div class="grid-container" id="galleryGrid">
     <div style="grid-column: 1/-1; text-align: center;">
         <div class="spinner"></div>
-        <p style="color:#FFFFFF; font-weight:700;">Loading all pictures...</p>
+        <p style="color:#FFFFFF; font-weight:700;">Loading pictures...</p>
     </div>
 </div>
 
@@ -198,7 +224,6 @@
     const GITHUB_USERNAME = "gempluto";
     const REPO_NAME = "my-project";
 
-    // Ordered connection folders for round-robin cycling (up to 8 connections)
     const CONNECTION_CYCLE_FOLDERS = [
         { folder: "sugar_mommy", name: "Sugar mommy or Sugar daddy" },
         { folder: "media_exchange", name: "Hookup girls group" },
@@ -210,15 +235,23 @@
         { folder: "vip_social", name: "VIP Social Connection" }
     ];
 
+    const FALLBACK_PHOTOS = [
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=70",
+        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=70",
+        "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=70",
+        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=70",
+        "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=70",
+        "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=500&q=70"
+    ];
+
     const MAX_CYCLES_BEFORE_LOCK = 5;
-    const SHADOW_ROWS_AFTER_LOCK = 2; // 2-column grid => 4 cards = 2 rows
-    const SHADOW_CARDS_AFTER_LOCK = SHADOW_ROWS_AFTER_LOCK * 2;
+    const SHADOW_CARDS_AFTER_LOCK = 4; // 2 rows in a 2-column grid
 
     let maxScrollAllowed = Infinity;
 
     window.addEventListener("DOMContentLoaded", () => {
         loadRoundRobinPhotos();
-        window.addEventListener("scroll", enforceScrollLimit, { passive: true });
+        window.addEventListener("scroll", onGalleryScroll, { passive: true });
     });
 
     function buildInterleavedList(folderBuckets) {
@@ -228,7 +261,6 @@
             if (b.items.length > maxLen) maxLen = b.items.length;
         });
 
-        // Cycle 1 picture from each connection in turn, repeating up to MAX_CYCLES_BEFORE_LOCK
         for (let round = 0; round < maxLen; round++) {
             for (let f = 0; f < folderBuckets.length; f++) {
                 const bucket = folderBuckets[f];
@@ -244,9 +276,25 @@
         return ordered;
     }
 
+    function buildFallbackItems() {
+        const list = [];
+        for (let round = 0; round < MAX_CYCLES_BEFORE_LOCK + 1; round++) {
+            CONNECTION_CYCLE_FOLDERS.forEach((conn, idx) => {
+                const url = FALLBACK_PHOTOS[(round * 3 + idx) % FALLBACK_PHOTOS.length];
+                list.push({
+                    url,
+                    fallback: url,
+                    connectionName: conn.name,
+                    cycleNumber: round + 1
+                });
+            });
+        }
+        return list;
+    }
+
     function computeScrollCap() {
         const lockCard = document.getElementById("fiveCycleLockCard");
-        const shadowCards = Array.from(document.querySelectorAll(".profile-card.locked-shadow"));
+        const shadowCards = Array.from(document.querySelectorAll(".profile-card.gradual-lock"));
         if (!lockCard) {
             maxScrollAllowed = Infinity;
             return;
@@ -255,11 +303,26 @@
         const lastShadow = shadowCards[shadowCards.length - 1];
         const anchorEl = lastShadow || lockCard;
         const rect = anchorEl.getBoundingClientRect();
-        const absoluteBottom = rect.bottom + window.scrollY;
-        maxScrollAllowed = Math.max(0, absoluteBottom - window.innerHeight + 12);
+        maxScrollAllowed = Math.max(0, rect.bottom + window.scrollY - window.innerHeight + 8);
     }
 
-    function enforceScrollLimit() {
+    function updateProgressiveBlurBoost() {
+        const lockCard = document.getElementById("fiveCycleLockCard");
+        const shadowCards = Array.from(document.querySelectorAll(".profile-card.gradual-lock"));
+        if (!lockCard || shadowCards.length === 0) return;
+
+        const lockRect = lockCard.getBoundingClientRect();
+        const travel = Math.max(1, window.innerHeight - lockRect.top);
+        const ratio = Math.min(1, Math.max(0, travel / Math.max(220, window.innerHeight * 0.75)));
+        const boostPx = (ratio * 8).toFixed(1);
+
+        shadowCards.forEach(card => {
+            card.style.setProperty("--scroll-boost", `${boostPx}px`);
+        });
+    }
+
+    function onGalleryScroll() {
+        updateProgressiveBlurBoost();
         if (window.scrollY > maxScrollAllowed) {
             window.scrollTo({
                 top: maxScrollAllowed,
@@ -300,39 +363,48 @@
                 };
             });
 
-            const interleaved = buildInterleavedList(folderBuckets);
-
+            let interleaved = buildInterleavedList(folderBuckets);
             if (interleaved.length === 0) {
-                grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#FFFFFF; font-weight:700; margin-top:20px;'>No candidate pictures uploaded yet.</p>";
-                return;
+                interleaved = buildFallbackItems();
             }
 
-            // Find where the 5th full cycle finishes
             let lockInsertIndex = interleaved.findIndex(item => item.cycleNumber > MAX_CYCLES_BEFORE_LOCK);
             if (lockInsertIndex === -1) {
-                lockInsertIndex = interleaved.length;
+                lockInsertIndex = Math.max(2, interleaved.length - SHADOW_CARDS_AFTER_LOCK);
             }
 
             const visibleBeforeLock = interleaved.slice(0, lockInsertIndex);
-            const afterLockSlice = interleaved.slice(lockInsertIndex, lockInsertIndex + SHADOW_CARDS_AFTER_LOCK);
+            let afterLockSlice = interleaved.slice(lockInsertIndex, lockInsertIndex + SHADOW_CARDS_AFTER_LOCK);
+
+            while (afterLockSlice.length < SHADOW_CARDS_AFTER_LOCK) {
+                const filler = FALLBACK_PHOTOS[afterLockSlice.length % FALLBACK_PHOTOS.length];
+                const connMeta = CONNECTION_CYCLE_FOLDERS[afterLockSlice.length % CONNECTION_CYCLE_FOLDERS.length];
+                afterLockSlice.push({
+                    url: filler,
+                    fallback: filler,
+                    connectionName: connMeta.name
+                });
+            }
 
             grid.innerHTML = "";
 
             visibleBeforeLock.forEach(imgObj => {
                 grid.innerHTML += `
                     <div class="profile-card">
-                        <img
-                            src="${imgObj.url}"
-                            alt="${imgObj.connectionName}"
-                            onerror="this.onerror=null; this.src='${imgObj.fallback}';"
-                        >
+                        <div class="card-media-wrap">
+                            <img
+                                src="${imgObj.url}"
+                                alt="${imgObj.connectionName}"
+                                onerror="this.onerror=null; this.src='${imgObj.fallback}';"
+                            >
+                        </div>
                         <div class="card-connection-footer">${imgObj.connectionName}</div>
                     </div>
                 `;
             });
 
             grid.innerHTML += `
-                <div id="fiveCycleLockCard" class="lock-gate-card visible">
+                <div id="fiveCycleLockCard" class="lock-gate-card">
                     <div class="lock-gate-title">Unlock Other Pictures</div>
                     <div class="lock-gate-desc">
                         To unlock other pictures, please go and make your payment for the membership fee and begin your connection.
@@ -341,20 +413,25 @@
                 </div>
             `;
 
-            afterLockSlice.forEach(imgObj => {
+            afterLockSlice.forEach((imgObj, stepIdx) => {
                 grid.innerHTML += `
-                    <div class="profile-card locked-shadow">
-                        <img
-                            src="${imgObj.url}"
-                            alt="${imgObj.connectionName}"
-                            onerror="this.onerror=null; this.src='${imgObj.fallback}';"
-                        >
+                    <div class="profile-card gradual-lock" data-lock-step="${stepIdx}">
+                        <div class="card-media-wrap">
+                            <img
+                                src="${imgObj.url}"
+                                alt="${imgObj.connectionName}"
+                                onerror="this.onerror=null; this.src='${imgObj.fallback}';"
+                            >
+                        </div>
                         <div class="card-connection-footer">${imgObj.connectionName}</div>
                     </div>
                 `;
             });
 
-            setTimeout(computeScrollCap, 100);
+            setTimeout(() => {
+                computeScrollCap();
+                updateProgressiveBlurBoost();
+            }, 120);
         } catch (err) {
             grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#FFFFFF; font-weight:700; margin-top:20px;'>Error loading pictures. Please refresh the page.</p>";
         }
