@@ -68,7 +68,6 @@
         :root {
             --bg-black: #000000;
             --bg-card-dark: #0a0f14;
-            --bg-elevated: #111822;
             --border-dark: #222d3a;
             --text-main: #f3f6f9;
             --text-muted: #9aa8b6;
@@ -158,7 +157,7 @@
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 13px;
         }
 
         .screen-title {
@@ -174,6 +173,13 @@
             font-size: 13.5px;
             color: var(--text-muted);
             line-height: 1.45;
+        }
+
+        .section-divider {
+            width: 100%;
+            height: 1px;
+            background: #202b38;
+            margin: 4px 0;
         }
 
         /* Dark Input Cards */
@@ -485,93 +491,6 @@
             border-bottom: none;
         }
 
-        .top-back-btn {
-            align-self: flex-start;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--bg-card-dark);
-            color: var(--text-main);
-            border: 1px solid #2e3e50;
-            border-radius: 9px;
-            padding: 8px 13px;
-            font-size: 13.5px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        /* Sample Connections Modal / Overlay */
-        .sample-modal {
-            position: fixed;
-            inset: 0;
-            background: #000000;
-            z-index: 1500;
-            display: none;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .sample-modal.open {
-            display: flex;
-        }
-
-        .sample-header {
-            padding: 14px 16px;
-            border-bottom: 1px solid #1d2630;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: #05080c;
-        }
-
-        .sample-scroll-area {
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .sample-card {
-            background: #0a0f14;
-            border: 1px solid #1f2a36;
-            border-radius: 10px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .sample-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-        }
-
-        .sample-thumb {
-            width: 100%;
-            height: 110px;
-            object-fit: cover;
-            border-radius: 8px;
-            border: 1px solid #253240;
-            background: #05080c;
-        }
-
-        .sample-lock-banner {
-            background: #0d1620;
-            border: 1.5px solid var(--gold-bright);
-            border-radius: 12px;
-            padding: 16px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 6px;
-        }
-
         /* Loading Overlay (5 to 8 seconds) */
         .load-overlay {
             position: fixed;
@@ -604,7 +523,7 @@
             to { transform: rotate(360deg); }
         }
 
-        /* Custom Black + Deep Blue Card with Curved Gold Divider (Based on image_f0f2d4.jpg) */
+        /* Custom Black + Deep Blue Card with Curved Gold Divider */
         .membership-card-visual {
             width: 100%;
             aspect-ratio: 1.62 / 1;
@@ -620,7 +539,6 @@
             align-items: stretch;
         }
 
-        /* Curved gold line dividing left dark/navy side and right deep blue side */
         .membership-card-visual::before {
             content: "";
             position: absolute;
@@ -779,11 +697,10 @@
 
 <div class="app-shell">
 
-    <!-- SCREEN 1: REGISTRATION (NAME, LOCATION, PHONE + COUNTRY CODE, PHOTO + SMALL PREVIEW) + CONNECTION SELECTION + SAMPLE -->
+    <!-- SCREEN 1: REGISTRATION + CONNECTION SELECTION + VIEW PICTURES -->
     <div id="screenStart" class="stage-screen active">
         <div class="screen-inner">
             <div class="screen-title">Connection Platform</div>
-            <div class="screen-subtitle">Enter your details, upload a small preview photo, and choose your connection(s) below.</div>
 
             <div class="field-box">
                 <label class="field-label" for="regNameInput">Your Full Name</label>
@@ -816,13 +733,14 @@
             <div class="photo-upload-row" onclick="document.getElementById('regPhotoInput').click()">
                 <div class="photo-upload-meta">
                     <div class="photo-upload-title">Upload Your Picture</div>
-                    <div id="regPhotoFileName" class="photo-upload-hint">Tap to select your photo (small preview)</div>
+                    <div id="regPhotoFileName" class="photo-upload-hint">Tap to select your photo</div>
                 </div>
                 <div id="regPhotoPlaceholder" class="small-photo-placeholder">📷</div>
                 <img id="regPhotoPreview" class="small-photo-preview" alt="Your Photo Preview" />
             </div>
 
-            <div class="screen-title" style="font-size:15.5px;margin-top:4px;">Select Connection(s) & Pricing</div>
+            <div class="section-divider"></div>
+
             <div id="connectionList" class="connection-list"></div>
 
             <div class="summary-bar">
@@ -833,7 +751,7 @@
             <div id="startError" class="error-text"></div>
 
             <button type="button" class="gold-btn" onclick="startPaystackTransferCheckout()">Continue to Bank Transfer</button>
-            <button type="button" class="dark-outline-btn" onclick="openSampleConnectionsModal()">View Sample Connections Preview</button>
+            <button type="button" class="dark-outline-btn" onclick="window.location.href='gallery.html'">View Pictures</button>
         </div>
     </div>
 
@@ -905,7 +823,6 @@
                 Screenshot this card or tap Save / Download below to save it to your phone. Keep your Membership ID handy.
             </div>
 
-            <!-- Dark Black & Deep Blue Card with Curved Gold Line -->
             <div id="membershipCardEl" class="membership-card-visual">
                 <div class="card-left-col">
                     <div>
@@ -959,43 +876,6 @@
 
 </div>
 
-<!-- SAMPLE CONNECTIONS PREVIEW OVERLAY (WITH SCROLL LOCK PROMPT) -->
-<div id="sampleModal" class="sample-modal">
-    <div class="sample-header">
-        <strong style="font-size:15px;color:var(--gold-bright);">Sample Connections Preview</strong>
-        <button type="button" class="top-back-btn" onclick="closeSampleConnectionsModal()">Close</button>
-    </div>
-    <div id="sampleScrollArea" class="sample-scroll-area" onscroll="handleSampleScroll()">
-        <div class="screen-subtitle" style="text-align:left;">
-            Preview a small sample of available connections below. Scroll to see more sample previews.
-        </div>
-
-        <div class="sample-card">
-            <div class="info-panel-title">Sample: Sugar Mommy / Sugar Daddy</div>
-            <div class="sample-grid">
-                <img class="sample-thumb" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=60" alt="Sample 1" />
-                <img class="sample-thumb" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=60" alt="Sample 2" />
-            </div>
-        </div>
-
-        <div class="sample-card">
-            <div class="info-panel-title">Sample: Hookup & Serious Connections</div>
-            <div class="sample-grid">
-                <img class="sample-thumb" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=60" alt="Sample 3" />
-                <img class="sample-thumb" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=60" alt="Sample 4" />
-            </div>
-        </div>
-
-        <div id="sampleLockBanner" class="sample-lock-banner" style="display:none;">
-            <div class="info-panel-title" style="color:var(--gold-bright);">Full Connections Locked</div>
-            <div class="info-panel-body">
-                Please head back to complete your connection details and payment so you can see the full connection pictures.
-            </div>
-            <button type="button" class="gold-btn" onclick="closeSampleConnectionsModal()">Head Back to Complete Connection</button>
-        </div>
-    </div>
-</div>
-
 <!-- 5 TO 8 SECOND LOADING SCREEN AFTER GALLERY SELECTION -->
 <div id="approvalLoadOverlay" class="load-overlay">
     <div class="spinner"></div>
@@ -1007,7 +887,6 @@
     const PAYSTACK_PUBLIC_KEY = "pk_live_ac4e9511512fcb4d749683e115fdc947f62e5dca";
     const MEMBERSHIP_ID = "444808";
     const WHATSAPP_ONLY_NUMBER = "2347084316064";
-    const WHATSAPP_DISPLAY_NUMBER = "+2347084316064";
     const SEX_VIDEO_URL = "https://www.pornhub.com/video/search?search=big+ass+ebony";
 
     const SINGLE_SELECTION_IDS = new Set(["1", "8"]);
@@ -1047,6 +926,7 @@
         if (target) {
             target.classList.add("active");
             target.scrollTop = 0;
+            localStorage.setItem("cp_current_screen", screenId);
         }
     }
 
@@ -1172,7 +1052,9 @@
         const profileData = {
             name: nameVal,
             location: locVal,
-            phone: `${codeVal}${rawPhone}`
+            phone: `${codeVal}${rawPhone}`,
+            countryCode: codeVal,
+            localPhone: rawPhone
         };
         localStorage.setItem("cp_user_profile", JSON.stringify(profileData));
         return profileData;
@@ -1200,9 +1082,7 @@
                 localStorage.setItem("cp_last_paystack_ref", response.reference || "");
                 if (typeof onSuccess === "function") onSuccess(response);
             },
-            onClose: function() {
-                // User closed Paystack transfer prompt
-            }
+            onClose: function() {}
         });
 
         handler.openIframe();
@@ -1361,7 +1241,6 @@
             saveGalleryQueue(queue);
         }
 
-        // Store all selected pictures in the background (not shown as a preview box on gallery screen)
         const backgroundBundle = queue.map(q => ({
             id: q.id,
             label: q.label,
@@ -1449,6 +1328,7 @@
             email: email,
             purpose: "Match Phone Number Unlock",
             onSuccess: function() {
+                localStorage.setItem("cp_phone_paid", "true");
                 const paid = getPaidConnections();
                 const hasWhatsappOnlyConnection = paid.some(c => c.usesWhatsappContact);
                 if (hasWhatsappOnlyConnection) {
@@ -1484,6 +1364,7 @@
             email: email,
             purpose: `Final Tier - ${selectedFinalTier.name}`,
             onSuccess: function() {
+                localStorage.setItem("cp_final_tier_paid", "true");
                 renderMembershipCard(false);
                 showScreen("screenMembershipCard");
             }
@@ -1546,7 +1427,6 @@
         canvas.height = 675;
         const ctx = canvas.getContext("2d");
 
-        // Dark black and deep blue background matching image_f0f2d4.jpg
         const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
         bgGrad.addColorStop(0, "#040609");
         bgGrad.addColorStop(0.45, "#07132c");
@@ -1554,7 +1434,6 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Curved gold divider line
         ctx.save();
         ctx.strokeStyle = "#f5c84c";
         ctx.lineWidth = 8;
@@ -1564,7 +1443,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Top-left brand text (Connection Platform)
         ctx.fillStyle = "#f5c84c";
         ctx.font = "900 32px sans-serif";
         ctx.fillText("CONNECTION PLATFORM", 56, 86);
@@ -1573,7 +1451,6 @@
         ctx.font = "600 22px sans-serif";
         ctx.fillText("Verified Member Pass", 56, 122);
 
-        // Bottom-left user name & location
         ctx.fillStyle = "#8fa6c2";
         ctx.font = "700 18px sans-serif";
         ctx.fillText("MEMBER NAME", 56, 485);
@@ -1586,7 +1463,6 @@
         ctx.font = "600 22px sans-serif";
         ctx.fillText((profile.location || "Nigeria").slice(0, 32), 56, 568);
 
-        // Right side header, big Membership ID (444808), and paid connection label
         ctx.textAlign = "right";
         ctx.fillStyle = "#cbd5e1";
         ctx.font = "700 20px sans-serif";
@@ -1635,31 +1511,13 @@
         }, "image/png");
     }
 
-    function openSampleConnectionsModal() {
-        document.getElementById("sampleLockBanner").style.display = "none";
-        document.getElementById("sampleModal").classList.add("open");
-        document.getElementById("sampleScrollArea").scrollTop = 0;
-    }
-
-    function closeSampleConnectionsModal() {
-        document.getElementById("sampleModal").classList.remove("open");
-    }
-
-    function handleSampleScroll() {
-        const area = document.getElementById("sampleScrollArea");
-        if (!area) return;
-        if (area.scrollTop > 40) {
-            document.getElementById("sampleLockBanner").style.display = "flex";
-        }
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-        renderConnectionList();
-
+    function restoreSavedSessionOnLoad() {
         try {
             const savedProfile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
             if (savedProfile.name) document.getElementById("regNameInput").value = savedProfile.name;
             if (savedProfile.location) document.getElementById("regLocationInput").value = savedProfile.location;
+            if (savedProfile.countryCode) document.getElementById("regCountryCode").value = savedProfile.countryCode;
+            if (savedProfile.localPhone) document.getElementById("regPhoneInput").value = savedProfile.localPhone;
         } catch (_) {}
 
         if (userPhotoDataUrl) {
@@ -1670,7 +1528,41 @@
             placeholderEl.style.display = "none";
         }
 
-        checkGalleryReturn();
+        if (checkGalleryReturn()) return;
+
+        const savedScreen = localStorage.getItem("cp_current_screen") || "screenStart";
+
+        // If refreshed while on the gallery stage, return to the main starting screen
+        if (savedScreen === "screenGallery") {
+            localStorage.setItem("cp_current_screen", "screenStart");
+            showScreen("screenStart");
+            return;
+        }
+
+        if (savedScreen === "screenApproval") {
+            renderApprovalStage();
+            showScreen("screenApproval");
+            return;
+        }
+
+        if (savedScreen === "screenFinalTiers") {
+            showScreen("screenFinalTiers");
+            return;
+        }
+
+        if (savedScreen === "screenMembershipCard") {
+            const paid = getPaidConnections();
+            renderMembershipCard(paid.some(c => c.usesWhatsappContact));
+            showScreen("screenMembershipCard");
+            return;
+        }
+
+        showScreen("screenStart");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        renderConnectionList();
+        restoreSavedSessionOnLoad();
     });
 </script>
 </body>
