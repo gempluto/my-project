@@ -221,24 +221,6 @@
             color: #5b6977;
         }
 
-        .phone-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .country-select {
-            background: #05080c;
-            color: var(--text-main);
-            border: 1px solid #2c3a4b;
-            border-radius: 8px;
-            padding: 8px 8px;
-            font-size: 13.5px;
-            font-weight: 600;
-            outline: none;
-            max-width: 138px;
-        }
-
         /* Compact Photo Upload + Small Preview */
         .photo-upload-row {
             display: flex;
@@ -697,7 +679,7 @@
 
 <div class="app-shell">
 
-    <!-- SCREEN 1: REGISTRATION + CONNECTION SELECTION + VIEW PICTURES -->
+    <!-- SCREEN 1: REGISTRATION (NAME & LOCATION ONLY) + CONNECTION SELECTION + VIEW PICTURES -->
     <div id="screenStart" class="stage-screen active">
         <div class="screen-inner">
             <div class="screen-title">Connection Platform</div>
@@ -710,33 +692,6 @@
             <div class="field-box">
                 <label class="field-label" for="regLocationInput">Location / City</label>
                 <input type="text" id="regLocationInput" class="dark-input" placeholder="Enter your city or location" />
-            </div>
-
-            <div class="field-box">
-                <label class="field-label" for="regPhoneInput">WhatsApp Phone Number</label>
-                <div class="phone-row">
-                    <select id="regCountryCode" class="country-select" aria-label="Country Code">
-                        <option value="+234" data-min="10" data-max="11" selected>🇳🇬 NG (+234)</option>
-                        <option value="+233" data-min="9" data-max="10">🇬🇭 GH (+233)</option>
-                        <option value="+254" data-min="9" data-max="10">🇰🇪 KE (+254)</option>
-                        <option value="+27" data-min="9" data-max="10">🇿🇦 ZA (+27)</option>
-                        <option value="+44" data-min="10" data-max="11">🇬🇧 UK (+44)</option>
-                        <option value="+1" data-min="10" data-max="10">🇺🇸 US/CA (+1)</option>
-                        <option value="+39" data-min="9" data-max="11">🇮🇹 IT (+39)</option>
-                        <option value="+49" data-min="9" data-max="12">🇩🇪 DE (+49)</option>
-                    </select>
-                    <input type="tel" id="regPhoneInput" class="dark-input" placeholder="e.g. 8012345678" inputmode="numeric" />
-                </div>
-            </div>
-
-            <input type="file" id="regPhotoInput" accept="image/*" style="display:none;" onchange="handleRegPhotoChange(this)" />
-            <div class="photo-upload-row" onclick="document.getElementById('regPhotoInput').click()">
-                <div class="photo-upload-meta">
-                    <div class="photo-upload-title">Upload Your Picture</div>
-                    <div id="regPhotoFileName" class="photo-upload-hint">Tap to select your photo</div>
-                </div>
-                <div id="regPhotoPlaceholder" class="small-photo-placeholder">📷</div>
-                <img id="regPhotoPreview" class="small-photo-preview" alt="Your Photo Preview" />
             </div>
 
             <div class="section-divider"></div>
@@ -755,7 +710,7 @@
         </div>
     </div>
 
-    <!-- SCREEN 2: SEQUENTIAL CONNECTION GALLERY QUEUE -->
+    <!-- SCREEN 2: SEQUENTIAL CONNECTION GALLERY QUEUE + PICTURE UPLOAD BEFORE 5-8s LOADING -->
     <div id="screenGallery" class="stage-screen">
         <div class="screen-inner">
             <div id="galleryTitle" class="screen-title">Connection Gallery</div>
@@ -763,7 +718,21 @@
                 Tap the green button below to view available pictures and pick your match.
             </div>
             <div id="galleryActionContainer" class="connection-list"></div>
-            <button type="button" id="galleryDoneBtn" class="gold-btn" style="display:none;" onclick="beginApprovalLoadingSequence()">Proceed to Approval</button>
+
+            <div id="preLoadPhotoSection" style="display:none;flex-direction:column;gap:12px;margin-top:4px;">
+                <div class="section-divider"></div>
+                <input type="file" id="regPhotoInput" accept="image/*" style="display:none;" onchange="handleRegPhotoChange(this)" />
+                <div class="photo-upload-row" onclick="document.getElementById('regPhotoInput').click()">
+                    <div class="photo-upload-meta">
+                        <div class="photo-upload-title">Upload Your Picture</div>
+                        <div id="regPhotoFileName" class="photo-upload-hint">Tap to select your photo before loading</div>
+                    </div>
+                    <div id="regPhotoPlaceholder" class="small-photo-placeholder">📷</div>
+                    <img id="regPhotoPreview" class="small-photo-preview" alt="Your Photo Preview" />
+                </div>
+                <div id="preLoadPhotoError" class="error-text"></div>
+                <button type="button" id="galleryDoneBtn" class="gold-btn" onclick="beginApprovalLoadingSequence()">Proceed to Approval</button>
+            </div>
         </div>
     </div>
 
@@ -876,11 +845,11 @@
 
 </div>
 
-<!-- 5 TO 8 SECOND LOADING SCREEN AFTER GALLERY SELECTION -->
+<!-- 5 TO 8 SECOND LOADING SCREEN AFTER PICTURE UPLOAD & GALLERY SELECTION -->
 <div id="approvalLoadOverlay" class="load-overlay">
     <div class="spinner"></div>
     <div class="screen-title" style="color:var(--gold-bright);">Processing Your Selected Connections...</div>
-    <div class="screen-subtitle">Verifying your chosen pictures and preparing your connection approval. Please wait.</div>
+    <div class="screen-subtitle">Verifying your picture and chosen matches before approval. Please wait.</div>
 </div>
 
 <script>
@@ -989,7 +958,7 @@
         if (!input.files || !input.files[0]) return;
         const file = input.files[0];
         document.getElementById("regPhotoFileName").textContent = file.name;
-        document.getElementById("startError").textContent = "";
+        document.getElementById("preLoadPhotoError").textContent = "";
 
         const reader = new FileReader();
         reader.onload = function(e) {
@@ -1021,11 +990,6 @@
     function validateRegistrationForm() {
         const nameVal = (document.getElementById("regNameInput").value || "").trim();
         const locVal = (document.getElementById("regLocationInput").value || "").trim();
-        const codeSelect = document.getElementById("regCountryCode");
-        const codeVal = codeSelect.value;
-        const rawPhone = (document.getElementById("regPhoneInput").value || "").replace(/\D/g, "");
-        const minLen = Number(codeSelect.options[codeSelect.selectedIndex].dataset.min || 9);
-        const maxLen = Number(codeSelect.options[codeSelect.selectedIndex].dataset.max || 12);
         const errEl = document.getElementById("startError");
 
         if (!nameVal) {
@@ -1036,14 +1000,6 @@
             errEl.textContent = "Please enter your location or city.";
             return null;
         }
-        if (!rawPhone || rawPhone.length < minLen || rawPhone.length > maxLen) {
-            errEl.textContent = `Please enter a valid WhatsApp phone number (${minLen} to ${maxLen} digits for ${codeVal}).`;
-            return null;
-        }
-        if (!userPhotoDataUrl) {
-            errEl.textContent = "Please upload your picture before continuing.";
-            return null;
-        }
         if (selectedConnections.length === 0) {
             errEl.textContent = "Please select at least one connection.";
             return null;
@@ -1051,10 +1007,7 @@
 
         const profileData = {
             name: nameVal,
-            location: locVal,
-            phone: `${codeVal}${rawPhone}`,
-            countryCode: codeVal,
-            localPhone: rawPhone
+            location: locVal
         };
         localStorage.setItem("cp_user_profile", JSON.stringify(profileData));
         return profileData;
@@ -1149,10 +1102,10 @@
         const container = document.getElementById("galleryActionContainer");
         const titleEl = document.getElementById("galleryTitle");
         const instrEl = document.getElementById("galleryInstruction");
-        const doneBtn = document.getElementById("galleryDoneBtn");
+        const preLoadSection = document.getElementById("preLoadPhotoSection");
 
         container.innerHTML = "";
-        doneBtn.style.display = "none";
+        preLoadSection.style.display = "none";
 
         if (queue.length === 0) {
             titleEl.textContent = "Connection Selection";
@@ -1163,9 +1116,9 @@
         const pending = queue.filter(q => !q.completed);
 
         if (pending.length === 0) {
-            titleEl.textContent = "All Connection Pictures Selected";
-            instrEl.textContent = "You have completed selecting pictures for all your connections. Click below to proceed.";
-            doneBtn.style.display = "block";
+            titleEl.textContent = "Upload Your Picture";
+            instrEl.textContent = "You have finished choosing your connection picture(s). Upload your picture below before the loading screen.";
+            preLoadSection.style.display = "flex";
             return;
         }
 
@@ -1249,18 +1202,19 @@
         }));
         localStorage.setItem("cp_background_selected_images", JSON.stringify(backgroundBundle));
 
-        const stillPending = queue.filter(q => !q.completed);
-        if (stillPending.length > 0) {
-            renderGalleryStage();
-            showScreen("screenGallery");
-            return true;
-        }
-
-        beginApprovalLoadingSequence();
+        renderGalleryStage();
+        showScreen("screenGallery");
         return true;
     }
 
     function beginApprovalLoadingSequence() {
+        const errEl = document.getElementById("preLoadPhotoError");
+        if (!userPhotoDataUrl) {
+            errEl.textContent = "Please upload your picture before proceeding.";
+            return;
+        }
+        errEl.textContent = "";
+
         const overlay = document.getElementById("approvalLoadOverlay");
         overlay.classList.add("show");
         const delayMs = Math.floor(Math.random() * (8000 - 5000 + 1)) + 5000;
@@ -1516,8 +1470,6 @@
             const savedProfile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
             if (savedProfile.name) document.getElementById("regNameInput").value = savedProfile.name;
             if (savedProfile.location) document.getElementById("regLocationInput").value = savedProfile.location;
-            if (savedProfile.countryCode) document.getElementById("regCountryCode").value = savedProfile.countryCode;
-            if (savedProfile.localPhone) document.getElementById("regPhoneInput").value = savedProfile.localPhone;
         } catch (_) {}
 
         if (userPhotoDataUrl) {
@@ -1532,7 +1484,6 @@
 
         const savedScreen = localStorage.getItem("cp_current_screen") || "screenStart";
 
-        // If refreshed while on the gallery stage, return to the main starting screen
         if (savedScreen === "screenGallery") {
             localStorage.setItem("cp_current_screen", "screenStart");
             showScreen("screenStart");
