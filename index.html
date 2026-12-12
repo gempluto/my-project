@@ -182,44 +182,6 @@
             margin: 4px 0;
         }
 
-        .field-box {
-            width: 100%;
-            background: var(--bg-card-dark);
-            border: 1px solid var(--border-dark);
-            border-radius: 10px;
-            padding: 11px 13px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            transition: border-color 0.15s ease;
-        }
-
-        .field-box:focus-within {
-            border-color: var(--green-border);
-        }
-
-        .field-label {
-            font-size: 11.5px;
-            font-weight: 700;
-            letter-spacing: 0.45px;
-            text-transform: uppercase;
-            color: var(--text-muted);
-        }
-
-        .dark-input {
-            width: 100%;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: var(--text-main);
-            font-size: 15px;
-            padding: 2px 0;
-        }
-
-        .dark-input::placeholder {
-            color: #5b6977;
-        }
-
         .photo-upload-row {
             display: flex;
             align-items: center;
@@ -355,15 +317,6 @@
             font-weight: 700;
             color: var(--gold-bright);
             white-space: nowrap;
-        }
-
-        .conn-price.free-tag {
-            color: #4ade80;
-            background: rgba(22, 163, 74, 0.16);
-            border: 1px solid rgba(74, 222, 128, 0.45);
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: 12px;
         }
 
         .summary-bar {
@@ -674,22 +627,17 @@
 
 <div class="app-shell">
 
-    <!-- SCREEN 1: REGISTRATION (NAME & LOCATION ONLY) + CONNECTION SELECTION + VIEW PICTURES -->
+    <!-- SCREEN 1: TOP BUTTONS + DIVIDER + CONNECTION SELECTION -->
     <div id="screenStart" class="stage-screen active">
         <div class="screen-inner">
             <div class="screen-title">Connection Platform</div>
 
-            <div class="field-box">
-                <label class="field-label" for="regNameInput">Your Full Name</label>
-                <input type="text" id="regNameInput" class="dark-input" placeholder="Enter your name" oninput="persistDraftInputs()" />
-            </div>
-
-            <div class="field-box">
-                <label class="field-label" for="regLocationInput">Location / City</label>
-                <input type="text" id="regLocationInput" class="dark-input" placeholder="Enter your city or location" oninput="persistDraftInputs()" />
-            </div>
+            <button type="button" class="dark-outline-btn" onclick="window.location.href='gallery.html'">View Picture / Sample</button>
+            <button type="button" class="green-btn" onclick="openSexVideoLink()">Sex Video</button>
 
             <div class="section-divider"></div>
+
+            <div class="screen-subtitle">Select the connections you want below.</div>
 
             <div id="connectionList" class="connection-list"></div>
 
@@ -701,7 +649,6 @@
             <div id="startError" class="error-text"></div>
 
             <button type="button" class="gold-btn" onclick="startPaystackTransferCheckout()">Continue to Bank Transfer</button>
-            <button type="button" class="dark-outline-btn" onclick="window.location.href='gallery.html'">View Pictures</button>
         </div>
     </div>
 
@@ -731,7 +678,7 @@
         </div>
     </div>
 
-    <!-- SCREEN 3: CONNECTION APPROVED, BREAKDOWN & PHONE NUMBER PAYMENT -->
+    <!-- SCREEN 3: CONNECTION APPROVED, SINGLE TOTAL PRICE & SELECTED ITEMS LIST -->
     <div id="screenApproval" class="stage-screen">
         <div class="screen-inner">
             <div class="screen-title">Connection Approved</div>
@@ -740,12 +687,9 @@
             <div class="info-panel">
                 <div class="info-panel-title">Unlock Match Phone Number</div>
                 <div class="info-panel-body">
-                    Your selected connection(s) have been approved. Tap below to complete your transfer payment and receive your contact details.
+                    Your selected connection has been approved. Tap below to complete your transfer payment and receive your contact details.
                 </div>
-                <div class="kv-row">
-                    <span>Contact Unlock Fee</span>
-                    <strong id="phoneUnlockFeeDisplay" style="color:var(--gold-bright);">₦5,000</strong>
-                </div>
+                <div id="selectedConnectionsBreakdownList"></div>
             </div>
 
             <div id="approvalError" class="error-text"></div>
@@ -794,7 +738,7 @@
                         <div class="card-brand-sub">Verified Member Pass</div>
                     </div>
                     <div class="card-holder-meta">
-                        <div class="card-micro-label">Member Name</div>
+                        <div class="card-micro-label">Member</div>
                         <div id="cardHolderName" class="card-holder-name">Member</div>
                         <div id="cardHolderLocation" class="card-holder-loc">Nigeria</div>
                     </div>
@@ -843,8 +787,8 @@
 <!-- 5 TO 8 SECOND LOADING SCREEN AFTER PICTURE UPLOAD & GALLERY SELECTION -->
 <div id="approvalLoadOverlay" class="load-overlay">
     <div class="spinner"></div>
-    <div id="loadOverlayTitle" class="screen-title" style="color:var(--gold-bright);">Processing Your Selected Connections...</div>
-    <div id="loadOverlaySubtitle" class="screen-subtitle">Verifying your picture and chosen matches before approval. Please wait.</div>
+    <div id="loadOverlayTitle" class="screen-title" style="color:var(--gold-bright);">Processing Your Selected Connection...</div>
+    <div id="loadOverlaySubtitle" class="screen-subtitle">Verifying your picture and chosen match before approval. Please wait.</div>
 </div>
 
 <script>
@@ -857,19 +801,20 @@
     const SINGLE_SELECTION_IDS = new Set(["1", "8"]);
 
     const CONNECTION_OPTIONS = {
-        "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 2000, feeText: "₦2,000", page: "sugar_mommy.html", isFree: false, usesWhatsappContact: true },
-        "2": { id: "2", label: "Hookup girls group", feeAmount: 1500, feeText: "₦1,500", page: "media_exchange.html", isFree: false, usesWhatsappContact: false },
-        "3": { id: "3", label: "Sex video call and friends with benefits", feeAmount: 1000, feeText: "₦1,000", page: "media_exchange.html", isFree: false, usesWhatsappContact: false },
-        "5": { id: "5", label: "Sex video", feeAmount: 0, feeText: "FREE", page: SEX_VIDEO_URL, isFree: true, isExternalLink: true, usesWhatsappContact: false },
-        "6": { id: "6", label: "Serious relationship in Nigeria", feeAmount: 1000, feeText: "₦1,000", page: "serious_ng.html", isFree: false, usesWhatsappContact: false },
-        "7": { id: "7", label: "Serious relationship outside Nigeria", feeAmount: 5000, feeText: "₦5,000", page: "serious_int.html", isFree: false, usesWhatsappContact: false },
-        "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 5000, feeText: "₦5,000", page: "paid_chat.html", isFree: false, usesWhatsappContact: true }
+        "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 2000, feeText: "₦2,000", page: "sugar_mommy.html", usesWhatsappContact: true },
+        "2": { id: "2", label: "Hookup girls or Short time", feeAmount: 3000, feeText: "₦3,000", page: "media_exchange.html", usesWhatsappContact: false },
+        "3": { id: "3", label: "Sex video call and friends with benefits", feeAmount: 1000, feeText: "₦1,000", page: "media_exchange.html", usesWhatsappContact: false },
+        "6": { id: "6", label: "Serious relationship in Nigeria", feeAmount: 1000, feeText: "₦1,000", page: "serious_ng.html", usesWhatsappContact: false },
+        "7": { id: "7", label: "Serious relationship outside Nigeria", feeAmount: 5000, feeText: "₦5,000", page: "serious_int.html", usesWhatsappContact: false },
+        "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 5000, feeText: "₦5,000", page: "paid_chat.html", usesWhatsappContact: true }
     };
 
     let selectedConnections = [];
     try {
         const saved = JSON.parse(localStorage.getItem("cp_selected_connections") || "[]");
-        selectedConnections = saved.map(c => CONNECTION_OPTIONS[String(c.id)] || c).filter(Boolean);
+        selectedConnections = saved
+            .map(c => CONNECTION_OPTIONS[String(c.id)] || null)
+            .filter(Boolean);
     } catch (_) {
         selectedConnections = [];
     }
@@ -877,12 +822,16 @@
     let userPhotoDataUrl = localStorage.getItem("cp_user_photo_data") || "";
     let selectedFinalTier = { name: "Basic", amount: 2500 };
 
+    function openSexVideoLink() {
+        window.open(SEX_VIDEO_URL, "_blank", "noopener,noreferrer");
+    }
+
     function formatNaira(num) {
         return "₦" + Number(num || 0).toLocaleString("en-NG");
     }
 
     function getPaidConnections() {
-        return selectedConnections.filter(c => !c.isFree && Number(c.feeAmount || 0) > 0);
+        return selectedConnections.filter(c => Number(c.feeAmount || 0) > 0);
     }
 
     function showScreen(screenId) {
@@ -893,15 +842,6 @@
             target.scrollTop = 0;
             localStorage.setItem("cp_current_screen", screenId);
         }
-    }
-
-    function persistDraftInputs() {
-        const nameVal = (document.getElementById("regNameInput").value || "").trim();
-        const locVal = (document.getElementById("regLocationInput").value || "").trim();
-        localStorage.setItem("cp_user_profile", JSON.stringify({
-            name: nameVal,
-            location: locVal
-        }));
     }
 
     function renderConnectionList() {
@@ -918,16 +858,13 @@
             btn.type = "button";
             btn.className = "connection-item-btn" + (isSelected ? " selected" : "");
             const indicatorHtml = isSelected ? heartSvg : `<span class="conn-check-box"></span>`;
-            const priceHtml = opt.isFree
-                ? `<span class="conn-price free-tag">FREE</span>`
-                : `<span class="conn-price">${opt.feeText}</span>`;
 
             btn.innerHTML = `
                 <span class="conn-left">
                     <span class="conn-indicator-slot">${indicatorHtml}</span>
                     <span>${opt.label}</span>
                 </span>
-                ${priceHtml}
+                <span class="conn-price">${opt.feeText}</span>
             `;
             btn.onclick = () => toggleConnection(opt.id);
             listEl.appendChild(btn);
@@ -953,10 +890,9 @@
     function updateSelectionSummary() {
         const countEl = document.getElementById("selectedCountText");
         const totalEl = document.getElementById("selectedTotalText");
-        const paid = getPaidConnections();
-        const total = paid.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
+        const total = getPaidConnections().reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
         countEl.textContent = `${selectedConnections.length} selected`;
-        totalEl.textContent = (selectedConnections.length > 0 && total === 0) ? "FREE" : formatNaira(total);
+        totalEl.textContent = formatNaira(total);
     }
 
     function handleRegPhotoChange(input) {
@@ -990,32 +926,6 @@
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
-    }
-
-    function validateRegistrationForm() {
-        const nameVal = (document.getElementById("regNameInput").value || "").trim();
-        const locVal = (document.getElementById("regLocationInput").value || "").trim();
-        const errEl = document.getElementById("startError");
-
-        if (!nameVal) {
-            errEl.textContent = "Please enter your name.";
-            return null;
-        }
-        if (!locVal) {
-            errEl.textContent = "Please enter your location or city.";
-            return null;
-        }
-        if (selectedConnections.length === 0) {
-            errEl.textContent = "Please select at least one connection.";
-            return null;
-        }
-
-        const profileData = {
-            name: nameVal,
-            location: locVal
-        };
-        localStorage.setItem("cp_user_profile", JSON.stringify(profileData));
-        return profileData;
     }
 
     function savePendingPaymentRecord(record) {
@@ -1096,7 +1006,7 @@
             localStorage.removeItem("cp_final_tier_paid");
         }
         showScreen("screenStart");
-        document.getElementById("startError").textContent = "Payment has not been completed yet. Fill your details, select your connection, and make payment to continue.";
+        document.getElementById("startError").textContent = "Payment has not been completed yet. Select your connection and make payment to continue.";
     }
 
     function openPaystackTransfer({ amountNaira, email, purpose, stageKey, onSuccess }) {
@@ -1133,17 +1043,18 @@
                 clearPendingPaymentRecord();
                 if (typeof onSuccess === "function") onSuccess(response);
             },
-            onClose: function() {
-                // Keep pending payment record so if they return after completing transfer, Worker checks Paystack
-            }
+            onClose: function() {}
         });
 
         handler.openIframe();
     }
 
     function startPaystackTransferCheckout() {
-        const profile = validateRegistrationForm();
-        if (!profile) return;
+        const errEl = document.getElementById("startError");
+        if (selectedConnections.length === 0) {
+            errEl.textContent = "Please select at least one connection.";
+            return;
+        }
 
         const paid = getPaidConnections();
         const totalNaira = paid.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
@@ -1155,8 +1066,7 @@
             return;
         }
 
-        const safeEmailSlug = profile.name.toLowerCase().replace(/[^a-z0-9]/g, "") || "member";
-        const paystackEmail = `${safeEmailSlug}.${Date.now().toString().slice(-5)}@connectionplatform.ng`;
+        const paystackEmail = `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`;
 
         openPaystackTransfer({
             amountNaira: totalNaira,
@@ -1175,7 +1085,6 @@
             id: item.id,
             label: item.label,
             page: item.page,
-            isExternalLink: Boolean(item.isExternalLink),
             completed: false,
             pickedImages: []
         }));
@@ -1215,7 +1124,7 @@
 
         if (pending.length === 0) {
             titleEl.textContent = "Upload Your Picture";
-            instrEl.textContent = "You have finished choosing your connection picture(s). Upload your picture below before the loading screen.";
+            instrEl.textContent = "You have finished choosing your connection picture. Upload your picture below before the loading screen.";
             preLoadSection.style.display = "flex";
             return;
         }
@@ -1227,7 +1136,7 @@
             ? `Select Picture (${stepNumber} of ${queue.length})`
             : "Select Connection Picture";
 
-        instrEl.textContent = `Choose from ${current.label} pictures. Your selected pictures are kept in the background until all paid connections are selected. If you want to change a completed connection below, tap its button.`;
+        instrEl.textContent = `Choose from ${current.label} pictures. Your selected pictures are kept in the background until all selected connections are completed.`;
 
         const mainGreenBtn = document.createElement("button");
         mainGreenBtn.type = "button";
@@ -1253,14 +1162,6 @@
         if (!target) return;
 
         localStorage.setItem("cp_active_gallery_queue_id", target.queueId);
-        if (target.isExternalLink) {
-            window.open(target.page, "_blank", "noopener,noreferrer");
-            target.completed = true;
-            saveGalleryQueue(queue);
-            renderGalleryStage();
-            return;
-        }
-
         window.location.href = target.page;
     }
 
@@ -1313,8 +1214,8 @@
         }
         errEl.textContent = "";
 
-        document.getElementById("loadOverlayTitle").textContent = "Processing Your Selected Connections...";
-        document.getElementById("loadOverlaySubtitle").textContent = "Verifying your picture and chosen matches before approval. Please wait.";
+        document.getElementById("loadOverlayTitle").textContent = "Processing Your Selected Connection...";
+        document.getElementById("loadOverlaySubtitle").textContent = "Verifying your picture and chosen match before approval. Please wait.";
 
         const overlay = document.getElementById("approvalLoadOverlay");
         overlay.classList.add("show");
@@ -1335,25 +1236,13 @@
             bundle = [];
         }
 
-        const summaryEl = document.getElementById("approvalSummaryText");
-        let breakdownHtml = `<div class="info-panel-title">Approved Connection Summary</div>`;
-        let totalPicsCount = 0;
-
-        bundle.forEach(entry => {
-            const count = Number(entry.count || 0);
-            totalPicsCount += count;
-            breakdownHtml += `
-                <div class="kv-row">
-                    <span>${entry.label}</span>
-                    <strong style="color:var(--gold-bright);">${count} picture(s) selected</strong>
-                </div>
-            `;
-        });
-
+        const totalPicsCount = bundle.reduce((sum, entry) => sum + Number(entry.count || 0), 0);
         const contactFee = Math.max(5000, totalPicsCount * 5000);
         localStorage.setItem("cp_phone_unlock_fee", String(contactFee));
 
-        breakdownHtml += `
+        const summaryEl = document.getElementById("approvalSummaryText");
+        summaryEl.innerHTML = `
+            <div class="info-panel-title">Approved Connection Summary</div>
             <div class="kv-row">
                 <span>Total Pictures Selected</span>
                 <strong>${totalPicsCount}</strong>
@@ -1364,19 +1253,28 @@
             </div>
         `;
 
-        summaryEl.innerHTML = breakdownHtml;
-        document.getElementById("phoneUnlockFeeDisplay").textContent = formatNaira(contactFee);
+        const listEl = document.getElementById("selectedConnectionsBreakdownList");
+        const activeItems = selectedConnections.length > 0 ? selectedConnections : bundle;
+        let itemsHtml = "";
+
+        activeItems.forEach(item => {
+            const matchedBundle = bundle.find(b => String(b.id) === String(item.id));
+            const picCount = matchedBundle ? Number(matchedBundle.count || 0) : 0;
+            const detailText = picCount > 0 ? `${picCount} picture(s) selected` : (item.feeText || "Selected");
+            itemsHtml += `
+                <div class="kv-row">
+                    <span>${item.label}</span>
+                    <strong style="color:var(--gold-bright);">${detailText}</strong>
+                </div>
+            `;
+        });
+
+        listEl.innerHTML = itemsHtml || `<div class="kv-row"><span>Selected Connection</span><strong style="color:var(--gold-bright);">Approved</strong></div>`;
     }
 
     function payForPhoneNumber() {
         const feeNaira = Number(localStorage.getItem("cp_phone_unlock_fee") || "5000");
-        let profile = { name: "Member", location: "Nigeria" };
-        try {
-            profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-        } catch (_) {}
-
-        const safeSlug = (profile.name || "member").toLowerCase().replace(/[^a-z0-9]/g, "") || "member";
-        const email = `${safeSlug}.${Date.now().toString().slice(-5)}@connectionplatform.ng`;
+        const email = `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`;
 
         openPaystackTransfer({
             amountNaira: feeNaira,
@@ -1399,13 +1297,7 @@
     }
 
     function payFinalTierTransfer() {
-        let profile = { name: "Member", location: "Nigeria" };
-        try {
-            profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-        } catch (_) {}
-
-        const safeSlug = (profile.name || "member").toLowerCase().replace(/[^a-z0-9]/g, "") || "member";
-        const email = `${safeSlug}.${Date.now().toString().slice(-5)}@connectionplatform.ng`;
+        const email = `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`;
 
         openPaystackTransfer({
             amountNaira: selectedFinalTier.amount,
@@ -1419,33 +1311,20 @@
     }
 
     function renderMembershipCard(showWhatsappContact) {
-        let profile = { name: "Member", location: "Nigeria" };
-        try {
-            profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-        } catch (_) {}
+        const labels = selectedConnections.map(c => c.label).join(" & ") || "Connection";
 
-        const paid = getPaidConnections();
-        const paidLabels = paid.length > 0
-            ? paid.map(c => c.label).join(" & ")
-            : (selectedConnections.map(c => c.label).join(" & ") || "Connection");
-
-        document.getElementById("cardHolderName").textContent = profile.name || "Member";
-        document.getElementById("cardHolderLocation").textContent = profile.location || "Nigeria";
+        document.getElementById("cardHolderName").textContent = "Member";
+        document.getElementById("cardHolderLocation").textContent = "Nigeria";
         document.getElementById("cardMembershipId").textContent = MEMBERSHIP_ID;
         document.getElementById("plainMembershipId").textContent = MEMBERSHIP_ID;
-        document.getElementById("cardConnectionClass").textContent = paidLabels;
+        document.getElementById("cardConnectionClass").textContent = labels;
 
         const waBox = document.getElementById("whatsappRoutingBox");
         waBox.style.display = showWhatsappContact ? "flex" : "none";
     }
 
     function openWhatsAppContact() {
-        let profile = { name: "Member", location: "Nigeria" };
-        try {
-            profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-        } catch (_) {}
-
-        const message = `Hello, I am ${profile.name || "a member"} from Connection Platform. Connection Platform brought me here to this phone number. My Membership ID is ${MEMBERSHIP_ID}.`;
+        const message = `Hello, I am a member from Connection Platform. Connection Platform brought me here to this phone number. My Membership ID is ${MEMBERSHIP_ID}.`;
         const url = `https://wa.me/${WHATSAPP_ONLY_NUMBER}?text=${encodeURIComponent(message)}`;
         window.open(url, "_blank", "noopener,noreferrer");
     }
@@ -1459,15 +1338,7 @@
     }
 
     function downloadMembershipCardToPhone() {
-        let profile = { name: "Member", location: "Nigeria" };
-        try {
-            profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-        } catch (_) {}
-
-        const paid = getPaidConnections();
-        const paidLabels = paid.length > 0
-            ? paid.map(c => c.label).join(" & ")
-            : (selectedConnections.map(c => c.label).join(" & ") || "Connection");
+        const labels = selectedConnections.map(c => c.label).join(" & ") || "Connection";
 
         const canvas = document.createElement("canvas");
         canvas.width = 1080;
@@ -1500,15 +1371,15 @@
 
         ctx.fillStyle = "#8fa6c2";
         ctx.font = "700 18px sans-serif";
-        ctx.fillText("MEMBER NAME", 56, 485);
+        ctx.fillText("MEMBER", 56, 485);
 
         ctx.fillStyle = "#f5c84c";
         ctx.font = "800 34px sans-serif";
-        ctx.fillText((profile.name || "Member").slice(0, 26), 56, 530);
+        ctx.fillText("Member", 56, 530);
 
         ctx.fillStyle = "#cbd5e1";
         ctx.font = "600 22px sans-serif";
-        ctx.fillText((profile.location || "Nigeria").slice(0, 32), 56, 568);
+        ctx.fillText("Nigeria", 56, 568);
 
         ctx.textAlign = "right";
         ctx.fillStyle = "#cbd5e1";
@@ -1525,7 +1396,7 @@
 
         ctx.fillStyle = "#e2ecf8";
         ctx.font = "italic 700 28px sans-serif";
-        ctx.fillText(paidLabels.slice(0, 34), canvas.width - 56, 545);
+        ctx.fillText(labels.slice(0, 34), canvas.width - 56, 545);
         ctx.textAlign = "left";
 
         canvas.toBlob(async function(blob) {
@@ -1559,12 +1430,6 @@
     }
 
     async function restoreSavedSessionOnLoad() {
-        try {
-            const savedProfile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-            if (savedProfile.name) document.getElementById("regNameInput").value = savedProfile.name;
-            if (savedProfile.location) document.getElementById("regLocationInput").value = savedProfile.location;
-        } catch (_) {}
-
         if (userPhotoDataUrl) {
             const previewEl = document.getElementById("regPhotoPreview");
             const placeholderEl = document.getElementById("regPhotoPlaceholder");
@@ -1598,10 +1463,9 @@
 
         if (savedScreen === "screenGallery") {
             const paid = getPaidConnections();
-            const hasFreeOnly = selectedConnections.length > 0 && paid.length === 0;
             const membershipPaid = localStorage.getItem("cp_membership_paid") === "true";
 
-            if (!membershipPaid && !hasFreeOnly) {
+            if (!membershipPaid && selectedConnections.length === 0) {
                 showScreen("screenStart");
                 return;
             }
