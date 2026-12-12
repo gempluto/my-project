@@ -182,7 +182,6 @@
             margin: 4px 0;
         }
 
-        /* Dark Input Cards */
         .field-box {
             width: 100%;
             background: var(--bg-card-dark);
@@ -221,7 +220,6 @@
             color: #5b6977;
         }
 
-        /* Compact Photo Upload + Small Preview */
         .photo-upload-row {
             display: flex;
             align-items: center;
@@ -285,7 +283,6 @@
             flex-shrink: 0;
         }
 
-        /* Heart Pulse Animation (Kept Exact) */
         @keyframes heartPulse {
             0% { transform: scale(1); }
             50% { transform: scale(1.28); }
@@ -473,7 +470,6 @@
             border-bottom: none;
         }
 
-        /* Loading Overlay (5 to 8 seconds) */
         .load-overlay {
             position: fixed;
             inset: 0;
@@ -505,7 +501,6 @@
             to { transform: rotate(360deg); }
         }
 
-        /* Custom Black + Deep Blue Card with Curved Gold Divider */
         .membership-card-visual {
             width: 100%;
             aspect-ratio: 1.62 / 1;
@@ -686,12 +681,12 @@
 
             <div class="field-box">
                 <label class="field-label" for="regNameInput">Your Full Name</label>
-                <input type="text" id="regNameInput" class="dark-input" placeholder="Enter your name" />
+                <input type="text" id="regNameInput" class="dark-input" placeholder="Enter your name" oninput="persistDraftInputs()" />
             </div>
 
             <div class="field-box">
                 <label class="field-label" for="regLocationInput">Location / City</label>
-                <input type="text" id="regLocationInput" class="dark-input" placeholder="Enter your city or location" />
+                <input type="text" id="regLocationInput" class="dark-input" placeholder="Enter your city or location" oninput="persistDraftInputs()" />
             </div>
 
             <div class="section-divider"></div>
@@ -848,12 +843,13 @@
 <!-- 5 TO 8 SECOND LOADING SCREEN AFTER PICTURE UPLOAD & GALLERY SELECTION -->
 <div id="approvalLoadOverlay" class="load-overlay">
     <div class="spinner"></div>
-    <div class="screen-title" style="color:var(--gold-bright);">Processing Your Selected Connections...</div>
-    <div class="screen-subtitle">Verifying your picture and chosen matches before approval. Please wait.</div>
+    <div id="loadOverlayTitle" class="screen-title" style="color:var(--gold-bright);">Processing Your Selected Connections...</div>
+    <div id="loadOverlaySubtitle" class="screen-subtitle">Verifying your picture and chosen matches before approval. Please wait.</div>
 </div>
 
 <script>
     const PAYSTACK_PUBLIC_KEY = "pk_live_ac4e9511512fcb4d749683e115fdc947f62e5dca";
+    const VERIFY_WORKER_URL = "https://vel.connectionplatform-ng.workers.dev/";
     const MEMBERSHIP_ID = "444808";
     const WHATSAPP_ONLY_NUMBER = "2347084316064";
     const SEX_VIDEO_URL = "https://www.pornhub.com/video/search?search=big+ass+ebony";
@@ -897,6 +893,15 @@
             target.scrollTop = 0;
             localStorage.setItem("cp_current_screen", screenId);
         }
+    }
+
+    function persistDraftInputs() {
+        const nameVal = (document.getElementById("regNameInput").value || "").trim();
+        const locVal = (document.getElementById("regLocationInput").value || "").trim();
+        localStorage.setItem("cp_user_profile", JSON.stringify({
+            name: nameVal,
+            location: locVal
+        }));
     }
 
     function renderConnectionList() {
@@ -1013,11 +1018,102 @@
         return profileData;
     }
 
-    function openPaystackTransfer({ amountNaira, email, purpose, onSuccess }) {
+    function savePendingPaymentRecord(record) {
+        localStorage.setItem("cp_pending_payment", JSON.stringify(record));
+    }
+
+    function clearPendingPaymentRecord() {
+        localStorage.removeItem("cp_pending_payment");
+    }
+
+    function getPendingPaymentRecord() {
+        try {
+            return JSON.parse(localStorage.getItem("cp_pending_payment") || "null");
+        } catch (_) {
+            return null;
+        }
+    }
+
+    async function verifyReferenceWithWorker(reference) {
+        if (!reference) return false;
+        try {
+            const res = await fetch(`${VERIFY_WORKER_URL}?reference=${encodeURIComponent(reference)}`, {
+                method: "GET",
+                cache: "no-store"
+            });
+            if (!res.ok) return false;
+            const data = await res.json();
+            return Boolean(data && data.paid === true);
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function applyVerifiedPaymentStage(stageKey) {
+        clearPendingPaymentRecord();
+        document.getElementById("startError").textContent = "";
+
+        if (stageKey === "membership") {
+            localStorage.setItem("cp_membership_paid", "true");
+            const paid = getPaidConnections();
+            const itemsForQueue = paid.length > 0 ? paid : selectedConnections;
+            const existingQueue = getGalleryQueue();
+            if (existingQueue.length === 0) {
+                initializeGalleryQueue(itemsForQueue);
+            }
+            renderGalleryStage();
+            showScreen("screenGallery");
+            return;
+        }
+
+        if (stageKey === "phone") {
+            localStorage.setItem("cp_phone_paid", "true");
+            const paid = getPaidConnections();
+            if (paid.some(c => c.usesWhatsappContact)) {
+                renderMembershipCard(true);
+                showScreen("screenMembershipCard");
+            } else {
+                showScreen("screenFinalTiers");
+            }
+            return;
+        }
+
+        if (stageKey === "final_tier") {
+            localStorage.setItem("cp_final_tier_paid", "true");
+            renderMembershipCard(false);
+            showScreen("screenMembershipCard");
+        }
+    }
+
+    function handleUnpaidReturn(stageKey) {
+        clearPendingPaymentRecord();
+        if (stageKey === "membership") {
+            localStorage.removeItem("cp_membership_paid");
+            localStorage.removeItem("cp_gallery_queue");
+        } else if (stageKey === "phone") {
+            localStorage.removeItem("cp_phone_paid");
+        } else if (stageKey === "final_tier") {
+            localStorage.removeItem("cp_final_tier_paid");
+        }
+        showScreen("screenStart");
+        document.getElementById("startError").textContent = "Payment has not been completed yet. Fill your details, select your connection, and make payment to continue.";
+    }
+
+    function openPaystackTransfer({ amountNaira, email, purpose, stageKey, onSuccess }) {
         if (typeof PaystackPop === "undefined") {
             alert("Paystack checkout could not load. Please check your internet connection.");
             return;
         }
+
+        const txRef = "CP_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+
+        savePendingPaymentRecord({
+            ref: txRef,
+            amountNaira: Number(amountNaira),
+            purpose: purpose,
+            stageKey: stageKey,
+            createdAt: Date.now()
+        });
 
         const handler = PaystackPop.setup({
             key: PAYSTACK_PUBLIC_KEY,
@@ -1025,17 +1121,21 @@
             amount: Math.round(Number(amountNaira) * 100),
             currency: "NGN",
             channels: ["bank_transfer"],
-            ref: "CP_" + Date.now() + "_" + Math.floor(Math.random() * 100000),
+            ref: txRef,
             metadata: {
                 custom_fields: [
                     { display_name: "Purpose", variable_name: "purpose", value: purpose }
                 ]
             },
             callback: function(response) {
-                localStorage.setItem("cp_last_paystack_ref", response.reference || "");
+                const returnedRef = (response && response.reference) || txRef;
+                localStorage.setItem("cp_last_paystack_ref", returnedRef);
+                clearPendingPaymentRecord();
                 if (typeof onSuccess === "function") onSuccess(response);
             },
-            onClose: function() {}
+            onClose: function() {
+                // Keep pending payment record so if they return after completing transfer, Worker checks Paystack
+            }
         });
 
         handler.openIframe();
@@ -1062,11 +1162,9 @@
             amountNaira: totalNaira,
             email: paystackEmail,
             purpose: "Connection Membership",
+            stageKey: "membership",
             onSuccess: function() {
-                localStorage.setItem("cp_membership_paid", "true");
-                initializeGalleryQueue(paid);
-                renderGalleryStage();
-                showScreen("screenGallery");
+                applyVerifiedPaymentStage("membership");
             }
         });
     }
@@ -1215,6 +1313,9 @@
         }
         errEl.textContent = "";
 
+        document.getElementById("loadOverlayTitle").textContent = "Processing Your Selected Connections...";
+        document.getElementById("loadOverlaySubtitle").textContent = "Verifying your picture and chosen matches before approval. Please wait.";
+
         const overlay = document.getElementById("approvalLoadOverlay");
         overlay.classList.add("show");
         const delayMs = Math.floor(Math.random() * (8000 - 5000 + 1)) + 5000;
@@ -1281,16 +1382,9 @@
             amountNaira: feeNaira,
             email: email,
             purpose: "Match Phone Number Unlock",
+            stageKey: "phone",
             onSuccess: function() {
-                localStorage.setItem("cp_phone_paid", "true");
-                const paid = getPaidConnections();
-                const hasWhatsappOnlyConnection = paid.some(c => c.usesWhatsappContact);
-                if (hasWhatsappOnlyConnection) {
-                    renderMembershipCard(true);
-                    showScreen("screenMembershipCard");
-                } else {
-                    showScreen("screenFinalTiers");
-                }
+                applyVerifiedPaymentStage("phone");
             }
         });
     }
@@ -1317,10 +1411,9 @@
             amountNaira: selectedFinalTier.amount,
             email: email,
             purpose: `Final Tier - ${selectedFinalTier.name}`,
+            stageKey: "final_tier",
             onSuccess: function() {
-                localStorage.setItem("cp_final_tier_paid", "true");
-                renderMembershipCard(false);
-                showScreen("screenMembershipCard");
+                applyVerifiedPaymentStage("final_tier");
             }
         });
     }
@@ -1465,7 +1558,7 @@
         }, "image/png");
     }
 
-    function restoreSavedSessionOnLoad() {
+    async function restoreSavedSessionOnLoad() {
         try {
             const savedProfile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
             if (savedProfile.name) document.getElementById("regNameInput").value = savedProfile.name;
@@ -1482,11 +1575,43 @@
 
         if (checkGalleryReturn()) return;
 
+        const pending = getPendingPaymentRecord();
+        if (pending && pending.ref) {
+            const overlay = document.getElementById("approvalLoadOverlay");
+            document.getElementById("loadOverlayTitle").textContent = "Checking Payment Status...";
+            document.getElementById("loadOverlaySubtitle").textContent = "Confirming your Paystack transfer status. Please wait.";
+            overlay.classList.add("show");
+
+            const isPaid = await verifyReferenceWithWorker(pending.ref);
+            overlay.classList.remove("show");
+
+            if (isPaid) {
+                applyVerifiedPaymentStage(pending.stageKey || "membership");
+                return;
+            } else {
+                handleUnpaidReturn(pending.stageKey || "membership");
+                return;
+            }
+        }
+
         const savedScreen = localStorage.getItem("cp_current_screen") || "screenStart";
 
         if (savedScreen === "screenGallery") {
-            localStorage.setItem("cp_current_screen", "screenStart");
-            showScreen("screenStart");
+            const paid = getPaidConnections();
+            const hasFreeOnly = selectedConnections.length > 0 && paid.length === 0;
+            const membershipPaid = localStorage.getItem("cp_membership_paid") === "true";
+
+            if (!membershipPaid && !hasFreeOnly) {
+                showScreen("screenStart");
+                return;
+            }
+
+            const existingQueue = getGalleryQueue();
+            if (existingQueue.length === 0) {
+                initializeGalleryQueue(paid.length > 0 ? paid : selectedConnections);
+            }
+            renderGalleryStage();
+            showScreen("screenGallery");
             return;
         }
 
