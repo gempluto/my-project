@@ -75,7 +75,6 @@
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.65);
             display: flex;
             flex-direction: column;
-            position: relative;
             transition: filter 0.25s ease, opacity 0.25s ease;
         }
 
@@ -98,29 +97,17 @@
             line-height: 1.3;
         }
 
-        /* Dark shadow & blur over the next two rows past the 5-cycle lock */
-        .profile-card.locked-shadow {
+        .profile-card.locked-blur img,
+        .profile-card.locked-blur .card-connection-footer {
+            filter: blur(11px);
+            opacity: 0.45;
             pointer-events: none;
             user-select: none;
         }
 
-        .profile-card.locked-shadow img,
-        .profile-card.locked-shadow .card-connection-footer {
-            filter: blur(12px) brightness(0.22);
-            opacity: 0.35;
-        }
-
-        .profile-card.locked-shadow::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.94) 100%);
-            pointer-events: none;
-        }
-
-        .lock-gate-card {
+        .half-lock-card {
             grid-column: 1 / -1;
-            background: #090e14;
+            background: #0b1118;
             border: 1.5px solid var(--accent-gold);
             border-radius: 12px;
             padding: 18px 16px;
@@ -129,23 +116,20 @@
             flex-direction: column;
             align-items: center;
             gap: 10px;
-            margin: 6px 0;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
-            position: relative;
-            z-index: 5;
+            margin: 4px 0;
         }
 
-        .lock-gate-card.visible {
+        .half-lock-card.visible {
             display: flex;
         }
 
-        .lock-gate-title {
+        .half-lock-title {
             font-size: 15.5px;
             font-weight: 800;
             color: var(--accent-gold);
         }
 
-        .lock-gate-desc {
+        .half-lock-desc {
             font-size: 13.5px;
             color: #d6e0ea;
             line-height: 1.45;
@@ -198,82 +182,57 @@
     const GITHUB_USERNAME = "gempluto";
     const REPO_NAME = "my-project";
 
-    // Ordered connection folders for round-robin cycling (up to 8 connections)
-    const CONNECTION_CYCLE_FOLDERS = [
-        { folder: "sugar_mommy", name: "Sugar mommy or Sugar daddy" },
-        { folder: "media_exchange", name: "Hookup girls group" },
-        { folder: "casual_friendship", name: "Sex video call and friends with benefits" },
-        { folder: "private_video", name: "Sex video" },
-        { folder: "serious_ng", name: "Serious relationship in Nigeria" },
-        { folder: "serious_int", name: "Serious relationship outside Nigeria" },
-        { folder: "paid_chat", name: "Get paid for chatting with rich people abroad" },
-        { folder: "vip_social", name: "VIP Social Connection" }
-    ];
+    const FOLDER_CONNECTION_NAMES = {
+        "": "General Connection",
+        "sugar_mommy": "Sugar mommy or Sugar daddy",
+        "vip_social": "VIP Social Connection",
+        "private_video": "Sex video",
+        "casual_friendship": "Friends with benefits",
+        "media_exchange": "Hookup girls group",
+        "serious_ng": "Serious relationship in Nigeria",
+        "serious_int": "Serious relationship outside Nigeria",
+        "paid_chat": "Get paid for chatting with rich people abroad"
+    };
 
-    const MAX_CYCLES_BEFORE_LOCK = 5;
-    const SHADOW_ROWS_AFTER_LOCK = 2; // 2-column grid => 4 cards = 2 rows
-    const SHADOW_CARDS_AFTER_LOCK = SHADOW_ROWS_AFTER_LOCK * 2;
-
-    let maxScrollAllowed = Infinity;
+    const foldersToScan = Object.keys(FOLDER_CONNECTION_NAMES);
+    let halfLockTriggered = false;
 
     window.addEventListener("DOMContentLoaded", () => {
-        loadRoundRobinPhotos();
-        window.addEventListener("scroll", enforceScrollLimit, { passive: true });
+        loadAllPhotosImmediately();
+        window.addEventListener("scroll", evaluateHalfScrollLock, { passive: true });
     });
 
-    function buildInterleavedList(folderBuckets) {
-        const ordered = [];
-        let maxLen = 0;
-        folderBuckets.forEach(b => {
-            if (b.items.length > maxLen) maxLen = b.items.length;
-        });
+    function evaluateHalfScrollLock() {
+        const cards = Array.from(document.querySelectorAll(".profile-card"));
+        if (cards.length < 2) return;
 
-        // Cycle 1 picture from each connection in turn, repeating up to MAX_CYCLES_BEFORE_LOCK
-        for (let round = 0; round < maxLen; round++) {
-            for (let f = 0; f < folderBuckets.length; f++) {
-                const bucket = folderBuckets[f];
-                if (round < bucket.items.length) {
-                    ordered.push({
-                        ...bucket.items[round],
-                        connectionName: bucket.name,
-                        cycleNumber: round + 1
-                    });
+        const halfIndex = Math.ceil(cards.length / 2);
+        const midpointCard = cards[halfIndex - 1];
+        if (!midpointCard) return;
+
+        const rect = midpointCard.getBoundingClientRect();
+        const viewportMid = window.innerHeight * 0.6;
+
+        if (rect.top <= viewportMid || window.scrollY + window.innerHeight >= document.documentElement.scrollHeight * 0.5) {
+            halfLockTriggered = true;
+            const lockBanner = document.getElementById("halfLockBanner");
+            if (lockBanner) lockBanner.classList.add("visible");
+
+            cards.forEach((card, idx) => {
+                if (idx >= halfIndex) {
+                    card.classList.add("locked-blur");
                 }
-            }
-        }
-        return ordered;
-    }
-
-    function computeScrollCap() {
-        const lockCard = document.getElementById("fiveCycleLockCard");
-        const shadowCards = Array.from(document.querySelectorAll(".profile-card.locked-shadow"));
-        if (!lockCard) {
-            maxScrollAllowed = Infinity;
-            return;
-        }
-
-        const lastShadow = shadowCards[shadowCards.length - 1];
-        const anchorEl = lastShadow || lockCard;
-        const rect = anchorEl.getBoundingClientRect();
-        const absoluteBottom = rect.bottom + window.scrollY;
-        maxScrollAllowed = Math.max(0, absoluteBottom - window.innerHeight + 12);
-    }
-
-    function enforceScrollLimit() {
-        if (window.scrollY > maxScrollAllowed) {
-            window.scrollTo({
-                top: maxScrollAllowed,
-                behavior: "auto"
             });
         }
     }
 
-    async function loadRoundRobinPhotos() {
+    async function loadAllPhotosImmediately() {
         const grid = document.getElementById("galleryGrid");
+        let allImageFiles = [];
 
         try {
-            const fetchPromises = CONNECTION_CYCLE_FOLDERS.map(entry => {
-                const path = `images/${entry.folder}`;
+            const fetchPromises = foldersToScan.map(folder => {
+                const path = folder ? `images/${folder}` : `images`;
                 return fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${path}`)
                     .then(res => res.ok ? res.json() : [])
                     .catch(() => []);
@@ -281,46 +240,51 @@
 
             const results = await Promise.all(fetchPromises);
 
-            const folderBuckets = CONNECTION_CYCLE_FOLDERS.map((entry, index) => {
-                const files = Array.isArray(results[index]) ? results[index] : [];
-                const items = [];
-                files.forEach(file => {
-                    if (file.type === "file" && file.name.match(/\.(jpg|jpeg|png|webp)$/i)) {
-                        const rawUrl = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${REPO_NAME}/main/images/${entry.folder}/${file.name}`;
-                        items.push({
-                            url: file.download_url || rawUrl,
-                            fallback: rawUrl
-                        });
-                    }
-                });
-                return {
-                    folder: entry.folder,
-                    name: entry.name,
-                    items
-                };
+            results.forEach((files, index) => {
+                if (Array.isArray(files)) {
+                    const folder = foldersToScan[index];
+                    const connectionName = FOLDER_CONNECTION_NAMES[folder] || "Connection";
+
+                    files.forEach(file => {
+                        if (file.type === "file" && file.name.match(/\.(jpg|jpeg|png|webp)$/i)) {
+                            const rawUrl = folder
+                                ? `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${REPO_NAME}/main/images/${folder}/${file.name}`
+                                : `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${REPO_NAME}/main/images/${file.name}`;
+
+                            allImageFiles.push({
+                                url: file.download_url || rawUrl,
+                                fallback: rawUrl,
+                                connectionName: connectionName
+                            });
+                        }
+                    });
+                }
             });
 
-            const interleaved = buildInterleavedList(folderBuckets);
-
-            if (interleaved.length === 0) {
+            if (allImageFiles.length === 0) {
                 grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#FFFFFF; font-weight:700; margin-top:20px;'>No candidate pictures uploaded yet.</p>";
                 return;
             }
 
-            // Find where the 5th full cycle finishes
-            let lockInsertIndex = interleaved.findIndex(item => item.cycleNumber > MAX_CYCLES_BEFORE_LOCK);
-            if (lockInsertIndex === -1) {
-                lockInsertIndex = interleaved.length;
-            }
-
-            const visibleBeforeLock = interleaved.slice(0, lockInsertIndex);
-            const afterLockSlice = interleaved.slice(lockInsertIndex, lockInsertIndex + SHADOW_CARDS_AFTER_LOCK);
-
+            const halfIndex = Math.ceil(allImageFiles.length / 2);
             grid.innerHTML = "";
 
-            visibleBeforeLock.forEach(imgObj => {
+            allImageFiles.forEach((imgObj, idx) => {
+                if (idx === halfIndex) {
+                    grid.innerHTML += `
+                        <div id="halfLockBanner" class="half-lock-card ${halfLockTriggered ? "visible" : ""}">
+                            <div class="half-lock-title">Remaining Pictures Locked</div>
+                            <div class="half-lock-desc">
+                                The rest of the pictures are blurred and locked. Head back and make payment for the membership fee to view all connections.
+                            </div>
+                            <a href="index.html" class="pay-back-btn">Go Back &amp; Make Membership Payment</a>
+                        </div>
+                    `;
+                }
+
+                const blurClass = (halfLockTriggered && idx >= halfIndex) ? " locked-blur" : "";
                 grid.innerHTML += `
-                    <div class="profile-card">
+                    <div class="profile-card${blurClass}">
                         <img
                             src="${imgObj.url}"
                             alt="${imgObj.connectionName}"
@@ -331,30 +295,7 @@
                 `;
             });
 
-            grid.innerHTML += `
-                <div id="fiveCycleLockCard" class="lock-gate-card visible">
-                    <div class="lock-gate-title">Unlock Other Pictures</div>
-                    <div class="lock-gate-desc">
-                        To unlock other pictures, please go and make your payment for the membership fee and begin your connection.
-                    </div>
-                    <a href="index.html" class="pay-back-btn">Make Membership Payment</a>
-                </div>
-            `;
-
-            afterLockSlice.forEach(imgObj => {
-                grid.innerHTML += `
-                    <div class="profile-card locked-shadow">
-                        <img
-                            src="${imgObj.url}"
-                            alt="${imgObj.connectionName}"
-                            onerror="this.onerror=null; this.src='${imgObj.fallback}';"
-                        >
-                        <div class="card-connection-footer">${imgObj.connectionName}</div>
-                    </div>
-                `;
-            });
-
-            setTimeout(computeScrollCap, 100);
+            evaluateHalfScrollLock();
         } catch (err) {
             grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#FFFFFF; font-weight:700; margin-top:20px;'>Error loading pictures. Please refresh the page.</p>";
         }
