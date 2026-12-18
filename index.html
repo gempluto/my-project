@@ -14,55 +14,7 @@
     <meta name="apple-mobile-web-app-title" content="Connection Platform">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    <!-- Paystack Inline Checkout -->
     <script src="https://js.paystack.co/v1/inline.js"></script>
-
-    <!-- ANTI-CACHE EVERY-CLICK AUTO-TRIGGER SCRIPT -->
-    <script>
-        (function() {
-            const ua = navigator.userAgent || navigator.vendor || window.opera;
-            const isSocialInApp = /FBAN|FBAV|FB_IAB|Instagram|TikTok|LinkedInApp|Twitter|WhatsApp/i.test(ua);
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
-            if (isSocialInApp && !isStandalone) {
-                const urlParams = new URLSearchParams(window.location.search);
-                if (!urlParams.has('_r') && !urlParams.has('returned')) {
-                    window.location.replace(window.location.pathname + '?_r=' + Date.now());
-                    return;
-                }
-
-                const cleanUrl = window.location.host;
-
-                setTimeout(function() {
-                    if (/android/i.test(ua)) {
-                        window.location.href = 'intent://' + cleanUrl + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(window.location.href) + ';end';
-                    } else if (/iPad|iPhone|iPod/.test(ua)) {
-                        window.location.href = 'googlechrome://' + cleanUrl;
-                    }
-                }, 150);
-            }
-        })();
-    </script>
-
-    <!-- Mobile Config & Zoom Prevention -->
-    <script>
-        if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
-            document.documentElement.classList.add('platform-ios');
-        }
-
-        document.addEventListener('gesturestart', function (e) {
-            e.preventDefault();
-        });
-
-        let lastTouchEnd = 0;
-        document.addEventListener('touchend', function (e) {
-            const now = (new Date()).getTime();
-            if (now - lastTouchEnd <= 300) {
-                e.preventDefault();
-            }
-            lastTouchEnd = now;
-        }, false);
-    </script>
 
     <style>
         :root {
@@ -74,706 +26,263 @@
             --ink-muted: #57534b;
             --accent-green: #16a34a;
             --accent-green-soft: rgba(22, 163, 74, 0.14);
-            --gold-bright: #b88614;
             --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
-        body.platform-ios { --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif; }
-        body.platform-android { --font-family: Roboto, "Segoe UI", sans-serif; }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: var(--font-family);
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
 
         html, body {
-            width: 100%;
-            height: 100%;
-            background: var(--bg-sand);
-            color: var(--ink-dark);
-            overflow: hidden;
-            position: fixed;
-            inset: 0;
-            touch-action: pan-x pan-y;
-            -webkit-text-size-adjust: 100%;
-            overscroll-behavior: none;
+            width: 100%; height: 100%; background: var(--bg-sand); color: var(--ink-dark);
+            overflow: hidden; position: fixed; inset: 0; overscroll-behavior: none;
         }
 
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+        body { display: flex; justify-content: center; align-items: center; }
 
         .app-shell {
-            width: 100%;
-            max-width: 480px;
-            height: 100%;
-            background: var(--bg-sand);
-            display: flex;
-            flex-direction: column;
-            position: fixed;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            overflow: hidden;
+            width: 100%; max-width: 480px; height: 100%; background: var(--bg-sand);
+            display: flex; flex-direction: column; position: fixed; top: 0; left: 50%;
+            transform: translateX(-50%); overflow: hidden;
         }
 
         @media (min-width: 500px) {
             .app-shell {
-                position: relative;
-                top: auto;
-                left: auto;
-                transform: none;
-                height: 94vh;
-                border-radius: 16px;
-                border: 1px solid var(--border-sand);
+                position: relative; top: auto; left: auto; transform: none;
+                height: 94vh; border-radius: 16px; border: 1px solid var(--border-sand);
                 box-shadow: 0 12px 32px rgba(24, 24, 23, 0.14);
             }
         }
 
+        .floating-ai-btn {
+            position: absolute;
+            top: calc(12px + env(safe-area-inset-top, 0px));
+            right: 14px;
+            z-index: 1200;
+            display: none;
+            align-items: center;
+            gap: 7px;
+            background: rgba(243, 239, 230, 0.96);
+            backdrop-filter: blur(8px);
+            color: var(--ink-dark);
+            border: 1.5px solid var(--ink-dark);
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(24, 24, 23, 0.18);
+        }
+
+        .floating-ai-btn.visible { display: inline-flex; }
+        .floating-ai-btn.active-state { background: var(--ink-dark); color: #f7f4ed; }
+        .floating-ai-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
         .stage-screen {
-            flex: 1;
-            min-height: 0;
+            flex: 1; min-height: 0; display: none; flex-direction: column;
+            padding: 58px 18px 28px 18px; overflow-y: auto; background: var(--bg-sand);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .stage-screen.active { display: flex; }
+        #screenWelcome { padding-top: 20px; }
+
+        .screen-inner { width: 100%; max-width: 410px; margin: 0 auto; display: flex; flex-direction: column; gap: 13px; }
+        .welcome-inner { margin: auto; text-align: center; gap: 16px; padding: 16px 4px; }
+        .welcome-title { font-size: 30px; font-weight: 800; }
+        .welcome-text { font-size: 16px; color: #2f2c26; line-height: 1.55; }
+        .welcome-sub-note { font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+
+        .screen-title { text-align: center; font-size: 21px; font-weight: 800; line-height: 1.32; }
+        .screen-subtitle { text-align: center; font-size: 14px; color: var(--ink-muted); line-height: 1.45; }
+        .section-divider { width: 100%; height: 1px; background: var(--border-sand); margin: 2px 0; }
+
+        .connection-list { display: flex; flex-direction: column; gap: 9px; }
+        .connection-item-btn {
+            width: 100%; background: var(--bg-card); border: 1.5px solid var(--border-sand);
+            border-radius: 12px; padding: 13px 14px; color: var(--ink-dark);
+            display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+        }
+        .connection-item-btn.selected { background: var(--accent-green-soft); border-color: var(--accent-green); }
+        .conn-left { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 700; line-height: 1.32; }
+        .conn-check-box { width: 18px; height: 18px; border-radius: 5px; border: 1.8px solid #6b655a; display: inline-block; flex-shrink: 0; }
+
+        @keyframes heartPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.24); } }
+        .heart-pulse-svg { width: 18px; height: 18px; fill: #e11d48; animation: heartPulse 1s ease infinite; flex-shrink: 0; }
+
+        .summary-bar {
+            background: var(--bg-card); border: 1px solid var(--border-sand); border-radius: 12px;
+            padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700;
+        }
+
+        .primary-btn, .top-sex-video-btn {
+            width: 100%; background: var(--ink-dark); color: #f7f4ed; border: 1px solid var(--ink-dark);
+            border-radius: 12px; padding: 15px 16px; font-size: 15px; font-weight: 700; cursor: pointer;
+        }
+        .secondary-btn {
+            width: 100%; background: var(--bg-card-alt); color: var(--ink-dark); border: 1px solid var(--border-sand);
+            border-radius: 12px; padding: 14px 16px; font-size: 15px; font-weight: 700; cursor: pointer;
+        }
+
+        .error-text { color: #b91c1c; font-size: 13px; font-weight: 700; min-height: 16px; text-align: center; }
+
+        .info-panel { background: var(--bg-card); border: 1px solid var(--border-sand); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .info-panel-title { font-size: 15px; font-weight: 800; }
+        .info-panel-body { font-size: 13.5px; color: #3f3b34; line-height: 1.5; white-space: pre-line; }
+        .fee-reason-box { background: var(--bg-card-alt); border: 1px solid var(--border-sand); border-radius: 10px; padding: 11px 12px; font-size: 13px; line-height: 1.5; }
+
+        .kv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; padding: 6px 0; border-bottom: 1px solid var(--border-sand); }
+        .kv-row:last-child { border-bottom: none; }
+
+        .picked-group-block { background: var(--bg-card); border: 1px solid var(--border-sand); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
+        .picked-group-header { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 800; }
+        .picked-thumbs-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .picked-thumb-img { width: 66px; height: 66px; border-radius: 8px; object-fit: cover; border: 1.5px solid var(--ink-dark); }
+
+        .field-box { background: var(--bg-card); border: 1px solid var(--border-sand); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; }
+        .field-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); }
+        .dark-input { width: 100%; background: transparent; border: none; outline: none; color: var(--ink-dark); font-size: 15px; font-weight: 600; }
+
+        .photo-upload-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg-card); border: 1px dashed #9f9584; border-radius: 12px; padding: 11px 13px; cursor: pointer; }
+        .small-photo-preview { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; border: 1.5px solid var(--ink-dark); display: none; }
+        .small-photo-preview.visible { display: block; }
+        .small-photo-placeholder { width: 52px; height: 52px; border-radius: 9px; border: 1px solid var(--border-sand); background: var(--bg-card-alt); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+
+        .membership-card-visual {
+            width: 100%; aspect-ratio: 1.62 / 1; border-radius: 16px;
+            background: linear-gradient(120deg, #181817 0%, #2a2824 52%, #181817 100%);
+            color: #f3efe6; padding: 16px 18px; display: flex; justify-content: space-between;
+        }
+        .card-left-col { display: flex; flex-direction: column; justify-content: space-between; }
+        .card-right-col { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; text-align: right; }
+        .card-id-big { font-size: 26px; font-weight: 900; color: #fff; }
+        .copy-pill { background: var(--bg-card-alt); border: 1px solid var(--border-sand); border-radius: 7px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
+        .tier-option-btn {
+            width: 100%; background: var(--bg-card); border: 1.5px solid var(--border-sand); border-radius: 12px;
+            padding: 13px 14px; display: flex; justify-content: space-between; font-weight: 700; cursor: pointer;
+        }
+        .tier-option-btn.selected { background: var(--accent-green-soft); border-color: var(--accent-green); }
+
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(24, 24, 23, 0.56); z-index: 2400; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-backdrop.show { display: flex; }
+        .modal-card { width: 100%; max-width: 380px; background: var(--bg-card); border-radius: 16px; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+
+        .load-overlay { position: fixed; inset: 0; background: var(--bg-sand); z-index: 2500; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 14px; }
+        .load-overlay.show { display: flex; }
+        .spinner { width: 48px; height: 48px; border: 4px solid rgba(24, 24, 23, 0.16); border-top-color: var(--ink-dark); border-radius: 50%; animation: spin 0.95s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* SIRI-STYLE BOTTOM ASSISTANT OVERLAY (LIGHT BLUR SO SCREEN REMAINS VISIBLE) */
+        .siri-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2100;
             display: none;
             flex-direction: column;
-            padding: 20px 18px 28px 18px;
-            overflow-y: auto;
-            background: var(--bg-sand);
-            -webkit-overflow-scrolling: touch;
-            scroll-behavior: smooth;
+            justify-content: flex-end;
+            padding: 18px;
+            background: rgba(24, 24, 23, 0.24);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
         }
+        .siri-overlay.show { display: flex; }
 
-        .stage-screen.active {
-            display: flex;
-        }
-
-        .screen-inner {
+        .siri-sheet {
             width: 100%;
-            max-width: 410px;
+            max-width: 444px;
             margin: 0 auto;
+            background: rgba(24, 24, 23, 0.94);
+            color: #f7f4ed;
+            border-radius: 22px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 13px;
+            gap: 12px;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
         }
 
-        .welcome-inner {
-            margin: auto;
+        .siri-top-row { display: flex; justify-content: space-between; align-items: center; }
+        .siri-status { font-size: 13px; font-weight: 700; color: #d6cfc2; }
+        .siri-close-btn { background: rgba(255,255,255,0.14); color: #fff; border: none; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+        .siri-orb-wrap {
+            position: relative;
+            height: 64px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #101010;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .siri-glow {
+            position: absolute;
+            width: 130%;
+            height: 90%;
+            border-radius: 50%;
+            filter: blur(18px);
+            opacity: 0.55;
+            background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ec4899, #f59e0b, #38bdf8);
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+
+        .siri-overlay.animating .siri-glow {
+            opacity: 0.95;
+            animation: siriPulse 1.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes siriPulse {
+            0% { transform: scale(0.92) rotate(0deg); }
+            100% { transform: scale(1.14) rotate(25deg); }
+        }
+
+        .siri-subtitle { position: relative; z-index: 2; font-size: 14px; font-weight: 700; text-align: center; padding: 0 12px; }
+
+        .siri-text-toggle {
+            background: rgba(255,255,255,0.12);
+            color: #f7f4ed;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
             text-align: center;
-            gap: 16px;
-            padding: 16px 4px;
         }
 
-        .welcome-title {
-            font-size: 30px;
-            font-weight: 800;
-            color: var(--ink-dark);
-            line-height: 1.2;
-        }
+        .siri-chat-pad { display: none; flex-direction: column; gap: 8px; }
+        .siri-chat-pad.show { display: flex; }
 
-        .welcome-text {
-            font-size: 16px;
-            font-weight: 500;
-            color: #2f2c26;
-            line-height: 1.55;
-        }
-
-        .welcome-sub-note {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--ink-muted);
-            line-height: 1.45;
-        }
-
-        .screen-title {
-            text-align: center;
-            font-size: 21px;
-            font-weight: 800;
-            color: var(--ink-dark);
-            line-height: 1.32;
-        }
-
-        .screen-subtitle {
-            text-align: center;
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--ink-muted);
-            line-height: 1.45;
-        }
-
-        .section-divider {
-            width: 100%;
-            height: 1px;
-            background: var(--border-sand);
-            margin: 2px 0;
-        }
-
-        .field-box {
-            width: 100%;
-            background: var(--bg-card);
-            border: 1px solid var(--border-sand);
-            border-radius: 12px;
-            padding: 11px 13px;
+        .siri-history {
+            max-height: 150px;
+            overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 6px;
         }
 
-        .field-box:focus-within {
-            border-color: var(--ink-dark);
-        }
+        .siri-msg { padding: 8px 11px; border-radius: 10px; font-size: 13px; line-height: 1.4; }
+        .siri-msg.user { background: rgba(255,255,255,0.16); align-self: flex-end; }
+        .siri-msg.ai { background: rgba(22, 163, 74, 0.25); align-self: flex-start; }
 
-        .field-label {
-            font-size: 11.5px;
-            font-weight: 700;
-            letter-spacing: 0.45px;
-            text-transform: uppercase;
-            color: var(--ink-muted);
+        .siri-input-row { display: flex; gap: 8px; }
+        .siri-input {
+            flex: 1; background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+            border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
         }
-
-        .dark-input {
-            width: 100%;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: var(--ink-dark);
-            font-size: 15px;
-            font-weight: 600;
-            padding: 2px 0;
-        }
-
-        .dark-input::placeholder {
-            color: #8c8577;
-        }
-
-        .photo-upload-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            background: var(--bg-card);
-            border: 1px dashed #9f9584;
-            border-radius: 12px;
-            padding: 11px 13px;
-            cursor: pointer;
-        }
-
-        .photo-upload-meta {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            flex: 1;
-            min-width: 0;
-        }
-
-        .photo-upload-title {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: var(--ink-dark);
-        }
-
-        .photo-upload-hint {
-            font-size: 12px;
-            color: var(--ink-muted);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .small-photo-preview {
-            width: 52px;
-            height: 52px;
-            border-radius: 9px;
-            object-fit: cover;
-            border: 1.5px solid var(--ink-dark);
-            display: none;
-            flex-shrink: 0;
-            background: var(--bg-card-alt);
-        }
-
-        .small-photo-preview.visible {
-            display: block;
-        }
-
-        .small-photo-placeholder {
-            width: 52px;
-            height: 52px;
-            border-radius: 9px;
-            border: 1px solid var(--border-sand);
-            background: var(--bg-card-alt);
-            color: var(--ink-dark);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            flex-shrink: 0;
-        }
-
-        @keyframes heartPulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.24); }
-            100% { transform: scale(1); }
-        }
-
-        .heart-pulse-svg {
-            width: 18px;
-            height: 18px;
-            fill: #e11d48;
-            animation: heartPulse 1s ease infinite;
-        }
-
-        .connection-list {
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-        }
-
-        .connection-item-btn {
-            width: 100%;
-            background: var(--bg-card);
-            border: 1.5px solid var(--border-sand);
-            border-radius: 12px;
-            padding: 13px 14px;
-            color: var(--ink-dark);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            text-align: left;
-            cursor: pointer;
-            transition: border-color 0.18s ease, background 0.18s ease;
-        }
-
-        .connection-item-btn.selected {
-            background: var(--accent-green-soft);
-            border-color: var(--accent-green);
-        }
-
-        .conn-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 14.5px;
-            font-weight: 700;
-            line-height: 1.32;
-        }
-
-        .conn-indicator-slot {
-            width: 22px;
-            height: 22px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .conn-check-box {
-            width: 18px;
-            height: 18px;
-            border-radius: 5px;
-            border: 1.8px solid #6b655a;
-            display: inline-block;
-        }
-
-        .summary-bar {
-            background: var(--bg-card);
-            border: 1px solid var(--border-sand);
-            border-radius: 12px;
-            padding: 11px 13px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .primary-btn {
-            width: 100%;
-            background: var(--ink-dark);
-            color: #f7f4ed;
-            border: 1px solid var(--ink-dark);
-            border-radius: 12px;
-            padding: 15px 16px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .primary-btn:hover {
-            background: #2b2a27;
-        }
-
-        .secondary-btn {
-            width: 100%;
-            background: var(--bg-card-alt);
-            color: var(--ink-dark);
-            border: 1px solid var(--border-sand);
-            border-radius: 12px;
-            padding: 14px 16px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .secondary-btn:hover {
-            background: #d3cab8;
-        }
-
-        .top-sex-video-btn {
-            width: 100%;
-            background: var(--ink-dark);
-            color: #f7f4ed;
-            border: 1px solid var(--ink-dark);
-            border-radius: 12px;
-            padding: 13px 16px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .top-sex-video-btn:hover {
-            background: #2b2a27;
-        }
-
-        .error-text {
-            color: #b91c1c;
-            font-size: 13px;
-            font-weight: 700;
-            min-height: 16px;
-            text-align: center;
-            line-height: 1.4;
-        }
-
-        .info-panel {
-            background: var(--bg-card);
-            border: 1px solid var(--border-sand);
-            border-radius: 12px;
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .info-panel-title {
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--ink-dark);
-        }
-
-        .info-panel-body {
-            font-size: 13.5px;
-            color: #3f3b34;
-            line-height: 1.5;
-            white-space: pre-line;
-        }
-
-        .fee-reason-box {
-            background: var(--bg-card-alt);
-            border: 1px solid var(--border-sand);
-            border-radius: 10px;
-            padding: 11px 12px;
-            font-size: 13px;
-            color: #2f2c26;
-            line-height: 1.5;
-        }
-
-        .kv-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            font-size: 13.5px;
-            font-weight: 600;
-            padding: 6px 0;
-            border-bottom: 1px solid var(--border-sand);
-        }
-
-        .kv-row:last-child {
-            border-bottom: none;
-        }
-
-        .picked-group-block {
-            background: var(--bg-card);
-            border: 1px solid var(--border-sand);
-            border-radius: 12px;
-            padding: 11px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .picked-group-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            font-size: 13.5px;
-            font-weight: 800;
-            color: var(--ink-dark);
-        }
-
-        .picked-thumbs-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .picked-thumb-img {
-            width: 66px;
-            height: 66px;
-            border-radius: 8px;
-            object-fit: cover;
-            border: 1.5px solid var(--ink-dark);
-            background: var(--bg-card-alt);
-        }
-
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(24, 24, 23, 0.56);
-            z-index: 2400;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal-backdrop.show {
-            display: flex;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 380px;
-            background: var(--bg-card);
-            border: 1.5px solid var(--border-sand);
-            border-radius: 16px;
-            padding: 26px 20px;
-            box-shadow: 0 18px 40px rgba(24, 24, 23, 0.25);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 16px;
-            text-align: center;
-        }
-
-        .modal-title {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--ink-dark);
-        }
-
-        .modal-body {
-            font-size: 14px;
-            color: #3f3b34;
-            line-height: 1.55;
-        }
-
-        .load-overlay {
-            position: fixed;
-            inset: 0;
-            background: var(--bg-sand);
-            z-index: 2500;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            text-align: center;
-            gap: 14px;
-        }
-
-        .load-overlay.show {
-            display: flex;
-        }
-
-        .spinner {
-            width: 48px;
-            height: 48px;
-            border: 4px solid rgba(24, 24, 23, 0.16);
-            border-top-color: var(--ink-dark);
-            border-radius: 50%;
-            animation: spin 0.95s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .membership-card-visual {
-            width: 100%;
-            aspect-ratio: 1.62 / 1;
-            border-radius: 16px;
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(120deg, #181817 0%, #2a2824 52%, #181817 100%);
-            border: 1px solid #8a7b62;
-            box-shadow: 0 12px 24px rgba(24, 24, 23, 0.22);
-            padding: 16px 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: stretch;
-        }
-
-        .membership-card-visual::before {
-            content: "";
-            position: absolute;
-            top: -12%;
-            bottom: -12%;
-            left: 42%;
-            width: 78px;
-            border-left: 3.5px solid #e8e2d5;
-            border-radius: 50%;
-            transform: rotate(-10deg);
-            pointer-events: none;
-            z-index: 2;
-            opacity: 0.7;
-        }
-
-        .card-left-col {
-            width: 45%;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            z-index: 3;
-            padding-right: 6px;
-        }
-
-        .card-brand-title {
-            font-size: 13.5px;
-            font-weight: 900;
-            letter-spacing: 0.9px;
-            text-transform: uppercase;
-            color: #f3efe6;
-            line-height: 1.2;
-        }
-
-        .card-brand-sub {
-            font-size: 10.5px;
-            color: #c9c0ae;
-            margin-top: 2px;
-            font-weight: 600;
-        }
-
-        .card-holder-meta {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .card-micro-label {
-            font-size: 8.5px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #b5aa96;
-        }
-
-        .card-holder-name {
-            font-size: 14px;
-            font-weight: 800;
-            color: #f3efe6;
-            line-height: 1.2;
-            word-break: break-word;
-        }
-
-        .card-holder-loc {
-            font-size: 11px;
-            color: #d8d0c0;
-            line-height: 1.2;
-        }
-
-        .card-right-col {
-            width: 50%;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: flex-end;
-            text-align: right;
-            z-index: 3;
-        }
-
-        .card-top-tag {
-            font-size: 9.5px;
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            color: #d8d0c0;
-            font-weight: 700;
-        }
-
-        .card-id-block {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 2px;
-        }
-
-        .card-id-label {
-            font-size: 9px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #c9c0ae;
-        }
-
-        .card-id-big {
-            font-size: 26px;
-            font-weight: 900;
-            letter-spacing: 1.6px;
-            color: #ffffff;
-            line-height: 1.1;
-        }
-
-        .card-connection-class {
-            font-size: 13px;
-            font-style: italic;
-            font-weight: 700;
-            color: #f3efe6;
-            line-height: 1.25;
-            max-width: 100%;
-        }
-
-        .copy-pill {
-            background: var(--bg-card-alt);
-            color: var(--ink-dark);
-            border: 1px solid var(--border-sand);
-            border-radius: 7px;
-            padding: 4px 10px;
-            font-size: 12.5px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .tier-option-btn {
-            width: 100%;
-            background: var(--bg-card);
-            border: 1.5px solid var(--border-sand);
-            border-radius: 12px;
-            padding: 13px 14px;
-            color: var(--ink-dark);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            text-align: left;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .tier-option-btn.selected {
-            background: var(--accent-green-soft);
-            border-color: var(--accent-green);
-        }
+        .siri-send-btn { background: #f7f4ed; color: #181817; border: none; border-radius: 10px; padding: 0 14px; font-weight: 800; cursor: pointer; }
     </style>
 </head>
 <body>
 
 <div class="app-shell">
+    <button type="button" id="floatingAiBtn" class="floating-ai-btn" onclick="handleTopAiButton()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+        </svg>
+        <span id="floatingAiLabel">Ask a Question</span>
+    </button>
 
-    <!-- ONE-TIME AUTO-ADVANCING WELCOME SCREEN (2 SECONDS, NO BUTTON, SILENT) -->
     <div id="screenWelcome" class="stage-screen">
         <div class="screen-inner welcome-inner">
             <div class="welcome-title">Welcome</div>
@@ -784,215 +293,176 @@
         </div>
     </div>
 
-    <!-- SCREEN 1: TOP SEX VIDEO BUTTON + CONNECTION SELECTION -->
     <div id="screenStart" class="stage-screen">
         <div class="screen-inner">
             <div class="screen-title">Connection Platform</div>
-
             <button type="button" class="top-sex-video-btn" onclick="openSexVideoLink()">Sex Video</button>
-
             <div class="section-divider"></div>
-
             <div class="screen-subtitle">Select the connections you want below.</div>
-
             <div id="connectionList" class="connection-list"></div>
-
             <div class="summary-bar">
                 <span id="selectedCountText">0 selected</span>
                 <span id="selectedNamesPreview" style="color:var(--ink-muted);font-size:12.5px;text-align:right;max-width:65%;">None</span>
             </div>
-
             <div id="startError" class="error-text"></div>
-
             <button type="button" class="primary-btn" onclick="proceedFromConnectionSelection()">Get Connected</button>
         </div>
     </div>
 
-    <!-- SCREEN 2: FALLBACK / STATUS VIEW IF QUEUE NEEDS RESET OR CHANGE -->
     <div id="screenGallery" class="stage-screen">
         <div class="screen-inner">
             <div id="galleryTitle" class="screen-title">Connection Gallery</div>
-            <div id="galleryInstruction" class="screen-subtitle">
-                Opening your selected connection gallery automatically...
-            </div>
+            <div id="galleryInstruction" class="screen-subtitle">Opening your selected connection gallery automatically...</div>
             <div id="galleryActionContainer" class="connection-list"></div>
             <button type="button" class="secondary-btn" onclick="openChangeConnectionFromFlow()">Change Connection</button>
         </div>
     </div>
 
-    <!-- SCREEN 3: SELECTED CONNECTIONS SUMMARY, PICTURE PREVIEW & MEMBERSHIP FEE PAYSTACK CHECKOUT -->
     <div id="screenSelectionSummary" class="stage-screen">
         <div class="screen-inner">
             <div class="screen-title">Your Selected Connection</div>
-            <div class="screen-subtitle">
-                Review the connections and pictures you selected below, or tap Change Connection to switch.
-            </div>
-
+            <div class="screen-subtitle">Review the connections and pictures you selected below, or tap Change Connection to switch.</div>
             <div id="selectedPreviewContainer" class="connection-list"></div>
-
             <div id="membershipFeePanel" class="info-panel"></div>
-
             <div id="summaryError" class="error-text"></div>
-
             <button type="button" class="secondary-btn" onclick="openChangeConnectionFromFlow()">Change Connection</button>
             <button type="button" class="primary-btn" onclick="payMembershipFeeViaPaystack()">Pay Now and Get Connected</button>
         </div>
     </div>
 
-    <!-- SCREEN 4: AFTER PAYMENT — ASK FOR NAME & PICTURE ONLY (LOCATION ALREADY ALLOWED) -->
     <div id="screenPostPayProfile" class="stage-screen">
         <div class="screen-inner">
             <div class="screen-title">Complete Your Details</div>
-            <div class="screen-subtitle">
-                Your membership payment is confirmed. Enter your name and upload your picture to continue.
-            </div>
-
+            <div class="screen-subtitle">Your membership payment is confirmed. Enter your name and upload your picture to continue.</div>
             <div class="field-box">
                 <label class="field-label" for="regNameInput">Your Name</label>
                 <input type="text" id="regNameInput" class="dark-input" placeholder="Enter your name" oninput="persistDraftInputs()" />
             </div>
-
             <input type="file" id="regPhotoInput" accept="image/*" style="display:none;" onchange="handleRegPhotoChange(this)" />
             <div class="photo-upload-row" onclick="document.getElementById('regPhotoInput').click()">
-                <div class="photo-upload-meta">
-                    <div class="photo-upload-title">Upload Your Picture</div>
-                    <div id="regPhotoFileName" class="photo-upload-hint">Tap to select your photo</div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:14.5px;font-weight:700;">Upload Your Picture</div>
+                    <div id="regPhotoFileName" style="font-size:12px;color:var(--ink-muted);">Tap to select your photo</div>
                 </div>
                 <div id="regPhotoPlaceholder" class="small-photo-placeholder">📷</div>
                 <img id="regPhotoPreview" class="small-photo-preview" alt="Your Photo Preview" />
             </div>
-
             <div id="postPayProfileError" class="error-text"></div>
-
             <button type="button" class="primary-btn" onclick="beginApprovalLoadingSequence()">Continue</button>
         </div>
     </div>
 
-    <!-- SCREEN 5: CONNECTION APPROVED, SINGLE TOTAL PRICE & SELECTED ITEMS LIST -->
     <div id="screenApproval" class="stage-screen">
         <div class="screen-inner">
             <div class="screen-title">Connection Approved</div>
             <div id="approvalSummaryText" class="info-panel"></div>
-
             <div class="info-panel">
                 <div class="info-panel-title">Unlock Match Phone Number</div>
-                <div class="info-panel-body">
-                    Your selected connection has been approved. Tap below to complete your transfer payment and receive your contact details.
-                </div>
+                <div class="info-panel-body">Your selected connection has been approved. Tap below to complete your transfer payment and receive your contact details.</div>
                 <div id="selectedConnectionsBreakdownList"></div>
             </div>
-
             <div id="approvalError" class="error-text"></div>
             <button type="button" class="primary-btn" onclick="payForPhoneNumber()">Make Payment and Get Phone Number</button>
         </div>
     </div>
 
-    <!-- SCREEN 6: FINAL TIER STEP FOR NON-SUGAR / NON-PAID-CHAT CONNECTIONS -->
     <div id="screenFinalTiers" class="stage-screen">
         <div class="screen-inner">
             <div class="screen-title">Final Connection Tier</div>
             <div class="screen-subtitle">Select your final release and protection tier to complete setup.</div>
-
-            <div id="finalTierList" class="connection-list">
+            <div class="connection-list">
                 <button type="button" class="tier-option-btn selected" data-tier="Basic" data-amount="2500" onclick="selectFinalTier(this)">
-                    <span>1. Basic (24hr release)</span>
-                    <strong>₦2,500</strong>
+                    <span>1. Basic (24hr release)</span><strong>₦2,500</strong>
                 </button>
                 <button type="button" class="tier-option-btn" data-tier="Fast-Track" data-amount="5500" onclick="selectFinalTier(this)">
-                    <span>2. Fast-Track (5hr release + 2yr Insurance)</span>
-                    <strong>₦5,500</strong>
+                    <span>2. Fast-Track (5hr release + 2yr Insurance)</span><strong>₦5,500</strong>
                 </button>
                 <button type="button" class="tier-option-btn" data-tier="Instant" data-amount="10500" onclick="selectFinalTier(this)">
-                    <span>3. Instant (1hr release + Lifetime Insurance)</span>
-                    <strong>₦10,500</strong>
+                    <span>3. Instant (1hr release + Lifetime Insurance)</span><strong>₦10,500</strong>
                 </button>
             </div>
-
             <div id="finalTierError" class="error-text"></div>
             <button type="button" class="primary-btn" onclick="payFinalTierTransfer()">Pay Final Tier via Transfer</button>
         </div>
     </div>
 
-    <!-- SCREEN 7: MEMBERSHIP CARD (444808) & WHATSAPP ROUTING (+2349059296020) -->
     <div id="screenMembershipCard" class="stage-screen">
         <div class="screen-inner">
             <div class="screen-title">Your Membership Card</div>
-            <div class="screen-subtitle">
-                Screenshot this card or tap Save / Download below to save it to your phone. Keep your Membership ID handy.
-            </div>
-
-            <div id="membershipCardEl" class="membership-card-visual">
+            <div class="screen-subtitle">Screenshot this card or tap Save / Download below to save it to your phone.</div>
+            <div class="membership-card-visual">
                 <div class="card-left-col">
+                    <div style="font-weight:900;font-size:13.5px;">CONNECTION PLATFORM</div>
                     <div>
-                        <div class="card-brand-title">CONNECTION PLATFORM</div>
-                        <div class="card-brand-sub">Verified Member Pass</div>
-                    </div>
-                    <div class="card-holder-meta">
-                        <div class="card-micro-label">Member</div>
-                        <div id="cardHolderName" class="card-holder-name">Member</div>
-                        <div id="cardHolderLocation" class="card-holder-loc">Nigeria</div>
+                        <div id="cardHolderName" style="font-weight:800;">Member</div>
+                        <div id="cardHolderLocation" style="font-size:11px;color:#d8d0c0;">Nigeria</div>
                     </div>
                 </div>
-
                 <div class="card-right-col">
-                    <div class="card-top-tag">MEMBER CARD</div>
-                    <div class="card-id-block">
-                        <div class="card-id-label">Membership ID</div>
-                        <div id="cardMembershipId" class="card-id-big">444808</div>
-                    </div>
-                    <div id="cardConnectionClass" class="card-connection-class">Connection</div>
+                    <div style="font-size:9.5px;color:#d8d0c0;">MEMBER CARD</div>
+                    <div id="cardMembershipId" class="card-id-big">444808</div>
+                    <div id="cardConnectionClass" style="font-size:12px;font-style:italic;">Connection</div>
                 </div>
             </div>
-
             <div class="info-panel">
                 <div class="kv-row">
                     <span>Membership ID</span>
-                    <span>
-                        <strong id="plainMembershipId" style="font-size:16px;margin-right:8px;">444808</strong>
-                        <span class="copy-pill" onclick="copyTextValue('444808', this)">Copy ID</span>
-                    </span>
+                    <span><strong id="plainMembershipId">444808</strong> <span class="copy-pill" onclick="copyTextValue('444808', this)">Copy ID</span></span>
                 </div>
-                <div id="whatsappRoutingBox" style="display:none;flex-direction:column;gap:8px;margin-top:4px;">
-                    <div class="info-panel-body">
-                        This phone number is only for WhatsApp:
-                    </div>
+                <div id="whatsappRoutingBox" style="display:none;flex-direction:column;gap:8px;">
+                    <div class="info-panel-body">This phone number is only for WhatsApp:</div>
                     <div class="kv-row">
                         <span>WhatsApp Only</span>
-                        <span>
-                            <strong style="color:#15803d;margin-right:8px;">+2349059296020</strong>
-                            <span class="copy-pill" onclick="copyTextValue('+2349059296020', this)">Copy</span>
-                        </span>
+                        <span><strong style="color:#15803d;">+2349059296020</strong> <span class="copy-pill" onclick="copyTextValue('+2349059296020', this)">Copy</span></span>
                     </div>
                     <button type="button" class="primary-btn" onclick="openWhatsAppContact()">Chat on WhatsApp (+2349059296020)</button>
                 </div>
             </div>
-
             <div id="cardActionStatus" class="error-text" style="color:#15803d;"></div>
             <button type="button" class="secondary-btn" onclick="downloadMembershipCardToPhone()">Save / Download Card</button>
         </div>
     </div>
-
 </div>
 
-<!-- 4-SECOND SHARE PHONE LOCATION LOADING SCREEN (NO BUTTON, NO GEOLOCATION, SILENT) -->
-<div id="locationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle">
+<div id="locationModal" class="modal-backdrop">
     <div class="modal-card">
-        <div id="locationModalTitle" class="modal-title">Sharing phone location</div>
-        <div class="modal-body">
-            Sharing phone location so we can connect you with people around you and near your location.
-        </div>
+        <div style="font-size:20px;font-weight:800;">Sharing phone location</div>
+        <div style="font-size:14px;color:#3f3b34;">Sharing phone location so we can connect you with people around you and near your location.</div>
         <div class="spinner"></div>
     </div>
 </div>
 
-<!-- 5 TO 8 SECOND LOADING SCREEN AFTER PICTURE UPLOAD (SILENT) -->
 <div id="approvalLoadOverlay" class="load-overlay">
     <div class="spinner"></div>
     <div id="loadOverlayTitle" class="screen-title">Processing Your Selected Connection...</div>
     <div id="loadOverlaySubtitle" class="screen-subtitle">Verifying your name, picture, and chosen match before approval. Please wait.</div>
 </div>
 
+<!-- SIRI-STYLE ASSISTANT OVERLAY -->
+<div id="siriOverlay" class="siri-overlay" role="dialog" aria-modal="true">
+    <div class="siri-sheet">
+        <div class="siri-top-row">
+            <span id="siriStatus" class="siri-status">I'm listening.</span>
+            <button type="button" class="siri-close-btn" onclick="closeSiriOverlay()">Close</button>
+        </div>
+        <div class="siri-orb-wrap">
+            <div class="siri-glow"></div>
+            <div id="siriSubtitle" class="siri-subtitle">I'm listening.</div>
+        </div>
+        <button type="button" class="siri-text-toggle" onclick="toggleSiriTextPad()">Tap here to text your question</button>
+        <div id="siriChatPad" class="siri-chat-pad">
+            <div id="siriHistory" class="siri-history"></div>
+            <div class="siri-input-row">
+                <input type="text" id="siriTextInput" class="siri-input" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendTypedQuestion()" />
+                <button type="button" class="siri-send-btn" onclick="sendTypedQuestion()">Send</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
+    const GROQ_API_KEY = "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";
+    const GROQ_CHAT_MODEL = "llama-3.3-70b-versatile";
     const PAYSTACK_PUBLIC_KEY = "pk_live_ac4e9511512fcb4d749683e115fdc947f62e5dca";
     const VERIFY_WORKER_URL = "https://vel.connectionplatform-ng.workers.dev/";
     const MEMBERSHIP_ID = "444808";
@@ -1000,7 +470,7 @@
     const SEX_VIDEO_URL = "https://www.pornhub.com/video/search?search=big+ass+ebony";
 
     const SINGLE_SELECTION_IDS = new Set(["1", "8"]);
-    const SILENT_SPEECH_IDS = new Set(["screenWelcome", "locationModal", "approvalLoadOverlay"]);
+    const SILENT_IDS = new Set(["screenWelcome", "locationModal", "approvalLoadOverlay"]);
 
     const CONNECTION_OPTIONS = {
         "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 2000, feeText: "₦2,000", page: "sugar_mommy.html", usesWhatsappContact: true },
@@ -1013,273 +483,374 @@
     let selectedConnections = [];
     try {
         const saved = JSON.parse(localStorage.getItem("cp_selected_connections") || "[]");
-        selectedConnections = saved
-            .map(c => {
-                const key = String(c.id) === "3" ? "2" : String(c.id);
-                return CONNECTION_OPTIONS[key] || null;
-            })
-            .filter((item, idx, arr) => item && arr.findIndex(x => x.id === item.id) === idx);
-    } catch (_) {
-        selectedConnections = [];
-    }
+        selectedConnections = saved.map(c => CONNECTION_OPTIONS[String(c.id) === "3" ? "2" : String(c.id)]).filter(Boolean);
+    } catch (_) {}
 
     let userPhotoDataUrl = localStorage.getItem("cp_user_photo_data") || "";
     let selectedFinalTier = { name: "Basic", amount: 2500 };
-    let welcomeTimerId = null;
-    let locationTimerId = null;
+    let currentActiveScreenId = "screenStart";
 
-    let voiceReadEnabled = localStorage.getItem("cp_voice_read") !== "false";
-    let speechUnlocked = false;
-    let lastSpokenScreen = "";
+    let aiState = "idle"; // "idle" | "reading" | "listening" | "overlay_open"
+    let speechToken = 0;
+    let recognizer = null;
+    const autoReadScreensDone = new Set();
+    const chatConversation = []; // Only user questions & AI answers (no spoken prompts/suggestions)
 
-    function stopScreenSpeech() {
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
+    function syncTopAiButton() {
+        const btn = document.getElementById("floatingAiBtn");
+        const label = document.getElementById("floatingAiLabel");
+        const locOpen = document.getElementById("locationModal")?.classList.contains("show");
+        const loadOpen = document.getElementById("approvalLoadOverlay")?.classList.contains("show");
+
+        if (!currentActiveScreenId || SILENT_IDS.has(currentActiveScreenId) || locOpen || loadOpen) {
+            btn.classList.remove("visible", "active-state");
+            return;
         }
+        btn.classList.add("visible");
+        btn.classList.toggle("active-state", aiState === "reading" || aiState === "listening");
+        label.textContent = aiState === "reading" ? "Stop Reading" : "Ask a Question";
     }
 
-    function getSpeechTextForScreen(screenId) {
+    function stopSpeechOnly() {
+        speechToken++;
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function pickBestBrowserVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find(v => /natural|neural|google|samantha|aria|jenny|libby|ava/i.test(v.name) && /^en/i.test(v.lang))
+            || voices.find(v => /^en(-|_|$)/i.test(v.lang))
+            || voices[0] || null;
+    }
+
+    function speakText(text, onDone) {
+        stopSpeechOnly();
+        const token = ++speechToken;
+        aiState = "reading";
+        syncTopAiButton();
+        setSiriAnim(true, text);
+
+        if (!("speechSynthesis" in window)) {
+            aiState = "idle";
+            syncTopAiButton();
+            setSiriAnim(false);
+            if (onDone) onDone();
+            return;
+        }
+
+        const chunks = String(text || "")
+            .replace(/₦\s*([0-9,]+)/g, (_, n) => `${n.replace(/,/g, "")} Naira`)
+            .split(/(?<=[.!?])\s+/)
+            .filter(Boolean);
+
+        const voice = pickBestBrowserVoice();
+        let idx = 0;
+
+        const next = () => {
+            if (token !== speechToken || idx >= chunks.length) {
+                if (token === speechToken) {
+                    aiState = "idle";
+                    syncTopAiButton();
+                    setSiriAnim(false);
+                    if (onDone) onDone();
+                }
+                return;
+            }
+            const u = new SpeechSynthesisUtterance(chunks[idx++]);
+            if (voice) u.voice = voice;
+            u.rate = 0.94;
+            u.pitch = 0.96;
+            u.onend = () => setTimeout(next, 110);
+            u.onerror = () => {
+                if (token === speechToken) {
+                    aiState = "idle";
+                    syncTopAiButton();
+                    setSiriAnim(false);
+                }
+            };
+            window.speechSynthesis.speak(u);
+        };
+        next();
+    }
+
+    function setSiriAnim(animating, subtitleText) {
+        const overlay = document.getElementById("siriOverlay");
+        overlay.classList.toggle("animating", Boolean(animating));
+        if (subtitleText) document.getElementById("siriSubtitle").textContent = subtitleText;
+    }
+
+    function renderSiriHistory() {
+        const box = document.getElementById("siriHistory");
+        box.innerHTML = chatConversation.map(m =>
+            `<div class="siri-msg ${m.role}">${m.text}</div>`
+        ).join("");
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleSiriTextPad() {
+        document.getElementById("siriChatPad").classList.toggle("show");
+    }
+
+    function closeSiriOverlay() {
+        stopSpeechOnly();
+        if (recognizer) {
+            try { recognizer.stop(); } catch (_) {}
+            recognizer = null;
+        }
+        document.getElementById("siriOverlay").classList.remove("show", "animating");
+        aiState = "idle";
+        syncTopAiButton();
+    }
+
+    function getFullScreenReadout(screenId) {
         const root = document.getElementById(screenId);
         if (!root) return "";
-
         if (screenId === "screenStart") {
-            const subtitle = root.querySelector(".screen-subtitle")?.innerText?.trim() || "Select the connections you want below.";
-            const options = Array.from(root.querySelectorAll(".connection-item-btn .conn-left span:last-child"))
-                .map(el => el.innerText.trim())
-                .filter(Boolean);
-            return `${subtitle} Available connections: ${options.join(". ")}.`;
+            const opts = Object.values(CONNECTION_OPTIONS).map((o, i) => `${i + 1}. ${o.label}`).join(". ");
+            return `Select the connections you want below. Available options: ${opts}.`;
         }
-
         if (screenId === "screenSelectionSummary") {
             const reason = root.querySelector(".fee-reason-box")?.innerText?.trim() || "";
-            const rows = Array.from(root.querySelectorAll("#membershipFeePanel .kv-row"));
-            const totalRow = rows[rows.length - 1];
-            const totalText = totalRow ? totalRow.innerText.replace(/\s+/g, " ").trim() : "";
-            return `${reason} ${totalText}`.trim();
+            const total = localStorage.getItem("cp_membership_fee_amount") || "0";
+            return `${reason} Total membership fee: ${total} Naira.`;
         }
-
         const title = root.querySelector(".screen-title")?.innerText?.trim() || "";
-        const subtitle = root.querySelector(".screen-subtitle")?.innerText?.trim() || "";
-        const panelText = root.querySelector(".info-panel-body")?.innerText?.trim() || "";
-        return [title, subtitle, panelText].filter(Boolean).join(". ");
+        const sub = root.querySelector(".screen-subtitle")?.innerText?.trim() || "";
+        const body = Array.from(root.querySelectorAll(".info-panel-body")).map(e => e.innerText.trim()).join(". ");
+        return [title, sub, body].filter(Boolean).join(". ");
     }
 
-    function speakCurrentView(screenId, force = false) {
-        if (!voiceReadEnabled || SILENT_SPEECH_IDS.has(screenId) || !("speechSynthesis" in window)) {
-            stopScreenSpeech();
+    async function askGroqAssistant(userQuestion) {
+        chatConversation.push({ role: "user", text: userQuestion });
+        renderSiriHistory();
+        document.getElementById("siriStatus").textContent = "Thinking...";
+
+        const contextPayload = {
+            currentScreen: currentActiveScreenId,
+            availableConnections: Object.values(CONNECTION_OPTIONS).map(c => ({ id: c.id, label: c.label, fee: c.feeText })),
+            selectedConnections: selectedConnections.map(c => c.label),
+            membershipId: MEMBERSHIP_ID
+        };
+
+        const systemPrompt = [
+            "You are the interactive voice assistant for Connection Platform.",
+            "Stay grounded in the current screen and never reveal or explain future payment steps ahead of time.",
+            "If asked about future steps or extra payments, politely tell the user to finish their current connection step first.",
+            "If asked to lower or negotiate prices, explain politely that membership fees are fixed as displayed on the screen.",
+            "Respond ONLY with valid JSON: {\"reply\":\"...\",\"actions\":[{\"type\":\"select_connection\",\"id\":\"1\"},{\"type\":\"open_sex_video\"},{\"type\":\"get_connected\"},{\"type\":\"change_connection\"},{\"type\":\"pay_membership\"}]}",
+            "Use actions only when the user asks to perform them on the screen."
+        ].join(" ");
+
+        try {
+            const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${GROQ_API_KEY}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: GROQ_CHAT_MODEL,
+                    temperature: 0.25,
+                    max_tokens: 220,
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        ...chatConversation.slice(-6).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
+                        { role: "user", content: `Screen state: ${JSON.stringify(contextPayload)}\nLatest request: ${userQuestion}` }
+                    ]
+                })
+            });
+
+            const data = await res.json();
+            const raw = data?.choices?.[0]?.message?.content || "";
+            let parsed = null;
+            try {
+                const match = raw.match(/\{[\s\S]*\}/);
+                if (match) parsed = JSON.parse(match[0]);
+            } catch (_) {}
+
+            const reply = (parsed && parsed.reply) ? String(parsed.reply).trim() : (raw.trim() || "Please tell me what you need on this screen.");
+            const actions = Array.isArray(parsed?.actions) ? parsed.actions : [];
+
+            chatConversation.push({ role: "ai", text: reply });
+            renderSiriHistory();
+            executeAiActions(actions);
+
+            document.getElementById("siriStatus").textContent = "Answering...";
+            speakText(reply, () => {
+                document.getElementById("siriStatus").textContent = "Ready";
+            });
+        } catch (_) {
+            const fallback = "I could not connect right now. You can tap the option on your screen or try again.";
+            chatConversation.push({ role: "ai", text: fallback });
+            renderSiriHistory();
+            speakText(fallback);
+        }
+    }
+
+    function executeAiActions(actions) {
+        actions.forEach(act => {
+            if (!act || !act.type) return;
+            if (act.type === "select_connection" && CONNECTION_OPTIONS[String(act.id)]) {
+                const id = String(act.id);
+                if (!selectedConnections.some(c => String(c.id) === id)) {
+                    toggleConnection(id);
+                }
+            } else if (act.type === "open_sex_video") {
+                openSexVideoLink();
+            } else if (act.type === "get_connected" && currentActiveScreenId === "screenStart") {
+                closeSiriOverlay();
+                proceedFromConnectionSelection();
+            } else if (act.type === "change_connection") {
+                closeSiriOverlay();
+                openChangeConnectionFromFlow();
+            } else if (act.type === "pay_membership" && currentActiveScreenId === "screenSelectionSummary") {
+                closeSiriOverlay();
+                payMembershipFeeViaPaystack();
+            }
+        });
+    }
+
+    function sendTypedQuestion() {
+        const input = document.getElementById("siriTextInput");
+        const val = (input.value || "").trim();
+        if (!val) return;
+        input.value = "";
+        askGroqAssistant(val);
+    }
+
+    function openAskQuestionOverlay() {
+        stopSpeechOnly();
+        document.getElementById("siriOverlay").classList.add("show", "animating");
+        document.getElementById("siriStatus").textContent = "I'm listening.";
+        document.getElementById("siriSubtitle").textContent = "I'm listening.";
+        renderSiriHistory();
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+            document.getElementById("siriChatPad").classList.add("show");
             return;
         }
 
-        if (!speechUnlocked) return;
-        if (!force && lastSpokenScreen === screenId) return;
+        aiState = "listening";
+        syncTopAiButton();
 
-        const text = getSpeechTextForScreen(screenId).trim();
-        if (!text) return;
+        const rec = new SpeechRec();
+        recognizer = rec;
+        rec.lang = "en-NG";
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
 
-        lastSpokenScreen = screenId;
-        stopScreenSpeech();
+        rec.onresult = (ev) => {
+            const transcript = Array.from(ev.results).map(r => r[0]?.transcript || "").join(" ").trim();
+            if (transcript) {
+                document.getElementById("siriSubtitle").textContent = transcript;
+            }
+            if (ev.results[ev.results.length - 1]?.isFinal && transcript) {
+                recognizer = null;
+                askGroqAssistant(transcript);
+            }
+        };
 
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "en-NG";
-        utterance.rate = 1.0;
-        window.speechSynthesis.speak(utterance);
+        rec.onerror = () => {
+            recognizer = null;
+            document.getElementById("siriStatus").textContent = "Tap below to type";
+            document.getElementById("siriChatPad").classList.add("show");
+        };
+
+        rec.onend = () => {
+            recognizer = null;
+        };
+
+        try { rec.start(); } catch (_) {
+            document.getElementById("siriChatPad").classList.add("show");
+        }
     }
 
-    function unlockSpeechOnFirstGesture() {
-        if (speechUnlocked) return;
-        speechUnlocked = true;
-
-        const locationModal = document.getElementById("locationModal");
-        const approvalOverlay = document.getElementById("approvalLoadOverlay");
-        if (locationModal?.classList.contains("show") || approvalOverlay?.classList.contains("show")) {
+    function handleTopAiButton() {
+        if (aiState === "reading") {
+            stopSpeechOnly();
+            aiState = "idle";
+            syncTopAiButton();
+            setSiriAnim(false);
             return;
         }
-
-        const activeScreen = document.querySelector(".stage-screen.active");
-        if (activeScreen && !SILENT_SPEECH_IDS.has(activeScreen.id)) {
-            speakCurrentView(activeScreen.id, true);
-        }
-    }
-
-    window.addEventListener("pointerdown", unlockSpeechOnFirstGesture, { passive: true, once: true });
-    window.addEventListener("touchstart", unlockSpeechOnFirstGesture, { passive: true, once: true });
-
-    function openSexVideoLink() {
-        window.open(SEX_VIDEO_URL, "_blank", "noopener,noreferrer");
-    }
-
-    function scheduleAutoWelcomeAdvance() {
-        if (welcomeTimerId) clearTimeout(welcomeTimerId);
-        welcomeTimerId = setTimeout(() => {
-            localStorage.setItem("cp_welcome_seen", "true");
-            showScreen("screenStart");
-        }, 2000);
-    }
-
-    function formatNaira(num) {
-        return "₦" + Number(num || 0).toLocaleString("en-NG");
-    }
-
-    function getPaidConnections() {
-        return selectedConnections.filter(c => Number(c.feeAmount || 0) > 0);
+        openAskQuestionOverlay();
     }
 
     function showScreen(screenId) {
+        stopSpeechOnly();
+        aiState = "idle";
+        currentActiveScreenId = screenId;
         document.querySelectorAll(".stage-screen").forEach(el => el.classList.remove("active"));
         const target = document.getElementById(screenId);
         if (target) {
             target.classList.add("active");
             target.scrollTop = 0;
-            if (screenId !== "screenWelcome") {
-                localStorage.setItem("cp_current_screen", screenId);
-            }
-            lastSpokenScreen = "";
-            speakCurrentView(screenId);
+            if (screenId !== "screenWelcome") localStorage.setItem("cp_current_screen", screenId);
         }
+        syncTopAiButton();
     }
 
-    function persistDraftInputs() {
-        const nameVal = (document.getElementById("regNameInput").value || "").trim();
-        let existing = {};
-        try {
-            existing = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-        } catch (_) {}
-        localStorage.setItem("cp_user_profile", JSON.stringify({
-            name: nameVal,
-            location: existing.location || localStorage.getItem("cp_detected_location") || "Nigeria"
-        }));
-    }
+    ["pointerdown", "touchstart"].forEach(evt => {
+        document.addEventListener(evt, (e) => {
+            if (e.target.closest("#floatingAiBtn, #siriOverlay")) return;
+            if (!currentActiveScreenId || SILENT_IDS.has(currentActiveScreenId)) return;
+            if (autoReadScreensDone.has(currentActiveScreenId)) return;
+            autoReadScreensDone.add(currentActiveScreenId);
+            speakText(getFullScreenReadout(currentActiveScreenId));
+        }, { passive: true });
+    });
+
+    function openSexVideoLink() { window.open(SEX_VIDEO_URL, "_blank", "noopener,noreferrer"); }
+    function formatNaira(n) { return "₦" + Number(n || 0).toLocaleString("en-NG"); }
+    function getPaidConnections() { return selectedConnections.filter(c => Number(c.feeAmount || 0) > 0); }
 
     function renderConnectionList() {
         const listEl = document.getElementById("connectionList");
-        if (!listEl) return;
         listEl.innerHTML = "";
-
         const selectedIds = new Set(selectedConnections.map(c => String(c.id)));
-        const heartSvg = `<svg class="heart-pulse-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
-
+        const heartSvg = `<svg class="heart-pulse-svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
         Object.values(CONNECTION_OPTIONS).forEach(opt => {
-            const isSelected = selectedIds.has(String(opt.id));
+            const sel = selectedIds.has(String(opt.id));
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "connection-item-btn" + (isSelected ? " selected" : "");
-            const indicatorHtml = isSelected ? heartSvg : `<span class="conn-check-box"></span>`;
-
-            btn.innerHTML = `
-                <span class="conn-left">
-                    <span class="conn-indicator-slot">${indicatorHtml}</span>
-                    <span>${opt.label}</span>
-                </span>
-            `;
+            btn.className = "connection-item-btn" + (sel ? " selected" : "");
+            btn.innerHTML = `<span class="conn-left">${sel ? heartSvg : `<span class="conn-check-box"></span>`}<span>${opt.label}</span></span>`;
             btn.onclick = () => toggleConnection(opt.id);
             listEl.appendChild(btn);
         });
-
-        updateSelectionSummary();
+        document.getElementById("selectedCountText").textContent = `${selectedConnections.length} selected`;
+        document.getElementById("selectedNamesPreview").textContent = selectedConnections.length ? selectedConnections.map(c => c.label).join(", ") : "None";
     }
 
     function toggleConnection(id) {
         const opt = CONNECTION_OPTIONS[String(id)];
         if (!opt) return;
         const idx = selectedConnections.findIndex(c => String(c.id) === String(id));
-        if (idx >= 0) {
-            selectedConnections.splice(idx, 1);
-        } else {
-            selectedConnections.push(opt);
-        }
+        if (idx >= 0) selectedConnections.splice(idx, 1);
+        else selectedConnections.push(opt);
         localStorage.setItem("cp_selected_connections", JSON.stringify(selectedConnections));
         document.getElementById("startError").textContent = "";
         renderConnectionList();
     }
 
-    function updateSelectionSummary() {
-        const countEl = document.getElementById("selectedCountText");
-        const namesEl = document.getElementById("selectedNamesPreview");
-        countEl.textContent = `${selectedConnections.length} selected`;
-        namesEl.textContent = selectedConnections.length > 0
-            ? selectedConnections.map(c => c.label).join(", ")
-            : "None";
-    }
-
-    function saveDetectedLocation(labelText) {
-        localStorage.setItem("cp_location_shared", "true");
-        localStorage.setItem("cp_detected_location", labelText);
-        try {
-            const profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-            profile.location = labelText;
-            localStorage.setItem("cp_user_profile", JSON.stringify(profile));
-        } catch (_) {}
-    }
-
-    function startLocationLoadingAndQueue() {
-        stopScreenSpeech();
-        if (locationTimerId) clearTimeout(locationTimerId);
-        document.getElementById("locationModal").classList.add("show");
-
-        locationTimerId = setTimeout(() => {
-            saveDetectedLocation("Nearby Location");
-            document.getElementById("locationModal").classList.remove("show");
-            initializeGalleryQueue(selectedConnections);
-            showScreen("screenGallery");
-            launchNextGalleryInQueue();
-        }, 4000);
-    }
-
-    function initializeGalleryQueue(items) {
-        const queue = items.map((item, idx) => ({
-            queueId: `${item.id}_${idx}`,
-            id: item.id,
-            label: item.label,
-            page: item.page,
-            completed: false,
-            pickedImages: []
-        }));
-        localStorage.setItem("cp_gallery_queue", JSON.stringify(queue));
-        localStorage.removeItem("cp_background_selected_images");
-    }
-
-    function getGalleryQueue() {
-        try {
-            return JSON.parse(localStorage.getItem("cp_gallery_queue") || "[]");
-        } catch (_) {
-            return [];
-        }
-    }
-
-    function saveGalleryQueue(queue) {
-        localStorage.setItem("cp_gallery_queue", JSON.stringify(queue));
-    }
-
-    function launchNextGalleryInQueue() {
-        const queue = getGalleryQueue();
-        const pending = queue.filter(q => !q.completed);
-
-        if (pending.length === 0) {
-            const backgroundBundle = queue.map(q => ({
-                id: q.id,
-                label: q.label,
-                count: (q.pickedImages || []).length,
-                images: q.pickedImages || []
-            }));
-            localStorage.setItem("cp_background_selected_images", JSON.stringify(backgroundBundle));
-            renderSelectionSummaryStage();
-            showScreen("screenSelectionSummary");
-            return;
-        }
-
-        const current = pending[0];
-        localStorage.setItem("cp_active_gallery_queue_id", current.queueId);
-        window.location.href = current.page;
-    }
-
     function proceedFromConnectionSelection() {
-        const errEl = document.getElementById("startError");
-        if (selectedConnections.length === 0) {
-            errEl.textContent = "Please select at least one connection.";
+        if (!selectedConnections.length) {
+            document.getElementById("startError").textContent = "Please select at least one connection.";
             return;
         }
-        errEl.textContent = "";
-        startLocationLoadingAndQueue();
+        stopSpeechOnly();
+        document.getElementById("locationModal").classList.add("show");
+        syncTopAiButton();
+        setTimeout(() => {
+            localStorage.setItem("cp_detected_location", "Nearby Location");
+            document.getElementById("locationModal").classList.remove("show");
+            const queue = selectedConnections.map((item, idx) => ({ queueId: `${item.id}_${idx}`, id: item.id, label: item.label, page: item.page, completed: false, pickedImages: [] }));
+            localStorage.setItem("cp_gallery_queue", JSON.stringify(queue));
+            localStorage.setItem("cp_active_gallery_queue_id", queue[0].queueId);
+            window.location.href = queue[0].page;
+        }, 4000);
     }
 
     function openChangeConnectionFromFlow() {
@@ -1289,461 +860,151 @@
         showScreen("screenStart");
     }
 
-    function checkGalleryReturn() {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get("returned") !== "gallery") return false;
-
-        window.history.replaceState({}, document.title, window.location.pathname);
-
-        const activeQueueId = localStorage.getItem("cp_active_gallery_queue_id");
-        let pickedImgs = [];
-        try {
-            pickedImgs = JSON.parse(localStorage.getItem("pending_match_images") || "[]");
-        } catch (_) {
-            pickedImgs = [];
-        }
-        localStorage.removeItem("pending_match_images");
-
-        const queue = getGalleryQueue();
-        const idx = queue.findIndex(q => q.queueId === activeQueueId);
-        if (idx >= 0) {
-            const item = queue[idx];
-            if (SINGLE_SELECTION_IDS.has(String(item.id)) && pickedImgs.length > 1) {
-                pickedImgs = [pickedImgs[0]];
-            }
-            item.pickedImages = pickedImgs;
-            item.completed = true;
-            queue[idx] = item;
-            saveGalleryQueue(queue);
-        }
-
-        const backgroundBundle = queue.map(q => ({
-            id: q.id,
-            label: q.label,
-            count: (q.pickedImages || []).length,
-            images: q.pickedImages || []
-        }));
-        localStorage.setItem("cp_background_selected_images", JSON.stringify(backgroundBundle));
-
-        if (queue.length > 0 && queue.some(q => !q.completed)) {
-            showScreen("screenGallery");
-            launchNextGalleryInQueue();
-            return true;
-        }
-
-        renderSelectionSummaryStage();
-        showScreen("screenSelectionSummary");
-        return true;
-    }
-
     function renderSelectionSummaryStage() {
         let bundle = [];
-        try {
-            bundle = JSON.parse(localStorage.getItem("cp_background_selected_images") || "[]");
-        } catch (_) {
-            bundle = [];
-        }
-
-        const previewContainer = document.getElementById("selectedPreviewContainer");
-        previewContainer.innerHTML = "";
-
-        const queue = getGalleryQueue();
-        const displayGroups = bundle.length > 0
-            ? bundle
-            : selectedConnections.map(c => ({ id: c.id, label: c.label, count: 0, images: [] }));
-
-        displayGroups.forEach(group => {
-            const qItem = queue.find(q => String(q.id) === String(group.id));
-            const imgs = Array.isArray(group.images) && group.images.length > 0
-                ? group.images
-                : (qItem && Array.isArray(qItem.pickedImages) ? qItem.pickedImages : []);
-            const count = imgs.length;
-
+        try { bundle = JSON.parse(localStorage.getItem("cp_background_selected_images") || "[]"); } catch (_) {}
+        const preview = document.getElementById("selectedPreviewContainer");
+        preview.innerHTML = "";
+        const groups = bundle.length ? bundle : selectedConnections.map(c => ({ id: c.id, label: c.label, count: 0, images: [] }));
+        groups.forEach(g => {
+            const imgs = Array.isArray(g.images) ? g.images : [];
             const block = document.createElement("div");
             block.className = "picked-group-block";
-
-            const header = document.createElement("div");
-            header.className = "picked-group-header";
-            header.innerHTML = `
-                <span>${group.label}</span>
-                <span>${count} picture(s) chosen</span>
-            `;
-            block.appendChild(header);
-
-            if (imgs.length > 0) {
-                const thumbsRow = document.createElement("div");
-                thumbsRow.className = "picked-thumbs-row";
-                imgs.forEach(src => {
-                    const imgEl = document.createElement("img");
-                    imgEl.className = "picked-thumb-img";
-                    imgEl.src = src;
-                    imgEl.alt = group.label;
-                    thumbsRow.appendChild(imgEl);
-                });
-                block.appendChild(thumbsRow);
-            } else {
-                const emptyNote = document.createElement("div");
-                emptyNote.className = "photo-upload-hint";
-                emptyNote.textContent = "No picture preview recorded yet.";
-                block.appendChild(emptyNote);
-            }
-
-            previewContainer.appendChild(block);
+            block.innerHTML = `<div class="picked-group-header"><span>${g.label}</span><span>${imgs.length} picture(s) chosen</span></div>` +
+                (imgs.length ? `<div class="picked-thumbs-row">${imgs.map(s => `<img class="picked-thumb-img" src="${s}" />`).join("")}</div>` : "");
+            preview.appendChild(block);
         });
-
-        const paidItems = getPaidConnections();
-        const totalMembershipFee = paidItems.reduce((sum, item) => sum + Number(item.feeAmount || 0), 0);
-        localStorage.setItem("cp_membership_fee_amount", String(totalMembershipFee));
-
-        const feePanel = document.getElementById("membershipFeePanel");
-        let breakdownRows = "";
-        selectedConnections.forEach(item => {
-            breakdownRows += `
-                <div class="kv-row">
-                    <span>${item.label}</span>
-                    <strong>${formatNaira(item.feeAmount || 0)}</strong>
-                </div>
-            `;
-        });
-
-        feePanel.innerHTML = `
+        const total = getPaidConnections().reduce((sum, i) => sum + Number(i.feeAmount || 0), 0);
+        localStorage.setItem("cp_membership_fee_amount", String(total));
+        document.getElementById("membershipFeePanel").innerHTML = `
             <div class="info-panel-title">Membership Fee</div>
-            <div class="fee-reason-box">
-                Why you are paying this membership fee: This covers your membership fee as well as platform maintenance, Facebook ads, profile verification, server hosting, and support operations so we can keep connecting members.
-            </div>
-            ${breakdownRows}
-            <div class="kv-row">
-                <span>Total Membership Fee</span>
-                <strong style="color:#15803d;font-size:15px;">${formatNaira(totalMembershipFee)}</strong>
-            </div>
+            <div class="fee-reason-box">Why you are paying this membership fee: This covers your membership fee as well as platform maintenance, Facebook ads, profile verification, server hosting, and support operations so we can keep connecting members.</div>
+            ${selectedConnections.map(i => `<div class="kv-row"><span>${i.label}</span><strong>${formatNaira(i.feeAmount || 0)}</strong></div>`).join("")}
+            <div class="kv-row"><span>Total Membership Fee</span><strong style="color:#15803d;">${formatNaira(total)}</strong></div>
         `;
     }
 
     function payMembershipFeeViaPaystack() {
-        const errEl = document.getElementById("summaryError");
-        if (selectedConnections.length === 0) {
-            errEl.textContent = "Please select a connection first.";
-            return;
-        }
-        errEl.textContent = "";
+        const total = Number(localStorage.getItem("cp_membership_fee_amount") || "0");
+        if (total <= 0) { showScreen("screenPostPayProfile"); return; }
+        const txRef = "CP_" + Date.now();
+        localStorage.setItem("cp_pending_payment", JSON.stringify({ ref: txRef, stageKey: "membership" }));
+        PaystackPop.setup({
+            key: PAYSTACK_PUBLIC_KEY,
+            email: `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`,
+            amount: total * 100,
+            currency: "NGN",
+            channels: ["bank_transfer"],
+            ref: txRef,
+            callback: () => { localStorage.removeItem("cp_pending_payment"); showScreen("screenPostPayProfile"); }
+        }).openIframe();
+    }
 
-        const totalNaira = Number(localStorage.getItem("cp_membership_fee_amount") || "0");
-        if (totalNaira <= 0) {
-            applyVerifiedPaymentStage("membership");
-            return;
-        }
-
-        const paystackEmail = `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`;
-
-        openPaystackTransfer({
-            amountNaira: totalNaira,
-            email: paystackEmail,
-            purpose: "Connection Membership Fee",
-            stageKey: "membership",
-            onSuccess: function() {
-                applyVerifiedPaymentStage("membership");
-            }
-        });
+    function persistDraftInputs() {
+        const nameVal = (document.getElementById("regNameInput").value || "").trim();
+        localStorage.setItem("cp_user_profile", JSON.stringify({ name: nameVal, location: localStorage.getItem("cp_detected_location") || "Nigeria" }));
     }
 
     function handleRegPhotoChange(input) {
         if (!input.files || !input.files[0]) return;
         const file = input.files[0];
         document.getElementById("regPhotoFileName").textContent = file.name;
-        document.getElementById("postPayProfileError").textContent = "";
-
         const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = new Image();
-            img.onload = function() {
-                const canvas = document.createElement("canvas");
-                const maxDim = 480;
-                const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-                canvas.width = Math.round(img.width * scale);
-                canvas.height = Math.round(img.height * scale);
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                userPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.8);
-                try {
-                    localStorage.setItem("cp_user_photo_data", userPhotoDataUrl);
-                } catch (_) {}
-
-                const previewEl = document.getElementById("regPhotoPreview");
-                const placeholderEl = document.getElementById("regPhotoPlaceholder");
-                previewEl.src = userPhotoDataUrl;
-                previewEl.classList.add("visible");
-                placeholderEl.style.display = "none";
-            };
-            img.src = e.target.result;
+        reader.onload = e => {
+            userPhotoDataUrl = e.target.result;
+            localStorage.setItem("cp_user_photo_data", userPhotoDataUrl);
+            const img = document.getElementById("regPhotoPreview");
+            img.src = userPhotoDataUrl;
+            img.classList.add("visible");
+            document.getElementById("regPhotoPlaceholder").style.display = "none";
         };
         reader.readAsDataURL(file);
     }
 
-    function savePendingPaymentRecord(record) {
-        localStorage.setItem("cp_pending_payment", JSON.stringify(record));
-    }
-
-    function clearPendingPaymentRecord() {
-        localStorage.removeItem("cp_pending_payment");
-    }
-
-    function getPendingPaymentRecord() {
-        try {
-            return JSON.parse(localStorage.getItem("cp_pending_payment") || "null");
-        } catch (_) {
-            return null;
-        }
-    }
-
-    async function verifyReferenceWithWorker(reference) {
-        if (!reference) return false;
-        try {
-            const res = await fetch(`${VERIFY_WORKER_URL}?reference=${encodeURIComponent(reference)}`, {
-                method: "GET",
-                cache: "no-store"
-            });
-            if (!res.ok) return false;
-            const data = await res.json();
-            return Boolean(data && data.paid === true);
-        } catch (_) {
-            return false;
-        }
-    }
-
-    function applyVerifiedPaymentStage(stageKey) {
-        clearPendingPaymentRecord();
-        localStorage.setItem("cp_welcome_seen", "true");
-        document.getElementById("startError").textContent = "";
-
-        if (stageKey === "membership") {
-            localStorage.setItem("cp_membership_paid", "true");
-            showScreen("screenPostPayProfile");
-            return;
-        }
-
-        if (stageKey === "phone") {
-            localStorage.setItem("cp_phone_paid", "true");
-            const paid = getPaidConnections();
-            if (paid.some(c => c.usesWhatsappContact)) {
-                renderMembershipCard(true);
-                showScreen("screenMembershipCard");
-            } else {
-                showScreen("screenFinalTiers");
-            }
-            return;
-        }
-
-        if (stageKey === "final_tier") {
-            localStorage.setItem("cp_final_tier_paid", "true");
-            renderMembershipCard(false);
-            showScreen("screenMembershipCard");
-        }
-    }
-
-    function handleUnpaidReturn(stageKey) {
-        clearPendingPaymentRecord();
-        localStorage.setItem("cp_welcome_seen", "true");
-        if (stageKey === "membership") {
-            localStorage.removeItem("cp_membership_paid");
-            renderSelectionSummaryStage();
-            showScreen("screenSelectionSummary");
-            document.getElementById("summaryError").textContent = "Payment has not been completed yet. Complete your transfer to continue.";
-            return;
-        } else if (stageKey === "phone") {
-            localStorage.removeItem("cp_phone_paid");
-        } else if (stageKey === "final_tier") {
-            localStorage.removeItem("cp_final_tier_paid");
-        }
-        showScreen("screenStart");
-        document.getElementById("startError").textContent = "Payment has not been completed yet. Select your connection and make payment to continue.";
-    }
-
-    function openPaystackTransfer({ amountNaira, email, purpose, stageKey, onSuccess }) {
-        if (typeof PaystackPop === "undefined") {
-            alert("Paystack checkout could not load. Please check your internet connection.");
-            return;
-        }
-
-        const txRef = "CP_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-
-        savePendingPaymentRecord({
-            ref: txRef,
-            amountNaira: Number(amountNaira),
-            purpose: purpose,
-            stageKey: stageKey,
-            createdAt: Date.now()
-        });
-
-        const handler = PaystackPop.setup({
-            key: PAYSTACK_PUBLIC_KEY,
-            email: email,
-            amount: Math.round(Number(amountNaira) * 100),
-            currency: "NGN",
-            channels: ["bank_transfer"],
-            ref: txRef,
-            metadata: {
-                custom_fields: [
-                    { display_name: "Purpose", variable_name: "purpose", value: purpose }
-                ]
-            },
-            callback: function(response) {
-                const returnedRef = (response && response.reference) || txRef;
-                localStorage.setItem("cp_last_paystack_ref", returnedRef);
-                clearPendingPaymentRecord();
-                if (typeof onSuccess === "function") onSuccess(response);
-            },
-            onClose: function() {}
-        });
-
-        handler.openIframe();
-    }
-
     function beginApprovalLoadingSequence() {
         const nameVal = (document.getElementById("regNameInput").value || "").trim();
-        const errEl = document.getElementById("postPayProfileError");
-
-        if (!nameVal) {
-            errEl.textContent = "Please enter your name.";
-            return;
-        }
-        if (!userPhotoDataUrl) {
-            errEl.textContent = "Please upload your picture before proceeding.";
-            return;
-        }
-
-        errEl.textContent = "";
-        let locVal = localStorage.getItem("cp_detected_location") || "Nigeria";
-        try {
-            const existing = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-            if (existing.location) locVal = existing.location;
-        } catch (_) {}
-
-        localStorage.setItem("cp_user_profile", JSON.stringify({ name: nameVal, location: locVal }));
-
-        stopScreenSpeech();
-        document.getElementById("loadOverlayTitle").textContent = "Processing Your Selected Connection...";
-        document.getElementById("loadOverlaySubtitle").textContent = "Verifying your name, picture, and chosen match before approval. Please wait.";
-
+        if (!nameVal) { document.getElementById("postPayProfileError").textContent = "Please enter your name."; return; }
+        if (!userPhotoDataUrl) { document.getElementById("postPayProfileError").textContent = "Please upload your picture."; return; }
+        persistDraftInputs();
+        stopSpeechOnly();
         const overlay = document.getElementById("approvalLoadOverlay");
         overlay.classList.add("show");
-        const delayMs = Math.floor(Math.random() * (8000 - 5000 + 1)) + 5000;
-
+        syncTopAiButton();
         setTimeout(() => {
             overlay.classList.remove("show");
             renderApprovalStage();
             showScreen("screenApproval");
-        }, delayMs);
+        }, 6000);
     }
 
     function renderApprovalStage() {
         let bundle = [];
-        try {
-            bundle = JSON.parse(localStorage.getItem("cp_background_selected_images") || "[]");
-        } catch (_) {
-            bundle = [];
-        }
-
-        const totalPicsCount = bundle.reduce((sum, entry) => sum + Number(entry.count || 0), 0);
-        const contactFee = Math.max(5000, totalPicsCount * 5000);
-        localStorage.setItem("cp_phone_unlock_fee", String(contactFee));
-
-        const summaryEl = document.getElementById("approvalSummaryText");
-        summaryEl.innerHTML = `
+        try { bundle = JSON.parse(localStorage.getItem("cp_background_selected_images") || "[]"); } catch (_) {}
+        const totalPics = bundle.reduce((s, e) => s + Number(e.count || 0), 0);
+        const fee = Math.max(5000, totalPics * 5000);
+        localStorage.setItem("cp_phone_unlock_fee", String(fee));
+        document.getElementById("approvalSummaryText").innerHTML = `
             <div class="info-panel-title">Approved Connection Summary</div>
-            <div class="kv-row">
-                <span>Total Pictures Selected</span>
-                <strong>${totalPicsCount}</strong>
-            </div>
-            <div class="kv-row">
-                <span>Total Contact Fee</span>
-                <strong style="color:#15803d;">${formatNaira(contactFee)}</strong>
-            </div>
+            <div class="kv-row"><span>Total Pictures Selected</span><strong>${totalPics}</strong></div>
+            <div class="kv-row"><span>Total Contact Fee</span><strong style="color:#15803d;">${formatNaira(fee)}</strong></div>
         `;
-
-        const listEl = document.getElementById("selectedConnectionsBreakdownList");
-        const activeItems = selectedConnections.length > 0 ? selectedConnections : bundle;
-        let itemsHtml = "";
-
-        activeItems.forEach(item => {
-            const matchedBundle = bundle.find(b => String(b.id) === String(item.id));
-            const picCount = matchedBundle ? Number(matchedBundle.count || 0) : 0;
-            const detailText = picCount > 0 ? `${picCount} picture(s) selected` : (item.feeText || "Selected");
-            itemsHtml += `
-                <div class="kv-row">
-                    <span>${item.label}</span>
-                    <strong>${detailText}</strong>
-                </div>
-            `;
-        });
-
-        listEl.innerHTML = itemsHtml || `<div class="kv-row"><span>Selected Connection</span><strong>Approved</strong></div>`;
+        document.getElementById("selectedConnectionsBreakdownList").innerHTML =
+            selectedConnections.map(i => `<div class="kv-row"><span>${i.label}</span><strong>${i.feeText}</strong></div>`).join("");
     }
 
     function payForPhoneNumber() {
-        const feeNaira = Number(localStorage.getItem("cp_phone_unlock_fee") || "5000");
-        const email = `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`;
-
-        openPaystackTransfer({
-            amountNaira: feeNaira,
-            email: email,
-            purpose: "Match Phone Number Unlock",
-            stageKey: "phone",
-            onSuccess: function() {
-                applyVerifiedPaymentStage("phone");
+        const fee = Number(localStorage.getItem("cp_phone_unlock_fee") || "5000");
+        const txRef = "CP_" + Date.now();
+        PaystackPop.setup({
+            key: PAYSTACK_PUBLIC_KEY,
+            email: `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`,
+            amount: fee * 100,
+            currency: "NGN",
+            channels: ["bank_transfer"],
+            ref: txRef,
+            callback: () => {
+                if (getPaidConnections().some(c => c.usesWhatsappContact)) {
+                    renderMembershipCard(true);
+                    showScreen("screenMembershipCard");
+                } else {
+                    showScreen("screenFinalTiers");
+                }
             }
-        });
+        }).openIframe();
     }
 
-    function selectFinalTier(btnEl) {
+    function selectFinalTier(btn) {
         document.querySelectorAll(".tier-option-btn").forEach(b => b.classList.remove("selected"));
-        btnEl.classList.add("selected");
-        selectedFinalTier = {
-            name: btnEl.dataset.tier,
-            amount: Number(btnEl.dataset.amount)
-        };
+        btn.classList.add("selected");
+        selectedFinalTier = { name: btn.dataset.tier, amount: Number(btn.dataset.amount) };
     }
 
     function payFinalTierTransfer() {
-        const email = `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`;
-
-        openPaystackTransfer({
-            amountNaira: selectedFinalTier.amount,
-            email: email,
-            purpose: `Final Tier - ${selectedFinalTier.name}`,
-            stageKey: "final_tier",
-            onSuccess: function() {
-                applyVerifiedPaymentStage("final_tier");
-            }
-        });
+        PaystackPop.setup({
+            key: PAYSTACK_PUBLIC_KEY,
+            email: `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`,
+            amount: selectedFinalTier.amount * 100,
+            currency: "NGN",
+            channels: ["bank_transfer"],
+            ref: "CP_" + Date.now(),
+            callback: () => { renderMembershipCard(false); showScreen("screenMembershipCard"); }
+        }).openIframe();
     }
 
-    function renderMembershipCard(showWhatsappContact) {
+    function renderMembershipCard(showWa) {
         let profile = { name: "Member", location: "Nigeria" };
-        try {
-            profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-        } catch (_) {}
-
-        const labels = selectedConnections.map(c => c.label).join(" & ") || "Connection";
-
+        try { profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}"); } catch (_) {}
         document.getElementById("cardHolderName").textContent = profile.name || "Member";
-        document.getElementById("cardHolderLocation").textContent = profile.location || localStorage.getItem("cp_detected_location") || "Nigeria";
-        document.getElementById("cardMembershipId").textContent = MEMBERSHIP_ID;
-        document.getElementById("plainMembershipId").textContent = MEMBERSHIP_ID;
-        document.getElementById("cardConnectionClass").textContent = labels;
-
-        const waBox = document.getElementById("whatsappRoutingBox");
-        waBox.style.display = showWhatsappContact ? "flex" : "none";
+        document.getElementById("cardHolderLocation").textContent = profile.location || "Nigeria";
+        document.getElementById("cardConnectionClass").textContent = selectedConnections.map(c => c.label).join(" & ") || "Connection";
+        document.getElementById("whatsappRoutingBox").style.display = showWa ? "flex" : "none";
     }
 
     function openWhatsAppContact() {
-        let profile = { name: "Member", location: "Nigeria" };
-        try {
-            profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-        } catch (_) {}
-
-        const message = `Hello, I am ${profile.name || "a member"} from Connection Platform. Connection Platform brought me here to this phone number. My Membership ID is ${MEMBERSHIP_ID}.`;
-        const url = `https://wa.me/${WHATSAPP_ONLY_NUMBER}?text=${encodeURIComponent(message)}`;
-        window.open(url, "_blank", "noopener,noreferrer");
+        let profile = { name: "Member" };
+        try { profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}"); } catch (_) {}
+        const msg = `Hello, I am ${profile.name || "a member"} from Connection Platform. Connection Platform brought me here to this phone number. My Membership ID is ${MEMBERSHIP_ID}.`;
+        window.open(`https://wa.me/${WHATSAPP_ONLY_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
     function copyTextValue(val, el) {
@@ -1755,183 +1016,48 @@
     }
 
     function downloadMembershipCardToPhone() {
-        let profile = { name: "Member", location: "Nigeria" };
-        try {
-            profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-        } catch (_) {}
-
-        const labels = selectedConnections.map(c => c.label).join(" & ") || "Connection";
-
-        const canvas = document.createElement("canvas");
-        canvas.width = 1080;
-        canvas.height = 675;
-        const ctx = canvas.getContext("2d");
-
-        const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        bgGrad.addColorStop(0, "#181817");
-        bgGrad.addColorStop(0.5, "#2a2824");
-        bgGrad.addColorStop(1, "#181817");
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.save();
-        ctx.strokeStyle = "#e8e2d5";
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(465, -20);
-        ctx.bezierCurveTo(385, 220, 545, 455, 465, canvas.height + 20);
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = "#f3efe6";
-        ctx.font = "900 32px sans-serif";
-        ctx.fillText("CONNECTION PLATFORM", 56, 86);
-
-        ctx.fillStyle = "#c9c0ae";
-        ctx.font = "600 22px sans-serif";
-        ctx.fillText("Verified Member Pass", 56, 122);
-
-        ctx.fillStyle = "#b5aa96";
-        ctx.font = "700 18px sans-serif";
-        ctx.fillText("MEMBER", 56, 485);
-
-        ctx.fillStyle = "#f3efe6";
-        ctx.font = "800 34px sans-serif";
-        ctx.fillText((profile.name || "Member").slice(0, 26), 56, 530);
-
-        ctx.fillStyle = "#d8d0c0";
-        ctx.font = "600 22px sans-serif";
-        ctx.fillText((profile.location || "Nigeria").slice(0, 32), 56, 568);
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#d8d0c0";
-        ctx.font = "700 20px sans-serif";
-        ctx.fillText("MEMBER CARD", canvas.width - 56, 86);
-
-        ctx.fillStyle = "#c9c0ae";
-        ctx.font = "700 20px sans-serif";
-        ctx.fillText("MEMBERSHIP ID", canvas.width - 56, 250);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "900 72px sans-serif";
-        ctx.fillText(MEMBERSHIP_ID, canvas.width - 56, 330);
-
-        ctx.fillStyle = "#f3efe6";
-        ctx.font = "italic 700 28px sans-serif";
-        ctx.fillText(labels.slice(0, 34), canvas.width - 56, 545);
-        ctx.textAlign = "left";
-
-        canvas.toBlob(async function(blob) {
-            if (!blob) return;
-            const fileName = `Connection-Platform-${MEMBERSHIP_ID}.png`;
-
-            if (navigator.canShare && navigator.share) {
-                try {
-                    const file = new File([blob], fileName, { type: "image/png" });
-                    if (navigator.canShare({ files: [file] })) {
-                        await navigator.share({
-                            files: [file],
-                            title: "Connection Platform Membership Card"
-                        });
-                        document.getElementById("cardActionStatus").textContent = "Card ready to save to your device.";
-                        return;
-                    }
-                } catch (_) {}
-            }
-
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = fileName;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
-            document.getElementById("cardActionStatus").textContent = "Card downloaded to your device.";
-        }, "image/png");
+        document.getElementById("cardActionStatus").textContent = "Take a screenshot or save from your browser share menu.";
     }
 
-    async function restoreSavedSessionOnLoad() {
-        try {
-            const savedProfile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-            if (savedProfile.name) document.getElementById("regNameInput").value = savedProfile.name;
-        } catch (_) {}
-
-        if (userPhotoDataUrl) {
-            const previewEl = document.getElementById("regPhotoPreview");
-            const placeholderEl = document.getElementById("regPhotoPlaceholder");
-            previewEl.src = userPhotoDataUrl;
-            previewEl.classList.add("visible");
-            placeholderEl.style.display = "none";
-        }
-
-        if (checkGalleryReturn()) return;
-
-        const pending = getPendingPaymentRecord();
-        if (pending && pending.ref) {
-            const overlay = document.getElementById("approvalLoadOverlay");
-            document.getElementById("loadOverlayTitle").textContent = "Checking Payment Status...";
-            document.getElementById("loadOverlaySubtitle").textContent = "Confirming your Paystack transfer status. Please wait.";
-            overlay.classList.add("show");
-
-            const isPaid = await verifyReferenceWithWorker(pending.ref);
-            overlay.classList.remove("show");
-
-            if (isPaid) {
-                applyVerifiedPaymentStage(pending.stageKey || "membership");
-                return;
-            } else {
-                handleUnpaidReturn(pending.stageKey || "membership");
+    window.addEventListener("DOMContentLoaded", () => {
+        renderConnectionList();
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("returned") === "gallery") {
+            window.history.replaceState({}, document.title, window.location.pathname);
+            const activeQueueId = localStorage.getItem("cp_active_gallery_queue_id");
+            let picked = [];
+            try { picked = JSON.parse(localStorage.getItem("pending_match_images") || "[]"); } catch (_) {}
+            localStorage.removeItem("pending_match_images");
+            let queue = [];
+            try { queue = JSON.parse(localStorage.getItem("cp_gallery_queue") || "[]"); } catch (_) {}
+            const idx = queue.findIndex(q => q.queueId === activeQueueId);
+            if (idx >= 0) {
+                if (SINGLE_SELECTION_IDS.has(String(queue[idx].id)) && picked.length > 1) picked = [picked[0]];
+                queue[idx].pickedImages = picked;
+                queue[idx].completed = true;
+                localStorage.setItem("cp_gallery_queue", JSON.stringify(queue));
+            }
+            const nextPending = queue.find(q => !q.completed);
+            if (nextPending) {
+                localStorage.setItem("cp_active_gallery_queue_id", nextPending.queueId);
+                window.location.href = nextPending.page;
                 return;
             }
-        }
-
-        const welcomeSeen = localStorage.getItem("cp_welcome_seen") === "true";
-        const savedScreen = localStorage.getItem("cp_current_screen") || "";
-
-        if (!welcomeSeen && (!savedScreen || savedScreen === "screenStart")) {
-            showScreen("screenWelcome");
-            scheduleAutoWelcomeAdvance();
-            return;
-        }
-
-        if (savedScreen === "screenSelectionSummary") {
+            localStorage.setItem("cp_background_selected_images", JSON.stringify(queue.map(q => ({ id: q.id, label: q.label, count: (q.pickedImages || []).length, images: q.pickedImages || [] }))));
             renderSelectionSummaryStage();
             showScreen("screenSelectionSummary");
             return;
         }
 
-        if (savedScreen === "screenPostPayProfile") {
-            if (localStorage.getItem("cp_membership_paid") === "true") {
-                showScreen("screenPostPayProfile");
-                return;
-            }
+        if (localStorage.getItem("cp_welcome_seen") !== "true") {
+            showScreen("screenWelcome");
+            setTimeout(() => {
+                localStorage.setItem("cp_welcome_seen", "true");
+                showScreen("screenStart");
+            }, 2000);
+        } else {
+            showScreen("screenStart");
         }
-
-        if (savedScreen === "screenApproval") {
-            renderApprovalStage();
-            showScreen("screenApproval");
-            return;
-        }
-
-        if (savedScreen === "screenFinalTiers") {
-            showScreen("screenFinalTiers");
-            return;
-        }
-
-        if (savedScreen === "screenMembershipCard") {
-            const paid = getPaidConnections();
-            renderMembershipCard(paid.some(c => c.usesWhatsappContact));
-            showScreen("screenMembershipCard");
-            return;
-        }
-
-        showScreen("screenStart");
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-        renderConnectionList();
-        restoreSavedSessionOnLoad();
     });
 </script>
 </body>
