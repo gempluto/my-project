@@ -80,7 +80,6 @@
         .floating-ai-btn.speaking { background: var(--ink-dark); color: #f7f4ed; }
         .floating-ai-btn svg { width: 15px; height: 15px; fill: currentColor; }
 
-        /* Voice-only bottom Siri orb */
         .siri-dock {
             position: absolute;
             left: 14px;
@@ -155,9 +154,7 @@
             font-weight: 900;
             transition: transform 0.25s ease;
         }
-        .siri-circle-btn.reading .siri-circle-core {
-            animation: siriCoreTalk 0.45s ease-in-out infinite alternate;
-        }
+        .siri-circle-btn.reading .siri-circle-core { animation: siriCoreTalk 0.45s ease-in-out infinite alternate; }
 
         @keyframes siriSpin { to { transform: rotate(360deg); } }
         @keyframes siriListenZoom { 0% { transform: scale(0.96); } 100% { transform: scale(1.14); } }
@@ -464,11 +461,11 @@
     const MEMBERSHIP_FEE_MAP = { "1": 2000, "2": 1000, "6": 1000, "7": 5000, "8": 5000 };
 
     const CONNECTION_OPTIONS = {
-        "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 4500, feeText: "₦4,500–₦20,000", page: "gallery.html?cat=sugar_mommy", usesWhatsappContact: true },
-        "2": { id: "2", label: "Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits", feeAmount: 3000, feeText: "₦3,000", page: "gallery.html?cat=media_exchange", usesWhatsappContact: false },
-        "6": { id: "6", label: "Serious relationship in Nigeria", feeAmount: 4000, feeText: "₦4,000", page: "gallery.html?cat=serious_ng", usesWhatsappContact: false },
-        "7": { id: "7", label: "Serious relationship outside Nigeria", feeAmount: 4000, feeText: "₦4,000", page: "gallery.html?cat=serious_int", usesWhatsappContact: false },
-        "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, feeText: "$5–$40 (NGN)", page: "gallery.html?cat=paid_chat", usesWhatsappContact: true }
+        "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 4500, feeText: "₦4,500–₦20,000", page: "sugar_mommy.html", usesWhatsappContact: true },
+        "2": { id: "2", label: "Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits", feeAmount: 3000, feeText: "₦3,000", page: "media_exchange.html", usesWhatsappContact: false },
+        "6": { id: "6", label: "Serious relationship in Nigeria", feeAmount: 4000, feeText: "₦4,000", page: "serious_ng.html", usesWhatsappContact: false },
+        "7": { id: "7", label: "Serious relationship outside Nigeria", feeAmount: 4000, feeText: "₦4,000", page: "serious_int.html", usesWhatsappContact: false },
+        "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, feeText: "$5–$40 (NGN)", page: "paid_chat.html", usesWhatsappContact: true }
     };
 
     const SCREEN_SPOKEN_EXPLANATIONS = {
