@@ -326,6 +326,60 @@ RULES:
             paid_chat: { label: "Get paid for chatting with rich people abroad", singlePhoto: true }
         };
 
+        const FALLBACK_PROFILES = {
+            sugar_mommy: [
+                { name: "Elena · 42", tag: "VIP Match", c1: "#2a241d", c2: "#8c6d46" },
+                { name: "Marcus · 46", tag: "Verified", c1: "#1c252c", c2: "#5b7d91" },
+                { name: "Sophia · 39", tag: "Active Now", c1: "#2c1e24", c2: "#9e5c72" },
+                { name: "Victor · 48", tag: "VIP Match", c1: "#1f2621", c2: "#557a62" }
+            ],
+            media_exchange: [
+                { name: "Zara · 24", tag: "Online", c1: "#2b1d28", c2: "#b0567c" },
+                { name: "Chloe · 23", tag: "Verified", c1: "#1f2330", c2: "#6b78b5" },
+                { name: "Tasha · 25", tag: "Active Now", c1: "#2c221b", c2: "#b57c4c" },
+                { name: "Maya · 22", tag: "Online", c1: "#1a2a28", c2: "#4b8f84" }
+            ],
+            serious_ng: [
+                { name: "Amaka · 26", tag: "Lagos", c1: "#24221e", c2: "#967a48" },
+                { name: "Chidi · 29", tag: "Abuja", c1: "#1c242b", c2: "#4c7894" },
+                { name: "Ngozi · 25", tag: "Port Harcourt", c1: "#2b1f24", c2: "#9c5e74" },
+                { name: "Tunde · 30", tag: "Ibadan", c1: "#1d2721", c2: "#4d7d60" }
+            ],
+            serious_int: [
+                { name: "Hannah · 27", tag: "London", c1: "#1d2330", c2: "#5d74a8" },
+                { name: "Liam · 31", tag: "Toronto", c1: "#27221d", c2: "#947452" },
+                { name: "Sofia · 26", tag: "Milan", c1: "#2c1e24", c2: "#a15a73" },
+                { name: "Noah · 29", tag: "Berlin", c1: "#1b2826", c2: "#4c857c" }
+            ],
+            paid_chat: [
+                { name: "Arthur · VIP", tag: "$15/hr", c1: "#25211b", c2: "#b08b4f" },
+                { name: "Claire · VIP", tag: "$25/hr", c1: "#1f222e", c2: "#6777b3" },
+                { name: "Henrik · VIP", tag: "$20/hr", c1: "#291e23", c2: "#9e5a72" },
+                { name: "Diane · VIP", tag: "$35/hr", c1: "#1a2722", c2: "#4b826d" }
+            ]
+        };
+
+        function createFallbackCardDataUri(title, subtitle, c1, c2) {
+            const safeTitle = String(title || "Match").replace(/[<>&"]/g, "");
+            const safeSub = String(subtitle || "Verified").replace(/[<>&"]/g, "");
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="520" viewBox="0 0 400 520">
+                <defs>
+                    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="${c1}"/>
+                        <stop offset="100%" stop-color="${c2}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="520" fill="url(#g)"/>
+                <circle cx="200" cy="185" r="76" fill="rgba(255,255,255,0.18)"/>
+                <path d="M90 420 C90 315, 310 315, 310 420 Z" fill="rgba(255,255,255,0.16)"/>
+                <rect x="24" y="24" width="110" height="32" rx="16" fill="rgba(0,0,0,0.38)"/>
+                <text x="79" y="45" fill="#f7f4ed" font-size="14" font-family="sans-serif" font-weight="700" text-anchor="middle">${safeSub}</text>
+                <rect x="0" y="438" width="400" height="82" fill="rgba(16,16,15,0.72)"/>
+                <text x="22" y="486" fill="#f7f4ed" font-size="26" font-family="sans-serif" font-weight="800">${safeTitle}</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
         const SINGLE_LIMIT_POPUP_TEXT = "You can't select more than one connection, you can only select one picture.";
         let folderKey = "sugar_mommy";
         let pageLabel = ROUTE_CONFIG.sugar_mommy.label;
@@ -616,38 +670,69 @@ RULES:
             btn.disabled = n === 0;
         }
 
-        async function loadPhotos() {
+        function buildFallbackItems() {
+            const list = FALLBACK_PROFILES[folderKey] || FALLBACK_PROFILES.sugar_mommy;
+            return list.map((p, i) => ({
+                id: `${folderKey}_${i + 1}`,
+                src: createFallbackCardDataUri(p.name, p.tag, p.c1, p.c2),
+                fallbackSrc: createFallbackCardDataUri(p.name, p.tag, p.c1, p.c2),
+                alt: p.name
+            }));
+        }
+
+        function renderGalleryItems(items) {
             const g = document.getElementById("galleryGrid");
-            g.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>Loading profiles...</p>";
+            g.innerHTML = "";
+            items.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "profile-card" + (selectedPhotos.has(item.src) ? " selected" : "");
+                card.onclick = () => toggleSelect(card, item.src);
+                const chk = document.createElement("div");
+                chk.className = "checkmark";
+                chk.textContent = "✓";
+                const el = document.createElement("img");
+                el.loading = "eager";
+                el.decoding = "async";
+                el.alt = item.alt || "Match profile";
+                el.src = item.src;
+                el.onerror = () => {
+                    if (el.dataset.triedProxy !== "1" && item.rawUrl) {
+                        el.dataset.triedProxy = "1";
+                        el.src = toLowDataImageUrl(item.rawUrl);
+                        return;
+                    }
+                    if (item.fallbackSrc && el.src !== item.fallbackSrc) {
+                        el.src = item.fallbackSrc;
+                    }
+                };
+                card.append(chk, el);
+                g.appendChild(card);
+            });
+            updateSendButtonUi();
+            const savedScroll = Number(localStorage.getItem(getGalleryScrollKey()) || "0");
+            if (savedScroll > 0) requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+        }
+
+        async function loadPhotos() {
+            const fallbackItems = buildFallbackItems();
+            renderGalleryItems(fallbackItems);
+
             try {
-                const r = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/images/${folderKey}`);
+                const r = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/images/${folderKey}`, { cache: "no-store" });
+                if (!r.ok) return;
                 const files = await r.json();
-                const imgs = Array.isArray(files) ? files.filter(f => /\.(jpg|jpeg|png|webp)$/i.test(f.name)) : [];
-                if (!imgs.length) {
-                    g.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>No profiles available yet.</p>";
-                    return;
-                }
-                g.innerHTML = "";
-                imgs.forEach(img => {
-                    const card = document.createElement("div");
-                    card.className = "profile-card" + (selectedPhotos.has(img.download_url) ? " selected" : "");
-                    card.onclick = () => toggleSelect(card, img.download_url);
-                    const chk = document.createElement("div");
-                    chk.className = "checkmark";
-                    chk.textContent = "✓";
-                    const el = document.createElement("img");
-                    el.loading = "lazy";
-                    el.decoding = "async";
-                    el.src = toLowDataImageUrl(img.download_url);
-                    el.onerror = () => { if (el.src !== img.download_url) el.src = img.download_url; };
-                    card.append(chk, el);
-                    g.appendChild(card);
-                });
-                updateSendButtonUi();
-                const savedScroll = Number(localStorage.getItem(getGalleryScrollKey()) || "0");
-                if (savedScroll > 0) requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+                const imgs = Array.isArray(files) ? files.filter(f => f && f.download_url && /\.(jpg|jpeg|png|webp)$/i.test(f.name)) : [];
+                if (!imgs.length) return;
+                const mapped = imgs.map((f, i) => ({
+                    id: f.sha || f.name || String(i),
+                    src: f.download_url,
+                    rawUrl: f.download_url,
+                    fallbackSrc: fallbackItems[i % fallbackItems.length].fallbackSrc,
+                    alt: f.name
+                }));
+                renderGalleryItems(mapped);
             } catch (_) {
-                g.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>Error loading photos.</p>";
+                // Fallback cards are already rendered so the gallery always shows pictures.
             }
         }
 
