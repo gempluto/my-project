@@ -501,15 +501,6 @@
         "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, feeText: "$5–$40 (NGN)", page: "paid_chat.html", usesWhatsappContact: true }
     };
 
-    const SCREEN_SPOKEN_EXPLANATIONS = {
-        screenStart: "Pick the connection you want below, tap Sex Video for samples, or hit Get Connected when you are ready.",
-        screenSelectionSummary: "Check your selected connections and photos here, then tap Change Connection or pay the membership fee to continue.",
-        screenPostPayProfile: "Type your name and upload a clear photo, then tap Continue so we can check for match approval.",
-        screenApproval: "Good news, your match approved. Scroll the list to pick your connection fee amount, then continue.",
-        screenFinalTiers: "Pick your release speed: Basic is 24 hours, Fast-Track is 5 hours with 2-year insurance, and Instant is 1 hour with lifetime insurance.",
-        screenMembershipCard: "Your membership card 444808 is ready. You can copy your ID, save the card, or message WhatsApp if your plan includes it."
-    };
-
     const SCREEN_AI_INSTRUCTIONS = {
         screenStart: "Help the user choose a connection on the main menu in 1 to 2 natural sentences.",
         screenSelectionSummary: "Explain the membership summary naturally in 1 to 2 short sentences without discounting prices.",
@@ -551,11 +542,10 @@
     let currentActiveScreenId = "screenStart";
 
     let siriActive = false;
-    let aiMode = "idle"; // idle | reading | listening
+    let aiMode = "idle";
     let aiToken = 0;
     let activeRecognizer = null;
     let autoRelistenTimer = null;
-    const autoReadScreensDone = new Set();
     const chatConversation = [];
     let approvalCountdownInterval = null;
 
@@ -791,17 +781,89 @@
         if (opening) renderSiriHistory();
     }
 
+    function stripJsonWrapper(raw) {
+        return String(raw || "")
+            .replace(/^```(?:json)?\s*/i, "")
+            .replace(/\s*```$/i, "")
+            .trim();
+    }
+
     function extractReplyAndActions(raw) {
+        const cleaned = stripJsonWrapper(raw);
+        if (!cleaned) return { reply: "", actions: [] };
+
         try {
-            const match = raw.match(/\{[\s\S]*\}/);
-            if (match) {
-                const parsed = JSON.parse(match[0]);
-                if (parsed && typeof parsed.reply === "string") {
-                    return { reply: parsed.reply.trim(), actions: Array.isArray(parsed.actions) ? parsed.actions : [] };
-                }
+            const parsed = JSON.parse(cleaned);
+            if (parsed && typeof parsed.reply === "string") {
+                return {
+                    reply: parsed.reply.trim(),
+                    actions: Array.isArray(parsed.actions) ? parsed.actions : []
+                };
             }
         } catch (_) {}
-        return { reply: raw.trim(), actions: [] };
+
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (match) {
+            try {
+                const parsed = JSON.parse(match[0]);
+                if (parsed && typeof parsed.reply === "string") {
+                    return {
+                        reply: parsed.reply.trim(),
+                        actions: Array.isArray(parsed.actions) ? parsed.actions : []
+                    };
+                }
+            } catch (_) {}
+
+            const replyMatch = match[0].match(/"reply"\s*:\s*"((?:\\.|[^"\\])*)"/);
+            if (replyMatch) {
+                try {
+                    return { reply: JSON.parse(`"${replyMatch[1]}"`).trim(), actions: [] };
+                } catch (_) {
+                    return { reply: replyMatch[1].trim(), actions: [] };
+                }
+            }
+        }
+
+        if (/^\s*[\{\[]/.test(cleaned) || /"actions"\s*:/.test(cleaned)) {
+            return { reply: "", actions: [] };
+        }
+        return { reply: cleaned, actions: [] };
+    }
+
+    function inferConnectionActionsFromText(text) {
+        const q = String(text || "").toLowerCase();
+        const actions = [];
+        const wantsRemove = /\b(remove|unselect|deselect|cancel|drop)\b/.test(q);
+
+        const rules = [
+            { id: "1", re: /\b(sugar\s*mommy|sugar\s*daddy|sugar)\b/ },
+            { id: "2", re: /\b(hookup|hook\s*up|short\s*time|sex\s*video|fwb|friends\s*with\s*benefits|fucking\s*mate)\b/ },
+            { id: "8", re: /\b(paid\s*chat|chatting|get\s*paid|rich\s*people)\b/ },
+            { id: "7", re: /\b(outside\s*nigeria|abroad|international)\b/ },
+            { id: "6", re: /\b(serious\s*relationship|in\s*nigeria|relationship)\b/ }
+        ];
+
+        for (const rule of rules) {
+            if (rule.re.test(q)) {
+                actions.push({ type: wantsRemove ? "deselect_connection" : "select_connection", id: rule.id });
+                if (SINGLE_SELECTION_IDS.has(rule.id)) break;
+            }
+        }
+        return actions;
+    }
+
+    function buildLocalDirectAnswer(userQuestion) {
+        const q = String(userQuestion || "").toLowerCase();
+        if (/\b(legit|scam|real|trust|safe)\b/.test(q)) {
+            return "You can review the membership fee details and terms on screen before paying, and only continue if you are comfortable. What else would you like to ask?";
+        }
+        if (/\b(sugar\s*mommy|sugar\s*daddy|sugar)\b/.test(q)) {
+            return "I selected Sugar mommy or Sugar daddy for you. Want to ask anything else or tap Get Connected?";
+        }
+        if (/\b(price|fee|cost|how\s*much|pay)\b/.test(q)) {
+            return "Membership fees depend on the option you pick, and connection fees are shown after approval. Which connection are you looking at?";
+        }
+        return "Sorry, I missed that part. Could you say your question again?";
     }
 
     async function callGroqWithModelFallback(messages) {
@@ -841,8 +903,9 @@
         const systemPrompt = [
             "You are a natural, fluent human assistant inside Connection Platform.",
             screenInstruction,
-            "Reply fluently in 1 to 2 short sentences. No markdown, no stray commas, no internal tags, no formulas.",
-            "Respond ONLY with valid JSON: {\"reply\":\"...\",\"actions\":[{\"type\":\"select_connection\",\"id\":\"1\"},{\"type\":\"deselect_connection\",\"id\":\"1\"},{\"type\":\"clear_connections\"},{\"type\":\"open_sex_video\"},{\"type\":\"get_connected\"},{\"type\":\"change_connection\"},{\"type\":\"pay_membership\"},{\"type\":\"select_tier\",\"tier\":\"Basic\"},{\"type\":\"open_whatsapp\"},{\"type\":\"download_card\"}]}"
+            "Answer the user's question directly in 1 to 2 short sentences. If they ask for a connection option, include the matching select_connection action.",
+            "No markdown, no stray commas, no internal tags, no formulas.",
+            'Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connection","id":"1"},{"type":"deselect_connection","id":"1"},{"type":"clear_connections"},{"type":"open_sex_video"},{"type":"get_connected"},{"type":"change_connection"},{"type":"pay_membership"},{"type":"select_tier","tier":"Basic"},{"type":"open_whatsapp"},{"type":"download_card"}]}'
         ].join(" ");
 
         try {
@@ -852,23 +915,36 @@
                 { role: "user", content: `Context: ${JSON.stringify(contextPayload)}\nUser: ${userQuestion}` }
             ]);
             const raw = data?.choices?.[0]?.message?.content || "";
-            const { reply, actions } = extractReplyAndActions(raw);
-            const finalReply = sanitizeSpeechText(reply) || "Got it. What else would you like to do?";
+            const extracted = extractReplyAndActions(raw);
+            const actions = extracted.actions.length ? extracted.actions : inferConnectionActionsFromText(userQuestion);
+
+            let finalReply = sanitizeSpeechText(extracted.reply);
+            if (!finalReply) {
+                finalReply = actions.length
+                    ? "Done, I updated your selection. What else would you like to ask?"
+                    : buildLocalDirectAnswer(userQuestion);
+            }
+
             chatConversation.push({ role: "ai", text: finalReply });
             if (document.getElementById("siriChatDrawer").classList.contains("show")) renderSiriHistory();
             document.getElementById("siriDrawerStatus").textContent = "Chat";
             executeAiActions(actions);
             speakPoliteText(finalReply, { showDock: true, keepListeningAfter: siriActive });
         } catch (_) {
-            const fallback = "I could not reach the assistant right now. You can still tap your options on screen.";
-            chatConversation.push({ role: "ai", text: fallback });
+            const inferred = inferConnectionActionsFromText(userQuestion);
+            executeAiActions(inferred);
+            const retryPrompt = inferred.length
+                ? "I updated your selection, though my voice reply hit a snag. Could you repeat your question?"
+                : "Sorry, I didn't catch that clearly. Could you ask your question again?";
+            chatConversation.push({ role: "ai", text: retryPrompt });
             document.getElementById("siriChatDrawer").classList.add("show");
             renderSiriHistory();
-            speakPoliteText(fallback, { showDock: true, keepListeningAfter: siriActive });
+            speakPoliteText(retryPrompt, { showDock: true, keepListeningAfter: siriActive });
         }
     }
 
     function executeAiActions(actions) {
+        if (!Array.isArray(actions)) return;
         actions.forEach(act => {
             if (!act || !act.type) return;
             const id = String(act.id || "");
