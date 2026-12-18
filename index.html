@@ -346,14 +346,25 @@
         "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, feeText: "$5–$40 (NGN)", page: "paid_chat.html", usesWhatsappContact: true }
     };
 
-    const SCREEN_AI_INSTRUCTIONS = {
-        screenStart: "Help the user select connections, including two at once when mentioned. If they say serious relationship without inside or outside Nigeria, ask which one. End with tapping Get Connected.",
-        screenSelectionSummary: "Explain the summary and end with tapping Pay Now and Get Connected.",
-        screenPostPayProfile: "Guide the user to enter their name, location, and photo for the 8 to 10 second verification, then tap Continue.",
-        screenApproval: "Explain the scrollable fee options and end with tapping Proceed with Selected Fee.",
-        screenFinalTiers: "Explain Basic, Fast-Track, and Instant and end with tapping Pay Tier via Transfer.",
-        screenMembershipCard: "Congratulate the user on card 444808 and mention copying, saving, or WhatsApp +2349059296020."
-    };
+    const PLATFORM_AI_SYSTEM_PROMPT = `You are the built-in voice assistant for Connection Platform. Speak naturally, warmly, and fluently like a real human—never robotic, scripted, or stiff. Keep answers concise (1 to 3 short sentences) and avoid markdown.
+
+PLATFORM FACTS:
+- Connection 1 (Sugar mommy or Sugar daddy): single selection, 1 photo max, membership ₦2,000, fee range ₦4,500–₦20,000, WhatsApp routing +2349059296020.
+- Connection 2 (Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits): multiple photos allowed, membership ₦1,000, fee ₦3,000, release tiers after verification.
+- Connection 6 (Serious relationship in Nigeria): multiple photos allowed, membership ₦1,000, fee ₦4,000, release tiers after verification.
+- Connection 7 (Serious relationship outside Nigeria): multiple photos allowed, membership ₦5,000, fee ₦4,000, release tiers after verification.
+- Connection 8 (Get paid for chatting with rich people abroad): single selection, 1 photo max, membership ₦5,000, fee range $5–$40 in Naira at ₦1,600/$1, WhatsApp routing +2349059296020.
+- IDs 1 and 8 cannot be mixed with other connections.
+- Verification takes 8–10 seconds after profile details. Membership ID is 444808. Payments use Paystack bank transfer.
+
+RULES:
+1. Greet and converse naturally like a human. If asked "will I be connected?", answer reassuringly and naturally.
+2. Never describe, preview, or spoil what is on upcoming screens.
+3. If asked about any other or future payments, say: "Please, let's finish with this your connection before moving to the next connection."
+4. If asked personal or unnecessary questions, say: "No, I can't do that."
+5. If serious relationship is mentioned without inside or outside Nigeria, ask briefly which one.
+
+Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connection","id":"1"},{"type":"deselect_connection","id":"1"},{"type":"open_sex_video"},{"type":"get_connected"},{"type":"change_connection"},{"type":"pay_membership"},{"type":"select_tier","tier":"Basic"},{"type":"open_whatsapp"},{"type":"download_card"}]}`;
 
     function buildSugarFeeOptions() {
         const list = [];
@@ -484,7 +495,7 @@
         if (aiMode === "reading" || aiMode === "listening") { cancelSiriByTap(); return; }
         if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
         siriActive = true; syncTopAiUi();
-        speakAiText("How can I help you?", { showDock: true, keepListeningAfter: true });
+        speakAiText("Hey, how can I help you?", { showDock: true, keepListeningAfter: true });
     }
 
     function stripJsonWrapper(raw) { return String(raw || "").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim(); }
@@ -501,6 +512,14 @@
         }
         if (/^\s*[\{\[]/.test(cleaned) || /"actions"\s*:/.test(cleaned)) return { reply: "", actions: [] };
         return { reply: cleaned, actions: [] };
+    }
+
+    function isPersonalOrUnnecessaryQuestion(q) {
+        return /\b(your age|where do you live|your real name|are you married|do you have a boyfriend|do you have a girlfriend|your phone number|your address|who made you personally|your bank|your password|private life)\b/i.test(q);
+    }
+
+    function isFuturePaymentQuestion(q) {
+        return /\b(other payment|another payment|extra payment|more payment|hidden fee|any other fee|after this payment|pay again)\b/i.test(q);
     }
 
     function inferConnectionActionsFromText(text) {
@@ -527,30 +546,20 @@
         return actions;
     }
 
-    function buildFluentScreenFallback(cleanedQ, actions) {
-        const names = selectedConnections.map(c => c.label).join(" and ");
+    function buildFluentFallback(cleanedQ, actions) {
+        if (isPersonalOrUnnecessaryQuestion(cleanedQ)) return "No, I can't do that.";
+        if (isFuturePaymentQuestion(cleanedQ)) return "Please, let's finish with this your connection before moving to the next connection.";
+        if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/i.test(cleanedQ)) {
+            return "Hey! Welcome to Connection Platform. What are you looking to do today?";
+        }
+        if (/will i be connected|can i get connected|is this real/i.test(cleanedQ)) {
+            return "Yes, once you complete your current step and verification, we match you right here on Connection Platform.";
+        }
         if (actions.length) {
-            return `Done, I updated your selection to ${names || "your chosen connection"}. Tap Get Connected when you are ready.`;
+            const names = selectedConnections.map(c => c.label).join(" and ");
+            return `Got it, I updated your selection to ${names || "your pick"}.`;
         }
-        if (currentActiveScreenId === "screenStart") {
-            return "Click on the connections you are interested in, then tap Get Connected.";
-        }
-        if (currentActiveScreenId === "screenSelectionSummary") {
-            return `Total is ${formatNaira(getMembershipTotalNgn())}. Tap Pay Now and Get Connected.`;
-        }
-        if (currentActiveScreenId === "screenPostPayProfile") {
-            return "Enter your name, location, and photo, then tap Continue.";
-        }
-        if (currentActiveScreenId === "screenApproval") {
-            return "Pick your fee amount, then tap Proceed with Selected Fee.";
-        }
-        if (currentActiveScreenId === "screenFinalTiers") {
-            return "Choose your tier and tap Pay Tier via Transfer.";
-        }
-        if (currentActiveScreenId === "screenMembershipCard") {
-            return "Your ID is 444808. Copy it, save your card, or use WhatsApp +2349059296020.";
-        }
-        return "Tell me which connection or step you want.";
+        return "I'm right here with you. Ask whatever you need about this connection.";
     }
 
     async function callGroqWithModelFallback(messages) {
@@ -559,7 +568,7 @@
             const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
                 method: "POST",
                 headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
-                body: JSON.stringify({ model, temperature: 0.3, max_tokens: 140, messages })
+                body: JSON.stringify({ model, temperature: 0.45, max_tokens: 160, messages })
             });
             if (res.ok) return res.json();
             lastErr = new Error(`HTTP ${res.status}`);
@@ -571,31 +580,44 @@
         const cleanedQ = normalizeSpokenTranscript(userQuestion);
         voiceHistory.push({ role: "user", text: cleanedQ });
         document.getElementById("siriCaptionPill").textContent = "Thinking...";
+
+        if (isPersonalOrUnnecessaryQuestion(cleanedQ)) {
+            const refusal = "No, I can't do that.";
+            voiceHistory.push({ role: "ai", text: refusal });
+            speakAiText(refusal, { showDock: true, keepListeningAfter: siriActive });
+            return;
+        }
+        if (isFuturePaymentQuestion(cleanedQ)) {
+            const holdReply = "Please, let's finish with this your connection before moving to the next connection.";
+            voiceHistory.push({ role: "ai", text: holdReply });
+            speakAiText(holdReply, { showDock: true, keepListeningAfter: siriActive });
+            return;
+        }
+
         const inferred = inferConnectionActionsFromText(cleanedQ);
         if (inferred.some(a => a.type === "ask_serious_location")) {
-            const askReply = "Inside or outside Nigeria?";
+            const askReply = "Inside Nigeria or outside Nigeria?";
             voiceHistory.push({ role: "ai", text: askReply });
             executeAiActions(inferred.filter(a => a.type !== "ask_serious_location"));
             speakAiText(askReply, { showDock: true, keepListeningAfter: siriActive });
             return;
         }
-        const screenInstruction = SCREEN_AI_INSTRUCTIONS[currentActiveScreenId] || SCREEN_AI_INSTRUCTIONS.screenStart;
-        const systemPrompt = `You are a concise voice assistant inside Connection Platform. ${screenInstruction} Keep replies short. No markdown. Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connection","id":"1"},{"type":"deselect_connection","id":"1"},{"type":"open_sex_video"},{"type":"get_connected"},{"type":"change_connection"},{"type":"pay_membership"},{"type":"select_tier","tier":"Basic"},{"type":"open_whatsapp"},{"type":"download_card"}]}`;
+
         try {
             const data = await callGroqWithModelFallback([
-                { role: "system", content: systemPrompt },
+                { role: "system", content: PLATFORM_AI_SYSTEM_PROMPT },
                 ...voiceHistory.slice(-8).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
-                { role: "user", content: `Screen: ${currentActiveScreenId}. User: ${cleanedQ}` }
+                { role: "user", content: `Current screen: ${currentActiveScreenId}. User says: ${cleanedQ}` }
             ]);
             const extracted = extractReplyAndActions(data?.choices?.[0]?.message?.content || "");
             const actions = extracted.actions.length ? extracted.actions : inferred;
             executeAiActions(actions);
-            const finalReply = sanitizeSpeechText(extracted.reply) || buildFluentScreenFallback(cleanedQ, actions);
+            const finalReply = sanitizeSpeechText(extracted.reply) || buildFluentFallback(cleanedQ, actions);
             voiceHistory.push({ role: "ai", text: finalReply });
             speakAiText(finalReply, { showDock: true, keepListeningAfter: siriActive });
         } catch (_) {
             executeAiActions(inferred);
-            const fluentReply = buildFluentScreenFallback(cleanedQ, inferred);
+            const fluentReply = buildFluentFallback(cleanedQ, inferred);
             voiceHistory.push({ role: "ai", text: fluentReply });
             speakAiText(fluentReply, { showDock: true, keepListeningAfter: siriActive });
         }
