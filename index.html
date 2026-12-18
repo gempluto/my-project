@@ -390,26 +390,16 @@
     let userPhotoDataUrl = localStorage.getItem("cp_user_photo_data") || "";
     let currentActiveScreenId = "screenStart";
 
-    // Standalone Narrator state (strictly one-shot per screen, never loops, never re-reads past screens, never touches AI/Siri)
+    // Standalone Narrator state (one-shot per screen in this session, no silent primer bug)
     let narratorSpeaking = false;
     let narratorToken = 0;
-    let narratorUnlocked = false;
-    let narratedScreenSet = new Set();
-    try {
-        const stored = JSON.parse(localStorage.getItem("cp_narrated_screens") || "[]");
-        if (Array.isArray(stored)) narratedScreenSet = new Set(stored);
-    } catch (_) {}
+    const narratedScreenSet = new Set();
 
     // AI / Siri state
     let siriActive = false, aiMode = "idle", aiToken = 0, activeRecognizer = null, autoRelistenTimer = null;
     let pendingSeriousClarification = false;
     const voiceHistory = [];
     let approvalCountdownInterval = null;
-
-    function markScreenNarrated(screenId) {
-        narratedScreenSet.add(screenId);
-        try { localStorage.setItem("cp_narrated_screens", JSON.stringify(Array.from(narratedScreenSet))); } catch (_) {}
-    }
 
     function getPreferredVoice() {
         if (!("speechSynthesis" in window)) return null;
@@ -420,7 +410,12 @@
     }
 
     function sanitizeSpeechText(text) {
-        return String(text || "").replace(/₦\s*([0-9,]+)/g, (_, n) => `${n.replace(/,/g, "")} Naira`).replace(/[*_`#]+/g, " ").replace(/\s*,\s*,+/g, ", ").replace(/\s{2,}/g, " ").trim();
+        return String(text || "")
+            .replace(/₦\s*([0-9,]+)/g, (_, n) => `${n.replace(/,/g, "")} Naira`)
+            .replace(/[*_`#]+/g, " ")
+            .replace(/\s*,\s*,+/g, ", ")
+            .replace(/\s{2,}/g, " ")
+            .trim();
     }
 
     function stopNarratorOnly() {
@@ -432,15 +427,17 @@
         syncTopAiUi();
     }
 
-    // Single-shot utterance: reads the screen script ONCE with zero chunk looping
     function narrateScreenOnce(screenId, text) {
         if (!screenId || SILENT_IDS.has(screenId)) return;
         if (narratedScreenSet.has(screenId)) return;
-        if (siriActive || aiMode !== "idle") return;
-        const clean = sanitizeSpeechText(text);
-        if (!clean || !("speechSynthesis" in window)) return;
+        if (siriActive || aiMode !== "idle" || narratorSpeaking) return;
+        if (!("speechSynthesis" in window)) return;
 
-        markScreenNarrated(screenId);
+        const clean = sanitizeSpeechText(text);
+        if (!clean) return;
+
+        narratedScreenSet.add(screenId);
+
         const token = ++narratorToken;
         narratorSpeaking = true;
         syncTopAiUi();
@@ -450,38 +447,47 @@
         if (voice) utter.voice = voice;
         utter.rate = 0.98;
         utter.pitch = 1.02;
-        utter.onend = () => { if (token === narratorToken) { narratorSpeaking = false; syncTopAiUi(); } };
-        utter.onerror = () => { if (token === narratorToken) { narratorSpeaking = false; syncTopAiUi(); } };
+        utter.volume = 1;
+
+        utter.onend = () => {
+            if (token === narratorToken) {
+                narratorSpeaking = false;
+                syncTopAiUi();
+            }
+        };
+        utter.onerror = () => {
+            if (token === narratorToken) {
+                narratorSpeaking = false;
+                narratedScreenSet.delete(screenId);
+                syncTopAiUi();
+            }
+        };
 
         try {
             window.speechSynthesis.speak(utter);
         } catch (_) {
             narratorSpeaking = false;
+            narratedScreenSet.delete(screenId);
             syncTopAiUi();
         }
     }
 
-    function unlockAndNarrateCurrentScreen() {
-        if (!("speechSynthesis" in window)) return;
-        window.speechSynthesis.getVoices();
-        if (!narratorUnlocked) {
-            narratorUnlocked = true;
-            try {
-                const primer = new SpeechSynthesisUtterance(" ");
-                primer.volume = 0;
-                window.speechSynthesis.speak(primer);
-            } catch (_) {}
+    function triggerNarratorFromGesture(e) {
+        if (e && e.target && e.target.closest("#siriDock, #floatingAiBtn")) return;
+        if (siriActive || aiMode === "reading") {
+            cancelSiriByTap();
+            return;
         }
         if (!currentActiveScreenId || SILENT_IDS.has(currentActiveScreenId)) return;
         if (narratedScreenSet.has(currentActiveScreenId)) return;
+
         const script = SCREEN_NARRATOR_SCRIPTS[currentActiveScreenId];
-        if (!script) return;
-        setTimeout(() => {
-            if (!siriActive && aiMode === "idle" && !narratorSpeaking) {
-                narrateScreenOnce(currentActiveScreenId, script);
-            }
-        }, 50);
+        if (script) {
+            narrateScreenOnce(currentActiveScreenId, script);
+        }
     }
+
+    document.addEventListener("click", triggerNarratorFromGesture, true);
 
     function clearAiTimers() { if (autoRelistenTimer) { clearTimeout(autoRelistenTimer); autoRelistenTimer = null; } }
 
@@ -684,15 +690,6 @@
         }
         syncTopAiUi();
     }
-
-    // Immediate first-tap/click unlock & one-shot narration (no Ask a Question required)
-    ["click", "touchend"].forEach(evt => {
-        document.addEventListener(evt, (e) => {
-            if (e.target.closest("#siriDock, #floatingAiBtn")) return;
-            if (siriActive || aiMode === "reading") { cancelSiriByTap(); return; }
-            unlockAndNarrateCurrentScreen();
-        }, { passive: true });
-    });
 
     // Cloudflare Worker verification helpers (matching your former code)
     function savePendingPaymentRecord(record) { localStorage.setItem("cp_pending_payment", JSON.stringify(record)); }
