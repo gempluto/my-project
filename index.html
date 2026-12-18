@@ -358,11 +358,12 @@ PLATFORM FACTS:
 - Verification takes 8–10 seconds after profile details. Membership ID is 444808. Payments use Paystack bank transfer.
 
 RULES:
-1. Greet and converse naturally like a human. If asked "will I be connected?", answer reassuringly and naturally.
-2. Never describe, preview, or spoil what is on upcoming screens.
-3. If asked about any other or future payments, say: "Please, let's finish with this your connection before moving to the next connection."
-4. If asked personal or unnecessary questions, say: "No, I can't do that."
-5. If serious relationship is mentioned without inside or outside Nigeria, ask briefly which one.
+1. Always use the LIVE SCREEN SNAPSHOT provided with the user's message to answer questions about what is on the screen, prices, membership fees, selected options, or read-aloud requests.
+2. Greet and converse naturally like a human. If asked "will I be connected?", answer reassuringly and naturally.
+3. Never describe, preview, or spoil what is on upcoming screens.
+4. If asked about any other or future payments, say: "Please, let's finish with this your connection before moving to the next connection."
+5. If asked personal or unnecessary questions, say: "No, I can't do that."
+6. If serious relationship is mentioned without inside or outside Nigeria, ask briefly which one.
 
 Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connection","id":"1"},{"type":"deselect_connection","id":"1"},{"type":"open_sex_video"},{"type":"get_connected"},{"type":"change_connection"},{"type":"pay_membership"},{"type":"select_tier","tier":"Basic"},{"type":"open_whatsapp"},{"type":"download_card"}]}`;
 
@@ -406,6 +407,25 @@ Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connecti
     const voiceHistory = [];
     let approvalCountdownInterval = null;
 
+    function getVisibleScreenSnapshot() {
+        const activeEl = document.querySelector(".stage-screen.active") || document.getElementById(currentActiveScreenId);
+        const visibleText = activeEl
+            ? String(activeEl.innerText || "").replace(/\s+/g, " ").trim().slice(0, 1200)
+            : "";
+        const membershipTotal = getMembershipTotalNgn();
+        const selectedNames = selectedConnections.map(c => c.label);
+        const chosenFeesSummary = Object.entries(chosenApprovalFees).map(([id, v]) => `${id}:${v?.label || v?.ngn || ""}`);
+        return {
+            screenId: currentActiveScreenId,
+            selectedConnections: selectedNames,
+            membershipFeeTotalNgn: membershipTotal,
+            membershipFeeFormatted: formatNaira(membershipTotal),
+            chosenApprovalFees: chosenFeesSummary,
+            selectedFinalTier,
+            visibleText
+        };
+    }
+
     function getPreferredVoice() {
         if (!("speechSynthesis" in window)) return null;
         const voices = window.speechSynthesis.getVoices() || [];
@@ -442,9 +462,17 @@ Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connecti
     function stopAiVoiceAndListen() { aiToken++; clearAiTimers(); aiMode = siriActive ? "listening" : "idle"; if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; } if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} } syncTopAiUi(); }
     function cancelSiriByTap() { siriActive = false; aiMode = "idle"; aiToken++; clearAiTimers(); if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; } if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} } syncTopAiUi(); }
 
+    document.addEventListener("pointerdown", (e) => {
+        if (!siriActive && aiMode === "idle") return;
+        const target = e.target;
+        if (target && target.closest && target.closest("#floatingAiBtn, #siriDock")) return;
+        cancelSiriByTap();
+    }, true);
+
     function normalizeSpokenTranscript(text) {
         let t = String(text || "").toLowerCase().trim();
         t = t.replace(/\b(um+|uh+|er+|ah+|like|you know)\b/g, " ");
+        t = t.replace(/\bwebaship\b/g, "membership");
         t = t.replace(/\bsugar\s*(mummy|mommy|daddy|mammy)\b/g, "sugar mommy");
         t = t.replace(/\b(hook\s*up|fwb|friends with benefits|sex video)\b/g, "hookup");
         t = t.replace(/\b(paid\s*chat|chatting|rich\s*people)\b/g, "paid chat");
@@ -522,6 +550,10 @@ Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connecti
         return /\b(other payment|another payment|extra payment|more payment|hidden fee|any other fee|after this payment|pay again)\b/i.test(q);
     }
 
+    function isReadScreenRequest(q) {
+        return /\b(read (this|the|what is on the)?\s*screen|read it out|read out loud|what('s| is) showing on (this|the)?\s*screen)\b/i.test(q);
+    }
+
     function inferConnectionActionsFromText(text) {
         const q = normalizeSpokenTranscript(text);
         const wantsRemove = /\b(remove|unselect|deselect|cancel|drop)\b/.test(q);
@@ -549,6 +581,16 @@ Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connecti
     function buildFluentFallback(cleanedQ, actions) {
         if (isPersonalOrUnnecessaryQuestion(cleanedQ)) return "No, I can't do that.";
         if (isFuturePaymentQuestion(cleanedQ)) return "Please, let's finish with this your connection before moving to the next connection.";
+        const snap = getVisibleScreenSnapshot();
+        if (isReadScreenRequest(cleanedQ)) return snap.visibleText.slice(0, 320) || "Nothing extra is showing right now.";
+        if (/price|fee|membership|cost|amount|pay/i.test(cleanedQ)) {
+            if (currentActiveScreenId === "screenSelectionSummary") return `Your membership fee on this screen is ${snap.membershipFeeFormatted}.`;
+            if (currentActiveScreenId === "screenApproval") {
+                const totalText = document.getElementById("approvalSelectedTotalText")?.textContent || "₦0";
+                return `Your selected fee total on this screen is ${totalText}.`;
+            }
+            if (currentActiveScreenId === "screenFinalTiers") return `You currently have ${snap.selectedFinalTier.name} selected for ${formatNaira(snap.selectedFinalTier.amount)}.`;
+        }
         if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/i.test(cleanedQ)) {
             return "Hey! Welcome to Connection Platform. What are you looking to do today?";
         }
@@ -559,7 +601,7 @@ Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connecti
             const names = selectedConnections.map(c => c.label).join(" and ");
             return `Got it, I updated your selection to ${names || "your pick"}.`;
         }
-        return "I'm right here with you. Ask whatever you need about this connection.";
+        return "I'm right here with you. Ask whatever you need about what's on this screen.";
     }
 
     async function callGroqWithModelFallback(messages) {
@@ -568,7 +610,7 @@ Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connecti
             const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
                 method: "POST",
                 headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
-                body: JSON.stringify({ model, temperature: 0.45, max_tokens: 160, messages })
+                body: JSON.stringify({ model, temperature: 0.45, max_tokens: 180, messages })
             });
             if (res.ok) return res.json();
             lastErr = new Error(`HTTP ${res.status}`);
@@ -603,11 +645,12 @@ Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connecti
             return;
         }
 
+        const snapshot = getVisibleScreenSnapshot();
         try {
             const data = await callGroqWithModelFallback([
                 { role: "system", content: PLATFORM_AI_SYSTEM_PROMPT },
                 ...voiceHistory.slice(-8).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
-                { role: "user", content: `Current screen: ${currentActiveScreenId}. User says: ${cleanedQ}` }
+                { role: "user", content: `LIVE SCREEN SNAPSHOT: ${JSON.stringify(snapshot)}\nUser says: ${cleanedQ}` }
             ]);
             const extracted = extractReplyAndActions(data?.choices?.[0]?.message?.content || "");
             const actions = extracted.actions.length ? extracted.actions : inferred;
