@@ -465,8 +465,18 @@
         .info-panel-body {
             font-size: 13.5px;
             color: #3f3b34;
-            line-height: 1.48;
+            line-height: 1.5;
             white-space: pre-line;
+        }
+
+        .fee-reason-box {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-sand);
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 13px;
+            color: #2f2c26;
+            line-height: 1.5;
         }
 
         .kv-row {
@@ -517,6 +527,54 @@
             object-fit: cover;
             border: 1.5px solid var(--ink-dark);
             background: var(--bg-card-alt);
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(24, 24, 23, 0.56);
+            z-index: 2400;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 380px;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-sand);
+            border-radius: 16px;
+            padding: 20px 18px;
+            box-shadow: 0 18px 40px rgba(24, 24, 23, 0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--ink-dark);
+        }
+
+        .modal-body {
+            font-size: 14px;
+            color: #3f3b34;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 4px;
         }
 
         .load-overlay {
@@ -787,22 +845,17 @@
         </div>
     </div>
 
-    <!-- SCREEN 4: AFTER PAYMENT — ASK FOR NAME, LOCATION & PICTURE BEFORE 5-8s LOADING -->
+    <!-- SCREEN 4: AFTER PAYMENT — ASK FOR NAME & PICTURE ONLY (LOCATION ALREADY ALLOWED) -->
     <div id="screenPostPayProfile" class="stage-screen">
         <div class="screen-inner">
             <div class="screen-title">Complete Your Details</div>
             <div class="screen-subtitle">
-                Your membership payment is confirmed. Enter your name, location, and upload your picture to continue.
+                Your membership payment is confirmed. Enter your name and upload your picture to continue.
             </div>
 
             <div class="field-box">
                 <label class="field-label" for="regNameInput">Your Name</label>
                 <input type="text" id="regNameInput" class="dark-input" placeholder="Enter your name" oninput="persistDraftInputs()" />
-            </div>
-
-            <div class="field-box">
-                <label class="field-label" for="regLocationInput">Your Location</label>
-                <input type="text" id="regLocationInput" class="dark-input" placeholder="Enter your city or location" oninput="persistDraftInputs()" />
             </div>
 
             <input type="file" id="regPhotoInput" accept="image/*" style="display:none;" onchange="handleRegPhotoChange(this)" />
@@ -927,11 +980,26 @@
 
 </div>
 
+<!-- LOCATION PERMISSION POP-UP BEFORE OPENING GALLERY QUEUE -->
+<div id="locationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle">
+    <div class="modal-card">
+        <div id="locationModalTitle" class="modal-title">Allow Location Access</div>
+        <div class="modal-body">
+            Allow or share your location so we can connect and match you with someone near your location.
+        </div>
+        <div id="locationModalStatus" class="error-text"></div>
+        <div class="modal-actions">
+            <button type="button" id="allowLocationBtn" class="primary-btn" onclick="requestLocationAndStartQueue()">Allow Location</button>
+            <button type="button" class="secondary-btn" onclick="skipLocationAndStartQueue()">Continue Without Exact GPS</button>
+        </div>
+    </div>
+</div>
+
 <!-- 5 TO 8 SECOND LOADING SCREEN AFTER PICTURE UPLOAD -->
 <div id="approvalLoadOverlay" class="load-overlay">
     <div class="spinner"></div>
     <div id="loadOverlayTitle" class="screen-title">Processing Your Selected Connection...</div>
-    <div id="loadOverlaySubtitle" class="screen-subtitle">Verifying your details, picture, and chosen match before approval. Please wait.</div>
+    <div id="loadOverlaySubtitle" class="screen-subtitle">Verifying your name, picture, and chosen match before approval. Please wait.</div>
 </div>
 
 <script>
@@ -1000,10 +1068,13 @@
 
     function persistDraftInputs() {
         const nameVal = (document.getElementById("regNameInput").value || "").trim();
-        const locVal = (document.getElementById("regLocationInput").value || "").trim();
+        let existing = {};
+        try {
+            existing = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
+        } catch (_) {}
         localStorage.setItem("cp_user_profile", JSON.stringify({
             name: nameVal,
-            location: locVal
+            location: existing.location || localStorage.getItem("cp_detected_location") || "Nigeria"
         }));
     }
 
@@ -1056,6 +1127,68 @@
         namesEl.textContent = selectedConnections.length > 0
             ? selectedConnections.map(c => c.label).join(", ")
             : "None";
+    }
+
+    function openLocationModal() {
+        document.getElementById("locationModalStatus").textContent = "";
+        document.getElementById("locationModal").classList.add("show");
+    }
+
+    function closeLocationModal() {
+        document.getElementById("locationModal").classList.remove("show");
+    }
+
+    function saveDetectedLocation(coordsText) {
+        localStorage.setItem("cp_location_shared", "true");
+        localStorage.setItem("cp_detected_location", coordsText);
+        try {
+            const profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
+            profile.location = coordsText;
+            localStorage.setItem("cp_user_profile", JSON.stringify(profile));
+        } catch (_) {}
+    }
+
+    function startGalleryQueueAfterLocation() {
+        closeLocationModal();
+        initializeGalleryQueue(selectedConnections);
+        showScreen("screenGallery");
+        launchNextGalleryInQueue();
+    }
+
+    function requestLocationAndStartQueue() {
+        const statusEl = document.getElementById("locationModalStatus");
+        const allowBtn = document.getElementById("allowLocationBtn");
+
+        if (!navigator.geolocation) {
+            saveDetectedLocation("Nearby Location");
+            startGalleryQueueAfterLocation();
+            return;
+        }
+
+        allowBtn.disabled = true;
+        statusEl.style.color = "#181817";
+        statusEl.textContent = "Checking your location...";
+
+        navigator.geolocation.getCurrentPosition(
+            function(pos) {
+                const lat = pos.coords.latitude.toFixed(3);
+                const lng = pos.coords.longitude.toFixed(3);
+                saveDetectedLocation(`Near (${lat}, ${lng})`);
+                allowBtn.disabled = false;
+                startGalleryQueueAfterLocation();
+            },
+            function() {
+                saveDetectedLocation("Nearby Location");
+                allowBtn.disabled = false;
+                startGalleryQueueAfterLocation();
+            },
+            { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
+        );
+    }
+
+    function skipLocationAndStartQueue() {
+        saveDetectedLocation("Nearby Location");
+        startGalleryQueueAfterLocation();
     }
 
     function initializeGalleryQueue(items) {
@@ -1112,10 +1245,7 @@
             return;
         }
         errEl.textContent = "";
-
-        initializeGalleryQueue(selectedConnections);
-        showScreen("screenGallery");
-        launchNextGalleryInQueue();
+        openLocationModal();
     }
 
     function openChangeConnectionFromFlow() {
@@ -1244,6 +1374,9 @@
 
         feePanel.innerHTML = `
             <div class="info-panel-title">Membership Fee</div>
+            <div class="fee-reason-box">
+                Why you are paying this membership fee: This covers your membership fee as well as platform maintenance, Facebook ads, profile verification, server hosting, and support operations so we can keep connecting members.
+            </div>
             ${breakdownRows}
             <div class="kv-row">
                 <span>Total Membership Fee</span>
@@ -1433,15 +1566,10 @@
 
     function beginApprovalLoadingSequence() {
         const nameVal = (document.getElementById("regNameInput").value || "").trim();
-        const locVal = (document.getElementById("regLocationInput").value || "").trim();
         const errEl = document.getElementById("postPayProfileError");
 
         if (!nameVal) {
             errEl.textContent = "Please enter your name.";
-            return;
-        }
-        if (!locVal) {
-            errEl.textContent = "Please enter your location.";
             return;
         }
         if (!userPhotoDataUrl) {
@@ -1450,10 +1578,16 @@
         }
 
         errEl.textContent = "";
+        let locVal = localStorage.getItem("cp_detected_location") || "Nigeria";
+        try {
+            const existing = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
+            if (existing.location) locVal = existing.location;
+        } catch (_) {}
+
         localStorage.setItem("cp_user_profile", JSON.stringify({ name: nameVal, location: locVal }));
 
         document.getElementById("loadOverlayTitle").textContent = "Processing Your Selected Connection...";
-        document.getElementById("loadOverlaySubtitle").textContent = "Verifying your details, picture, and chosen match before approval. Please wait.";
+        document.getElementById("loadOverlaySubtitle").textContent = "Verifying your name, picture, and chosen match before approval. Please wait.";
 
         const overlay = document.getElementById("approvalLoadOverlay");
         overlay.classList.add("show");
@@ -1557,7 +1691,7 @@
         const labels = selectedConnections.map(c => c.label).join(" & ") || "Connection";
 
         document.getElementById("cardHolderName").textContent = profile.name || "Member";
-        document.getElementById("cardHolderLocation").textContent = profile.location || "Nigeria";
+        document.getElementById("cardHolderLocation").textContent = profile.location || localStorage.getItem("cp_detected_location") || "Nigeria";
         document.getElementById("cardMembershipId").textContent = MEMBERSHIP_ID;
         document.getElementById("plainMembershipId").textContent = MEMBERSHIP_ID;
         document.getElementById("cardConnectionClass").textContent = labels;
@@ -1686,7 +1820,6 @@
         try {
             const savedProfile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
             if (savedProfile.name) document.getElementById("regNameInput").value = savedProfile.name;
-            if (savedProfile.location) document.getElementById("regLocationInput").value = savedProfile.location;
         } catch (_) {}
 
         if (userPhotoDataUrl) {
