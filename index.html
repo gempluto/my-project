@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="format-detection" content="telephone=no">
     <title>Connection Platform</title>
 
@@ -635,11 +635,14 @@
             .trim();
     }
 
-    // Matches the gallery's working speechSynthesis loop (no pre-speak cancel/resume wedge)
     function speakPoliteText(text, options = {}) {
         const { showDock = false, onDone = null, keepListeningAfter = false } = options;
         aiToken++;
         clearTimers();
+        if (activeRecognizer) {
+            try { activeRecognizer.stop(); } catch (_) {}
+            activeRecognizer = null;
+        }
         if ("speechSynthesis" in window) {
             try { window.speechSynthesis.cancel(); } catch (_) {}
         }
@@ -647,9 +650,9 @@
         const token = ++aiToken;
         const clean = sanitizeSpeechText(text);
         if (!clean) {
-            aiMode = siriActive && keepListeningAfter ? "listening" : "idle";
-            syncTopAiUi();
             if (onDone) onDone();
+            if (siriActive && keepListeningAfter) startListeningLoop();
+            else { aiMode = "idle"; syncTopAiUi(); }
             return;
         }
 
@@ -660,9 +663,9 @@
         syncTopAiUi();
 
         if (!("speechSynthesis" in window)) {
-            aiMode = siriActive && keepListeningAfter ? "listening" : "idle";
-            syncTopAiUi();
             if (onDone) onDone();
+            if (siriActive && keepListeningAfter) startListeningLoop();
+            else { aiMode = "idle"; syncTopAiUi(); }
             return;
         }
 
@@ -677,7 +680,9 @@
             if (token !== aiToken) return;
             if (onDone) onDone();
             if (siriActive && keepListeningAfter) {
-                startListeningLoop();
+                autoRelistenTimer = setTimeout(() => {
+                    if (token === aiToken && siriActive) startListeningLoop();
+                }, 220);
             } else {
                 aiMode = "idle";
                 syncTopAiUi();
@@ -767,7 +772,10 @@
         if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
         siriActive = true;
         syncTopAiUi();
-        startListeningLoop();
+        speakPoliteText(
+            "How can I help you? What question do you want to ask? I'm listening.",
+            { showDock: true, keepListeningAfter: true }
+        );
     }
 
     function renderSiriHistory() {
@@ -856,7 +864,7 @@
             chatConversation.push({ role: "ai", text: fallback });
             document.getElementById("siriChatDrawer").classList.add("show");
             renderSiriHistory();
-            speakPoliteText(fallback, { showDock: true, keepListeningAfter: false });
+            speakPoliteText(fallback, { showDock: true, keepListeningAfter: siriActive });
         }
     }
 
@@ -918,18 +926,9 @@
     ["pointerdown", "touchstart"].forEach(evt => {
         document.addEventListener(evt, (e) => {
             if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
-
             if ((siriActive || aiMode === "reading") && !e.target.closest("#siriDock, #siriChatDrawer, #floatingAiBtn")) {
                 cancelSiriByTap();
-                return;
             }
-
-            if (e.target.closest("#floatingAiWrap, #siriDock, #siriChatDrawer")) return;
-            if (!currentActiveScreenId || SILENT_IDS.has(currentActiveScreenId)) return;
-            if (autoReadScreensDone.has(currentActiveScreenId) || aiMode !== "idle") return;
-            autoReadScreensDone.add(currentActiveScreenId);
-            const explain = SCREEN_SPOKEN_EXPLANATIONS[currentActiveScreenId] || "";
-            if (explain) speakPoliteText(explain, { showDock: false, keepListeningAfter: false });
         }, { passive: true });
     });
 
