@@ -682,7 +682,7 @@
         syncTopAiUi();
     }
 
-    // Cloudflare Worker verification helpers (matching your former code)
+    // Cloudflare Worker verification helpers
     function savePendingPaymentRecord(record) { localStorage.setItem("cp_pending_payment", JSON.stringify(record)); }
     function clearPendingPaymentRecord() { localStorage.removeItem("cp_pending_payment"); }
     function getPendingPaymentRecord() { try { return JSON.parse(localStorage.getItem("cp_pending_payment") || "null"); } catch (_) { return null; } }
@@ -730,7 +730,26 @@
     function formatNaira(n) { return "₦" + Number(n || 0).toLocaleString("en-NG"); }
     function getMembershipTotalNgn() { return selectedConnections.reduce((sum, c) => sum + Number(MEMBERSHIP_FEE_MAP[String(c.id)] ?? 0), 0); }
 
-    function launchPaystackTransfer(amountNgn, onSuccess, stageKey = "payment", errorBoxId = "summaryError") {
+    function ensurePaystackScript() {
+        return new Promise((resolve) => {
+            if (typeof PaystackPop !== "undefined") return resolve(true);
+            const existing = document.querySelector('script[data-paystack-fallback="1"]');
+            if (existing) {
+                existing.addEventListener("load", () => resolve(typeof PaystackPop !== "undefined"), { once: true });
+                existing.addEventListener("error", () => resolve(false), { once: true });
+                return;
+            }
+            const s = document.createElement("script");
+            s.src = "https://js.paystack.co/v2/inline.js";
+            s.async = true;
+            s.dataset.paystackFallback = "1";
+            s.onload = () => resolve(typeof PaystackPop !== "undefined");
+            s.onerror = () => resolve(false);
+            document.head.appendChild(s);
+        });
+    }
+
+    async function launchPaystackTransfer(amountNgn, onSuccess, stageKey = "payment", errorBoxId = "summaryError") {
         const cleanAmount = Math.max(0, Math.round(Number(amountNgn || 0)));
         const errBox = document.getElementById(errorBoxId);
         if (errBox) errBox.textContent = "";
@@ -739,45 +758,67 @@
             if (typeof onSuccess === "function") onSuccess();
             return;
         }
-        if (typeof PaystackPop === "undefined" || typeof PaystackPop.setup !== "function") {
-            if (errBox) errBox.textContent = "Paystack checkout could not load. Please refresh and try again.";
+
+        const loaded = await ensurePaystackScript();
+        if (!loaded || typeof PaystackPop === "undefined") {
+            if (errBox) errBox.textContent = "Paystack script blocked or offline. Disable ad-blockers/VPN and retry.";
             return;
         }
+
         const txRef = "CP_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const email = `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`;
         savePendingPaymentRecord({ ref: txRef, amountNgn: cleanAmount, stageKey, createdAt: Date.now() });
 
+        const confirmPaid = async (returnedRef) => {
+            const refToCheck = returnedRef || txRef;
+            localStorage.setItem("cp_last_paystack_ref", refToCheck);
+            const overlay = document.getElementById("approvalLoadOverlay");
+            document.getElementById("loadOverlayTitle").textContent = "Checking Payment Status...";
+            document.getElementById("loadOverlaySubtitle").textContent = "Confirming your Paystack transfer status. Please wait.";
+            document.getElementById("loadOverlayTimer").textContent = "";
+            overlay.classList.add("show");
+            const verified = await verifyReferenceWithWorker(refToCheck);
+            overlay.classList.remove("show");
+            if (verified) {
+                clearPendingPaymentRecord();
+                if (typeof onSuccess === "function") onSuccess(refToCheck);
+            } else if (errBox) {
+                errBox.textContent = "Transfer not confirmed yet. Keep your reference and reopen to re-check.";
+            }
+        };
+
         try {
-            const handler = PaystackPop.setup({
+            if (typeof PaystackPop.setup === "function") {
+                const handler = PaystackPop.setup({
+                    key: PAYSTACK_PUBLIC_KEY,
+                    email,
+                    amount: cleanAmount * 100,
+                    currency: "NGN",
+                    channels: ["bank_transfer"],
+                    ref: txRef,
+                    callback: (response) => confirmPaid(response && response.reference),
+                    onClose: () => {
+                        if (errBox) errBox.textContent = "Checkout closed before payment completed. Tap Pay Now again to retry.";
+                    }
+                });
+                handler.openIframe();
+                return;
+            }
+
+            const popup = new PaystackPop();
+            popup.newTransaction({
                 key: PAYSTACK_PUBLIC_KEY,
-                email: `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`,
+                email,
                 amount: cleanAmount * 100,
                 currency: "NGN",
-                channels: ["bank_transfer"],
                 ref: txRef,
-                callback: async (response) => {
-                    const returnedRef = (response && response.reference) || txRef;
-                    localStorage.setItem("cp_last_paystack_ref", returnedRef);
-                    const overlay = document.getElementById("approvalLoadOverlay");
-                    document.getElementById("loadOverlayTitle").textContent = "Checking Payment Status...";
-                    document.getElementById("loadOverlaySubtitle").textContent = "Confirming your Paystack transfer status. Please wait.";
-                    document.getElementById("loadOverlayTimer").textContent = "";
-                    overlay.classList.add("show");
-                    const verified = await verifyReferenceWithWorker(returnedRef);
-                    overlay.classList.remove("show");
-                    if (verified) {
-                        clearPendingPaymentRecord();
-                        if (typeof onSuccess === "function") onSuccess(returnedRef);
-                    } else if (errBox) {
-                        errBox.textContent = "Transfer not confirmed yet. Keep your reference and reopen to re-check.";
-                    }
-                },
-                onClose: () => {
+                onSuccess: (tran) => confirmPaid(tran && tran.reference),
+                onCancel: () => {
                     if (errBox) errBox.textContent = "Checkout closed before payment completed. Tap Pay Now again to retry.";
                 }
             });
-            handler.openIframe();
         } catch (_) {
-            if (errBox) errBox.textContent = "Unable to open Paystack checkout. Check your connection and retry.";
+            if (errBox) errBox.textContent = "Unable to open Paystack checkout. Check your Paystack live key & bank transfer channel.";
         }
     }
 
