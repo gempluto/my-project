@@ -3,56 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Connection Platform - Match Gallery</title>
+    <title>Connection Platform</title>
     <style>
-        :root {
-            --bg-sand: #e8e2d5;
-            --bg-card: #f3efe6;
-            --border-sand: #c9c0ae;
-            --ink-dark: #181817;
-            --ink-muted: #57534b;
-            --accent-green: #16a34a;
-            --accent-green-soft: rgba(22, 163, 74, 0.14);
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg-sand); color: var(--ink-dark); padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 136px; }
-        header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding-bottom: 14px; border-bottom: 1.5px solid var(--border-sand); margin-bottom: 14px; }
-        .header-left { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
-        .nav-link { color: var(--ink-dark); text-decoration: none; font-size: 13px; font-weight: 700; width: fit-content; }
-        h1 { font-size: 18px; font-weight: 800; line-height: 1.25; }
-        .page-subtitle { font-size: 13.5px; color: var(--ink-muted); line-height: 1.4; }
-        .rule-banner { background: var(--bg-card); border: 1.5px solid var(--ink-dark); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; display: none; }
-        .rule-banner.show { display: block; }
-
-        .floating-ai-btn { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 1500; display: inline-flex; align-items: center; gap: 6px; background: var(--bg-card); color: var(--ink-dark); border: 1.5px solid var(--ink-dark); border-radius: 999px; padding: 8px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(24, 24, 23, 0.16); }
-        .floating-ai-btn.speaking { background: var(--ink-dark); color: #f7f4ed; }
-        .floating-ai-btn svg { width: 15px; height: 15px; fill: currentColor; }
-
-        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
-        .profile-card { background: var(--bg-card); border-radius: 12px; overflow: hidden; border: 2px solid var(--border-sand); cursor: pointer; position: relative; }
-        .profile-card.selected { border-color: var(--accent-green); background: var(--accent-green-soft); }
-        .profile-card img { width: 100%; height: 220px; object-fit: cover; background: #ddd5c5; display: block; }
-        .checkmark { position: absolute; top: 10px; right: 10px; background: var(--accent-green); color: #fff; width: 28px; height: 28px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
-        .profile-card.selected .checkmark { display: flex; }
-
-        .floating-footer { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg-card); padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border-sand); display: flex; justify-content: center; z-index: 1000; }
-        .send-btn { background: var(--ink-dark); color: #f7f4ed; border: none; width: 100%; max-width: 480px; padding: 14px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; }
-        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        .siri-dock { position: fixed; left: 14px; right: 14px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 2200; display: none; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
-        .siri-dock.show { display: flex; }
-        .siri-caption-pill { max-width: 94%; background: rgba(24, 24, 23, 0.92); color: #f7f4ed; border-radius: 999px; padding: 7px 15px; font-size: 13px; font-weight: 700; text-align: center; }
-        .siri-circle-btn { pointer-events: auto; position: relative; width: 84px; height: 84px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.85); background: #101010; overflow: hidden; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-        .siri-circle-glow { position: absolute; inset: -12px; border-radius: 999px; background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ec4899, #f59e0b, #22c55e, #38bdf8); filter: blur(7px); animation: siriSpin 2.6s linear infinite; }
-        .siri-circle-btn.listening .siri-circle-glow { animation: siriSpin 1.3s linear infinite, siriListenZoom 1.1s ease-in-out infinite alternate; }
-        .siri-circle-btn.reading .siri-circle-glow { animation: siriSpin 0.65s linear infinite, siriTalkZoom 0.45s ease-in-out infinite alternate, siriHueShift 2.2s linear infinite; }
-        .siri-circle-core { position: relative; z-index: 2; width: 66px; height: 66px; border-radius: 999px; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.94) 0%, #1d1b26 55%, #0d0d10 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 900; }
-        .siri-circle-btn.reading .siri-circle-core { animation: siriCoreTalk 0.45s ease-in-out infinite alternate; }
-        @keyframes siriSpin { to { transform: rotate(360deg); } }
-        @keyframes siriListenZoom { 0% { transform: scale(0.96); } 100% { transform: scale(1.14); } }
-        @keyframes siriTalkZoom { 0% { transform: scale(0.9); } 100% { transform: scale(1.3); } }
-        @keyframes siriHueShift { 0% { filter: blur(7px) hue-rotate(0deg); } 100% { filter: blur(7px) hue-rotate(360deg); } }
-        @keyframes siriCoreTalk { 0% { transform: scale(0.94); } 100% { transform: scale(1.12); } }
+        :root { --bg-sand:#e8e2d5; --bg-card:#f3efe6; --border-sand:#c9c0ae; --ink-dark:#181817; --ink-muted:#57534b; --accent-green:#16a34a; --accent-green-soft:rgba(22,163,74,0.14); }
+        * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+        body { background:var(--bg-sand); color:var(--ink-dark); padding:16px; max-width:600px; margin:0 auto; padding-bottom:136px; }
+        header { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding-bottom:14px; border-bottom:1.5px solid var(--border-sand); margin-bottom:14px; }
+        .header-left { display:flex; flex-direction:column; gap:5px; flex:1; min-width:0; }
+        .nav-link { color:var(--ink-dark); text-decoration:none; font-size:13px; font-weight:700; width:fit-content; }
+        h1 { font-size:18px; font-weight:800; line-height:1.25; }
+        .page-subtitle { font-size:13.5px; color:var(--ink-muted); line-height:1.4; }
+        .rule-banner { background:var(--bg-card); border:1.5px solid var(--ink-dark); border-radius:10px; padding:10px 12px; font-size:13px; font-weight:700; margin-bottom:14px; display:none; }
+        .rule-banner.show { display:block; }
+        .floating-ai-btn { position:fixed; top:calc(12px + env(safe-area-inset-top,0px)); right:12px; z-index:1500; display:inline-flex; align-items:center; gap:6px; background:var(--bg-card); color:var(--ink-dark); border:1.5px solid var(--ink-dark); border-radius:999px; padding:8px 13px; font-size:12.5px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(24,24,23,0.16); }
+        .floating-ai-btn.speaking { background:var(--ink-dark); color:#f7f4ed; }
+        .floating-ai-btn svg { width:15px; height:15px; fill:currentColor; }
+        .grid-container { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; }
+        .profile-card { background:var(--bg-card); border-radius:12px; overflow:hidden; border:2px solid var(--border-sand); cursor:pointer; position:relative; }
+        .profile-card.selected { border-color:var(--accent-green); background:var(--accent-green-soft); }
+        .profile-card img { width:100%; height:220px; object-fit:cover; background:#ddd5c5; display:block; }
+        .checkmark { position:absolute; top:10px; right:10px; background:var(--accent-green); color:#fff; width:28px; height:28px; border-radius:50%; display:none; align-items:center; justify-content:center; font-weight:bold; font-size:16px; }
+        .profile-card.selected .checkmark { display:flex; }
+        .floating-footer { position:fixed; bottom:0; left:0; width:100%; background:var(--bg-card); padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--border-sand); display:flex; justify-content:center; z-index:1000; }
+        .send-btn { background:var(--ink-dark); color:#f7f4ed; border:none; width:100%; max-width:480px; padding:14px; border-radius:12px; font-weight:800; font-size:15px; cursor:pointer; }
+        .send-btn:disabled { opacity:0.5; cursor:not-allowed; }
+        .siri-dock { position:fixed; left:14px; right:14px; bottom:calc(84px + env(safe-area-inset-bottom,0px)); z-index:2200; display:none; flex-direction:column; align-items:center; gap:8px; pointer-events:none; }
+        .siri-dock.show { display:flex; }
+        .siri-caption-pill { max-width:94%; background:rgba(24,24,23,0.92); color:#f7f4ed; border-radius:999px; padding:7px 15px; font-size:13px; font-weight:700; text-align:center; }
+        .siri-circle-btn { pointer-events:auto; position:relative; width:84px; height:84px; border-radius:999px; border:2px solid rgba(255,255,255,0.85); background:#101010; overflow:hidden; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+        .siri-circle-glow { position:absolute; inset:-12px; border-radius:999px; background:conic-gradient(from 0deg,#38bdf8,#a855f7,#ec4899,#f59e0b,#22c55e,#38bdf8); filter:blur(7px); animation:siriSpin 2.6s linear infinite; }
+        .siri-circle-btn.listening .siri-circle-glow { animation:siriSpin 1.3s linear infinite,siriListenZoom 1.1s ease-in-out infinite alternate; }
+        .siri-circle-btn.reading .siri-circle-glow { animation:siriSpin 0.65s linear infinite,siriTalkZoom 0.45s ease-in-out infinite alternate,siriHueShift 2.2s linear infinite; }
+        .siri-circle-core { position:relative; z-index:2; width:66px; height:66px; border-radius:999px; background:radial-gradient(circle at 30% 25%,rgba(255,255,255,0.94) 0%,#1d1b26 55%,#0d0d10 100%); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:900; }
+        .siri-circle-btn.reading .siri-circle-core { animation:siriCoreTalk 0.45s ease-in-out infinite alternate; }
+        @keyframes siriSpin { to{transform:rotate(360deg);} }
+        @keyframes siriListenZoom { 0%{transform:scale(0.96);} 100%{transform:scale(1.14);} }
+        @keyframes siriTalkZoom { 0%{transform:scale(0.9);} 100%{transform:scale(1.3);} }
+        @keyframes siriHueShift { 0%{filter:blur(7px) hue-rotate(0deg);} 100%{filter:blur(7px) hue-rotate(360deg);} }
+        @keyframes siriCoreTalk { 0%{transform:scale(0.94);} 100%{transform:scale(1.12);} }
     </style>
 </head>
 <body>
@@ -60,22 +48,18 @@
     <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
     <span id="floatingAiLabel">Ask a Question</span>
 </button>
-
 <header>
     <div class="header-left">
         <a href="index.html" class="nav-link">&larr; Back to Chat</a>
-        <h1 id="pageTitle">Match Gallery</h1>
-        <p id="pageSubheading" class="page-subtitle">Choose the picture of the person you are interested in, then tap Send Selected Photos.</p>
+        <h1 id="pageTitle">Connection Platform</h1>
+        <p class="page-subtitle">Choose the picture of the person you are interested in, then tap Send Selected Photos.</p>
     </div>
 </header>
-
 <div id="singlePickBanner" class="rule-banner"></div>
 <div class="grid-container" id="galleryGrid"></div>
-
 <div class="floating-footer">
     <button class="send-btn" id="sendBtn" onclick="sendSelectedPhotos()" disabled>Select Photos to Send (0)</button>
 </div>
-
 <div id="siriDock" class="siri-dock" aria-live="polite">
     <div id="siriCaptionPill" class="siri-caption-pill">How can I help you?</div>
     <button type="button" id="siriCircleBtn" class="siri-circle-btn listening" onclick="cancelSiriByTap()">
@@ -83,354 +67,37 @@
         <span id="siriCircleCore" class="siri-circle-core">MIC</span>
     </button>
 </div>
-
 <script>
-    const GITHUB_USERNAME = "gempluto";
-    const REPO_NAME = "my-project";
-    const GROQ_API_KEY = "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";
-    const GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-20b"];
+    const GITHUB_USERNAME="gempluto",REPO_NAME="my-project",GROQ_API_KEY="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",GROQ_MODELS=["llama-3.3-70b-versatile","llama-3.1-8b-instant","openai/gpt-oss-20b"];
+    const ROUTE_CONFIG={sugar_mommy:{label:"Sugar mommy or Sugar daddy",singlePhoto:true},media_exchange:{label:"Hookup, short time girls, Sex video call and friends with benefits",singlePhoto:false},serious_ng:{label:"Serious relationship in Nigeria",singlePhoto:false},serious_int:{label:"Serious relationship outside Nigeria",singlePhoto:false},paid_chat:{label:"Get paid for chatting with rich people abroad",singlePhoto:true}};
+    let folderKey="sugar_mommy",pageLabel=ROUTE_CONFIG.sugar_mommy.label,maxPhotos=1;
+    let selectedPhotos=new Set(),siriActive=false,aiMode="idle",aiToken=0,activeRecognizer=null,autoRelistenTimer=null,narrated=false;
 
-    const CONNECTION_CONFIG = {
-        sugar_mommy: {
-            folder: "sugar_mommy",
-            label: "Sugar mommy or Sugar daddy",
-            maxPhotos: 1
-        },
-        media_exchange: {
-            folder: "media_exchange",
-            label: "Hookup, short time girls, Sex video call and friends with benefits",
-            maxPhotos: 0
-        },
-        serious_ng: {
-            folder: "serious_ng",
-            label: "Serious relationship in Nigeria",
-            maxPhotos: 0
-        },
-        serious_int: {
-            folder: "serious_int",
-            label: "Serious relationship outside Nigeria",
-            maxPhotos: 0
-        },
-        paid_chat: {
-            folder: "paid_chat",
-            label: "Get paid for chatting with rich people abroad",
-            maxPhotos: 1
-        }
-    };
-
-    const SINGLE_PHOTO_FOLDERS = new Set(["sugar_mommy", "paid_chat"]);
-
-    let folderKey = "sugar_mommy";
-    let pageLabel = CONNECTION_CONFIG.sugar_mommy.label;
-    let maxPhotos = 1;
-    let selectedPhotos = new Set();
-
-    let siriActive = false;
-    let aiMode = "idle";
-    let aiToken = 0;
-    let activeRecognizer = null;
-    let autoRelistenTimer = null;
-    let narrated = false;
-
-    function detectConnectionAuto() {
-        const params = new URLSearchParams(window.location.search);
-        const queryCat = (params.get("cat") || "").trim().toLowerCase();
-        const fileSlug = decodeURIComponent(window.location.pathname.split("/").pop() || "")
-            .replace(/\.html$/i, "")
-            .trim()
-            .toLowerCase();
-
-        let matchedKey = "";
-
-        // 1. Check active queue item saved by index.html
-        try {
-            const queue = JSON.parse(localStorage.getItem("cp_gallery_queue") || "[]");
-            const activeQueueId = localStorage.getItem("cp_active_gallery_queue_id");
-            const activeItem = queue.find(q => q.queueId === activeQueueId);
-            if (activeItem) {
-                const activePage = String(activeItem.page || "").toLowerCase();
-                for (const key of Object.keys(CONNECTION_CONFIG)) {
-                    if (activePage.includes(key) || String(activeItem.id) === ({ sugar_mommy: "1", media_exchange: "2", serious_ng: "6", serious_int: "7", paid_chat: "8" }[key])) {
-                        matchedKey = key;
-                        pageLabel = activeItem.label || CONNECTION_CONFIG[key].label;
-                        break;
-                    }
-                }
-            }
-        } catch (_) {}
-
-        // 2. Fallback to filename or ?cat=
-        const candidate = queryCat || fileSlug;
-        if (!matchedKey && CONNECTION_CONFIG[candidate]) {
-            matchedKey = candidate;
-        }
-        if (!matchedKey) {
-            for (const key of Object.keys(CONNECTION_CONFIG)) {
-                if (candidate.includes(key)) {
-                    matchedKey = key;
-                    break;
-                }
-            }
-        }
-
-        if (!matchedKey) matchedKey = "sugar_mommy";
-
-        const cfg = CONNECTION_CONFIG[matchedKey];
-        folderKey = cfg.folder;
-        if (!pageLabel) pageLabel = cfg.label;
-        else if (!params.get("label")) pageLabel = cfg.label;
-        maxPhotos = SINGLE_PHOTO_FOLDERS.has(folderKey) ? 1 : Number(cfg.maxPhotos || 0);
+    function detectRouteAutomatically(){
+        const fileKey=window.location.pathname.split("/").pop().replace(".html","");
+        const params=new URLSearchParams(window.location.search);
+        let queueKey="";
+        try{const queue=JSON.parse(localStorage.getItem("cp_gallery_queue")||"[]");const activeId=localStorage.getItem("cp_active_gallery_queue_id");const active=queue.find(q=>q.queueId===activeId);if(active&&active.page)queueKey=String(active.page).replace(".html","");}catch(_){}
+        const detected=ROUTE_CONFIG[fileKey]?fileKey:ROUTE_CONFIG[params.get("cat")||""]?params.get("cat"):ROUTE_CONFIG[queueKey]?queueKey:"sugar_mommy";
+        folderKey=detected;pageLabel=ROUTE_CONFIG[detected].label;maxPhotos=ROUTE_CONFIG[detected].singlePhoto?1:0;
+        document.title=pageLabel;document.getElementById("pageTitle").innerText=pageLabel;
+        if(maxPhotos===1){const b=document.getElementById("singlePickBanner");b.textContent="Only 1 picture can be selected for this connection.";b.classList.add("show");}
     }
-
-    function toLowDataImageUrl(u) {
-        return u ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=420&q=55&output=webp` : "";
-    }
-
-    function clearTimers() {
-        if (autoRelistenTimer) { clearTimeout(autoRelistenTimer); autoRelistenTimer = null; }
-    }
-
-    function syncTopAiUi() {
-        const b = document.getElementById("floatingAiBtn");
-        const l = document.getElementById("floatingAiLabel");
-        const d = document.getElementById("siriDock");
-        const c = document.getElementById("siriCircleBtn");
-        const o = document.getElementById("siriCircleCore");
-        const p = document.getElementById("siriCaptionPill");
-
-        b.classList.toggle("speaking", aiMode === "reading");
-        l.textContent = aiMode === "reading" ? "Stop Reading" : aiMode === "listening" ? "Listening..." : "Ask a Question";
-        d.classList.toggle("show", siriActive || aiMode === "reading");
-        c.classList.toggle("listening", aiMode === "listening");
-        c.classList.toggle("reading", aiMode === "reading");
-        o.textContent = aiMode === "reading" ? "VOX" : "MIC";
-        if (aiMode === "listening") p.textContent = "I am listening...";
-    }
-
-    function cancelSiriByTap() {
-        siriActive = false;
-        aiMode = "idle";
-        aiToken++;
-        clearTimers();
-        if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
-        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
-        syncTopAiUi();
-    }
-
-    function speakPoliteText(text, { showDock = false, keepListeningAfter = false } = {}) {
-        aiToken++;
-        clearTimers();
-        if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
-        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
-
-        const tok = ++aiToken;
-        const clean = String(text || "").trim();
-        if (!clean) {
-            if (siriActive && keepListeningAfter) startListeningLoop();
-            else { aiMode = "idle"; syncTopAiUi(); }
-            return;
-        }
-        if (showDock) document.getElementById("siriCaptionPill").textContent = clean.length > 95 ? clean.slice(0, 92) + "..." : clean;
-        aiMode = "reading";
-        syncTopAiUi();
-
-        if (!("speechSynthesis" in window)) {
-            if (siriActive && keepListeningAfter) startListeningLoop();
-            else { aiMode = "idle"; syncTopAiUi(); }
-            return;
-        }
-
-        const chunks = clean.split(/(?<=[.!?])\s+/).filter(Boolean);
-        const voices = window.speechSynthesis.getVoices() || [];
-        const pref = voices.find(v => /natural|neural|google|samantha|aria|jenny|libby/i.test(v.name) && /^en/i.test(v.lang))
-            || voices.find(v => /^en/i.test(v.lang))
-            || null;
-
-        let i = 0;
-        const done = () => {
-            if (tok !== aiToken) return;
-            if (siriActive && keepListeningAfter) {
-                autoRelistenTimer = setTimeout(() => { if (tok === aiToken && siriActive) startListeningLoop(); }, 220);
-            } else {
-                aiMode = "idle";
-                syncTopAiUi();
-            }
-        };
-        const next = () => {
-            if (tok !== aiToken || i >= chunks.length) { done(); return; }
-            const u = new SpeechSynthesisUtterance(chunks[i++]);
-            if (pref) u.voice = pref;
-            u.rate = 0.96;
-            u.pitch = 1.02;
-            u.onend = () => { if (tok === aiToken) autoRelistenTimer = setTimeout(next, 120); };
-            u.onerror = () => { if (tok === aiToken) done(); };
-            window.speechSynthesis.speak(u);
-        };
-        next();
-    }
-
-    function startListeningLoop() {
-        if (!siriActive) return;
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { aiMode = "idle"; syncTopAiUi(); return; }
-        if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
-        aiMode = "listening";
-        syncTopAiUi();
-
-        const r = new SR();
-        activeRecognizer = r;
-        r.lang = "en-NG";
-        r.interimResults = false;
-        let hit = false;
-
-        r.onresult = e => {
-            const t = (e.results?.[0]?.[0]?.transcript || "").trim();
-            if (t && !hit) {
-                hit = true;
-                activeRecognizer = null;
-                document.getElementById("siriCaptionPill").textContent = t;
-                askGroq(t);
-            }
-        };
-        r.onerror = () => {
-            activeRecognizer = null;
-            if (siriActive) autoRelistenTimer = setTimeout(() => { if (siriActive && aiMode !== "reading") startListeningLoop(); }, 650);
-        };
-        r.onend = () => {
-            activeRecognizer = null;
-            if (siriActive && !hit && aiMode !== "reading") autoRelistenTimer = setTimeout(() => { if (siriActive && aiMode !== "reading") startListeningLoop(); }, 550);
-        };
-        try { r.start(); } catch (_) {}
-    }
-
-    function handleTopAiButton() {
-        if (aiMode === "reading" || aiMode === "listening") { cancelSiriByTap(); return; }
-        if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
-        siriActive = true;
-        syncTopAiUi();
-        speakPoliteText("How can I help you?", { showDock: true, keepListeningAfter: true });
-    }
-
-    async function askGroq(q) {
-        document.getElementById("siriCaptionPill").textContent = "Thinking...";
-        try {
-            for (const m of GROQ_MODELS) {
-                const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-                    method: "POST",
-                    headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        model: m,
-                        temperature: 0.25,
-                        max_tokens: 100,
-                        messages: [
-                            { role: "system", content: "Reply in 1 to 2 short sentences." },
-                            { role: "user", content: `Connection: ${pageLabel}. Selected photos: ${selectedPhotos.size}. User: ${q}` }
-                        ]
-                    })
-                });
-                if (r.ok) {
-                    const d = await r.json();
-                    speakPoliteText(d?.choices?.[0]?.message?.content?.trim() || "Choose the picture you like and tap Send Selected Photos.", { showDock: true, keepListeningAfter: siriActive });
-                    return;
-                }
-            }
-        } catch (_) {}
-        speakPoliteText("Sorry, I missed that. Could you ask your question again?", { showDock: true, keepListeningAfter: siriActive });
-    }
-
-    function narrateOnce() {
-        if (siriActive || aiMode !== "idle" || narrated) return;
-        narrated = true;
-        speakPoliteText(
-            `You are viewing ${pageLabel}. Choose the picture of the person you are interested in, then tap Send Selected Photos.`,
-            { showDock: false, keepListeningAfter: false }
-        );
-    }
-
-    ["pointerdown", "touchstart"].forEach(e => document.addEventListener(e, ev => {
-        if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
-        if ((siriActive || aiMode === "reading") && !ev.target.closest("#siriDock, #floatingAiBtn")) {
-            cancelSiriByTap();
-            return;
-        }
-        if (!ev.target.closest("#siriDock, #floatingAiBtn")) narrateOnce();
-    }, { passive: true }));
-
-    window.addEventListener("scroll", narrateOnce, { passive: true, once: true });
-
-    window.addEventListener("DOMContentLoaded", () => {
-        detectConnectionAuto();
-        document.title = `${pageLabel} - Connection Platform`;
-        document.getElementById("pageTitle").textContent = pageLabel;
-
-        const banner = document.getElementById("singlePickBanner");
-        if (maxPhotos === 1) {
-            banner.textContent = "Only 1 picture can be selected for this connection.";
-            banner.classList.add("show");
-        }
-
-        if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
-        loadPhotos();
-    });
-
-    async function loadPhotos() {
-        const g = document.getElementById("galleryGrid");
-        g.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>Loading profiles...</p>";
-        try {
-            const r = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/images/${folderKey}`);
-            const files = await r.json();
-            const imgs = Array.isArray(files) ? files.filter(f => /\.(jpg|jpeg|png|webp)$/i.test(f.name)) : [];
-            if (!imgs.length) {
-                g.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>No profiles available yet.</p>";
-                return;
-            }
-            g.innerHTML = "";
-            imgs.forEach(img => {
-                const card = document.createElement("div");
-                card.className = "profile-card";
-                card.onclick = () => toggleSelect(card, img.download_url);
-                const chk = document.createElement("div");
-                chk.className = "checkmark";
-                chk.textContent = "✓";
-                const el = document.createElement("img");
-                el.loading = "lazy";
-                el.decoding = "async";
-                el.src = toLowDataImageUrl(img.download_url);
-                el.onerror = () => { if (el.src !== img.download_url) el.src = img.download_url; };
-                card.append(chk, el);
-                g.appendChild(card);
-            });
-        } catch (_) {
-            g.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>Error loading photos.</p>";
-        }
-    }
-
-    function toggleSelect(card, url) {
-        if (selectedPhotos.has(url)) {
-            selectedPhotos.delete(url);
-            card.classList.remove("selected");
-        } else {
-            if (maxPhotos === 1 && selectedPhotos.size >= 1) {
-                const b = document.getElementById("singlePickBanner");
-                b.textContent = "Only 1 picture can be selected for this connection.";
-                b.classList.add("show");
-                return;
-            }
-            selectedPhotos.add(url);
-            card.classList.add("selected");
-        }
-        const n = selectedPhotos.size;
-        const btn = document.getElementById("sendBtn");
-        btn.innerText = `Send Selected Photos (${n})`;
-        btn.disabled = n === 0;
-    }
-
-    function sendSelectedPhotos() {
-        if (!selectedPhotos.size) return;
-        const list = maxPhotos === 1 ? [Array.from(selectedPhotos)[0]] : Array.from(selectedPhotos);
-        localStorage.setItem("pending_match_images", JSON.stringify(list));
-        window.location.href = "index.html?returned=gallery";
-    }
+    function toLowDataImageUrl(u){return u?`https://wsrv.nl/?url=${encodeURIComponent(u)}&w=420&q=55&output=webp`:"";}
+    function clearTimers(){if(autoRelistenTimer){clearTimeout(autoRelistenTimer);autoRelistenTimer=null;}}
+    function syncTopAiUi(){const b=document.getElementById("floatingAiBtn"),l=document.getElementById("floatingAiLabel"),d=document.getElementById("siriDock"),c=document.getElementById("siriCircleBtn"),o=document.getElementById("siriCircleCore"),p=document.getElementById("siriCaptionPill");b.classList.toggle("speaking",aiMode==="reading");l.textContent=aiMode==="reading"?"Stop Reading":aiMode==="listening"?"Listening...":"Ask a Question";d.classList.toggle("show",siriActive||aiMode==="reading");c.classList.toggle("listening",aiMode==="listening");c.classList.toggle("reading",aiMode==="reading");o.textContent=aiMode==="reading"?"VOX":"MIC";if(aiMode==="listening")p.textContent="I am listening...";}
+    function cancelSiriByTap(){siriActive=false;aiMode="idle";aiToken++;clearTimers();if(activeRecognizer){try{activeRecognizer.stop();}catch(_){}activeRecognizer=null;}if("speechSynthesis"in window){try{window.speechSynthesis.cancel();}catch(_){}}syncTopAiUi();}
+    function speakPoliteText(text,{showDock=false,keepListeningAfter=false}={}){aiToken++;clearTimers();if(activeRecognizer){try{activeRecognizer.stop();}catch(_){}activeRecognizer=null;}if("speechSynthesis"in window){try{window.speechSynthesis.cancel();}catch(_){}}const tok=++aiToken,clean=String(text||"").trim();if(!clean){if(siriActive&&keepListeningAfter)startListeningLoop();else{aiMode="idle";syncTopAiUi();}return;}if(showDock)document.getElementById("siriCaptionPill").textContent=clean.length>95?clean.slice(0,92)+"...":clean;aiMode="reading";syncTopAiUi();if(!("speechSynthesis"in window)){if(siriActive&&keepListeningAfter)startListeningLoop();else{aiMode="idle";syncTopAiUi();}return;}const chunks=clean.split(/(?<=[.!?])\s+/).filter(Boolean),voices=window.speechSynthesis.getVoices()||[],pref=voices.find(v=>/natural|neural|google|samantha|aria|jenny|libby/i.test(v.name)&&/^en/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang))||null;let i=0;const done=()=>{if(tok!==aiToken)return;if(siriActive&&keepListeningAfter)autoRelistenTimer=setTimeout(()=>{if(tok===aiToken&&siriActive)startListeningLoop();},220);else{aiMode="idle";syncTopAiUi();}};const next=()=>{if(tok!==aiToken||i>=chunks.length){done();return;}const u=new SpeechSynthesisUtterance(chunks[i++]);if(pref)u.voice=pref;u.rate=0.96;u.pitch=1.02;u.onend=()=>{if(tok===aiToken)autoRelistenTimer=setTimeout(next,120);};u.onerror=()=>{if(tok===aiToken)done();};window.speechSynthesis.speak(u);};next();}
+    function startListeningLoop(){if(!siriActive)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){aiMode="idle";syncTopAiUi();return;}if(activeRecognizer){try{activeRecognizer.stop();}catch(_){}activeRecognizer=null;}aiMode="listening";syncTopAiUi();const r=new SR();activeRecognizer=r;r.lang="en-NG";r.interimResults=false;let hit=false;r.onresult=e=>{const t=(e.results?.[0]?.[0]?.transcript||"").trim();if(t&&!hit){hit=true;activeRecognizer=null;document.getElementById("siriCaptionPill").textContent=t;askGroq(t);}};r.onerror=()=>{activeRecognizer=null;if(siriActive)autoRelistenTimer=setTimeout(()=>{if(siriActive&&aiMode!=="reading")startListeningLoop();},650);};r.onend=()=>{activeRecognizer=null;if(siriActive&&!hit&&aiMode!=="reading")autoRelistenTimer=setTimeout(()=>{if(siriActive&&aiMode!=="reading")startListeningLoop();},550);};try{r.start();}catch(_){}}
+    function handleTopAiButton(){if(aiMode==="reading"||aiMode==="listening"){cancelSiriByTap();return;}if("speechSynthesis"in window)window.speechSynthesis.getVoices();siriActive=true;syncTopAiUi();speakPoliteText("How can I help you?",{showDock:true,keepListeningAfter:true});}
+    async function askGroq(q){document.getElementById("siriCaptionPill").textContent="Thinking...";try{for(const m of GROQ_MODELS){const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Authorization":`Bearer ${GROQ_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify({model:m,temperature:0.25,max_tokens:100,messages:[{role:"system",content:"Reply in 1 to 2 short sentences and end with tapping Send Selected Photos."},{role:"user",content:`Page: ${pageLabel}. User: ${q}`}]})});if(r.ok){const d=await r.json();speakPoliteText(d?.choices?.[0]?.message?.content?.trim()||"Choose the picture you like and tap Send Selected Photos.",{showDock:true,keepListeningAfter:siriActive});return;}}}catch(_){}speakPoliteText("Sorry, I missed that. Could you ask your question again?",{showDock:true,keepListeningAfter:siriActive});}
+    function narrateOnce(){if(siriActive||aiMode!=="idle"||narrated)return;narrated=true;speakPoliteText(`This screen is for ${pageLabel}. Choose the picture of the person you are interested in, then tap Send Selected Photos.`,{showDock:false,keepListeningAfter:false});}
+    ["pointerdown","touchstart"].forEach(e=>document.addEventListener(e,ev=>{if("speechSynthesis"in window)window.speechSynthesis.getVoices();if((siriActive||aiMode==="reading")&&!ev.target.closest("#siriDock,#floatingAiBtn")){cancelSiriByTap();return;}if(!ev.target.closest("#siriDock,#floatingAiBtn"))narrateOnce();},{passive:true}));
+    window.addEventListener("scroll",narrateOnce,{passive:true,once:true});
+    window.addEventListener("DOMContentLoaded",()=>{if("speechSynthesis"in window)window.speechSynthesis.getVoices();detectRouteAutomatically();loadPhotos();});
+    async function loadPhotos(){const g=document.getElementById("galleryGrid");g.innerHTML="<p style='grid-column:1/-1;text-align:center;'>Loading profiles...</p>";try{const r=await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/images/${folderKey}`);const files=await r.json();const imgs=Array.isArray(files)?files.filter(f=>/\.(jpg|jpeg|png|webp)$/i.test(f.name)):[];if(!imgs.length){g.innerHTML="<p style='grid-column:1/-1;text-align:center;'>No profiles available yet.</p>";return;}g.innerHTML="";imgs.forEach(img=>{const card=document.createElement("div");card.className="profile-card";card.onclick=()=>toggleSelect(card,img.download_url);const chk=document.createElement("div");chk.className="checkmark";chk.textContent="✓";const el=document.createElement("img");el.loading="lazy";el.decoding="async";el.src=toLowDataImageUrl(img.download_url);el.onerror=()=>{if(el.src!==img.download_url)el.src=img.download_url;};card.append(chk,el);g.appendChild(card);});}catch(_){g.innerHTML="<p style='grid-column:1/-1;text-align:center;'>Error loading photos.</p>";}}
+    function toggleSelect(card,url){if(selectedPhotos.has(url)){selectedPhotos.delete(url);card.classList.remove("selected");}else{if(maxPhotos&&selectedPhotos.size>=maxPhotos){const b=document.getElementById("singlePickBanner");b.textContent="Only 1 picture can be selected for this connection.";b.classList.add("show");return;}selectedPhotos.add(url);card.classList.add("selected");}const n=selectedPhotos.size,btn=document.getElementById("sendBtn");btn.innerText=`Send Selected Photos (${n})`;btn.disabled=n===0;}
+    function sendSelectedPhotos(){if(!selectedPhotos.size)return;const list=maxPhotos?[Array.from(selectedPhotos)[0]]:Array.from(selectedPhotos);localStorage.setItem("pending_match_images",JSON.stringify(list));window.location.href="index.html?returned=gallery";}
 </script>
 </body>
 </html>
