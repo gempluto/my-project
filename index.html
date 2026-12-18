@@ -7,10 +7,10 @@
     <title>Connection Platform</title>
 
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#e8e2d5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Connection Platform">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
@@ -66,16 +66,15 @@
 
     <style>
         :root {
-            --bg-black: #000000;
-            --bg-card-dark: #0a0f14;
-            --border-dark: #222d3a;
-            --text-main: #f3f6f9;
-            --text-muted: #9aa8b6;
-            --gold-bright: #f5c84c;
-            --gold-deep: #b88614;
-            --green-btn: #16a34a;
-            --green-btn-hover: #15803d;
-            --green-border: #22c55e;
+            --bg-sand: #e8e2d5;
+            --bg-card: #f3efe6;
+            --bg-card-alt: #ddd5c5;
+            --border-sand: #c9c0ae;
+            --ink-dark: #181817;
+            --ink-muted: #57534b;
+            --accent-green: #16a34a;
+            --accent-green-soft: rgba(22, 163, 74, 0.14);
+            --gold-bright: #b88614;
             --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
@@ -92,8 +91,8 @@
         html, body {
             width: 100%;
             height: 100%;
-            background: var(--bg-black);
-            color: var(--text-main);
+            background: var(--bg-sand);
+            color: var(--ink-dark);
             overflow: hidden;
             position: fixed;
             inset: 0;
@@ -112,7 +111,7 @@
             width: 100%;
             max-width: 480px;
             height: 100%;
-            background: var(--bg-black);
+            background: var(--bg-sand);
             display: flex;
             flex-direction: column;
             position: fixed;
@@ -129,9 +128,9 @@
                 left: auto;
                 transform: none;
                 height: 94vh;
-                border-radius: 14px;
-                border: 1px solid #1b2430;
-                box-shadow: 0 10px 35px rgba(0, 0, 0, 0.85);
+                border-radius: 16px;
+                border: 1px solid var(--border-sand);
+                box-shadow: 0 12px 32px rgba(24, 24, 23, 0.14);
             }
         }
 
@@ -140,9 +139,9 @@
             min-height: 0;
             display: none;
             flex-direction: column;
-            padding: 18px 18px 28px 18px;
+            padding: 20px 18px 28px 18px;
             overflow-y: auto;
-            background: var(--bg-black);
+            background: var(--bg-sand);
             -webkit-overflow-scrolling: touch;
             scroll-behavior: smooth;
         }
@@ -164,105 +163,66 @@
             margin: auto;
             text-align: center;
             gap: 16px;
-            padding: 12px 4px;
-        }
-
-        .welcome-badge {
-            display: inline-block;
-            align-self: center;
-            background: rgba(245, 200, 76, 0.14);
-            color: var(--gold-bright);
-            border: 1px solid rgba(245, 200, 76, 0.4);
-            border-radius: 999px;
-            padding: 5px 14px;
-            font-size: 11.5px;
-            font-weight: 800;
-            letter-spacing: 0.8px;
-            text-transform: uppercase;
+            padding: 16px 4px;
         }
 
         .welcome-title {
-            font-size: 23px;
+            font-size: 30px;
             font-weight: 800;
-            color: var(--text-main);
-            line-height: 1.3;
-        }
-
-        .welcome-card {
-            background: var(--bg-card-dark);
-            border: 1px solid var(--border-dark);
-            border-radius: 12px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 11px;
-            text-align: left;
+            color: var(--ink-dark);
+            line-height: 1.2;
         }
 
         .welcome-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #2f2c26;
+            line-height: 1.55;
+        }
+
+        .welcome-sub-note {
             font-size: 14px;
-            color: #d6e0ea;
-            line-height: 1.52;
-        }
-
-        .welcome-highlights {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            padding-top: 4px;
-            border-top: 1px solid rgba(255, 255, 255, 0.07);
-        }
-
-        .welcome-point {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            line-height: 1.4;
-        }
-
-        .welcome-point strong {
-            color: #4ade80;
-            flex-shrink: 0;
+            font-weight: 600;
+            color: var(--ink-muted);
+            line-height: 1.45;
         }
 
         .screen-title {
             text-align: center;
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-main);
-            line-height: 1.38;
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--ink-dark);
+            line-height: 1.32;
         }
 
         .screen-subtitle {
             text-align: center;
-            font-size: 13.5px;
-            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink-muted);
             line-height: 1.45;
         }
 
         .section-divider {
             width: 100%;
             height: 1px;
-            background: #202b38;
-            margin: 4px 0;
+            background: var(--border-sand);
+            margin: 2px 0;
         }
 
         .field-box {
             width: 100%;
-            background: var(--bg-card-dark);
-            border: 1px solid var(--border-dark);
-            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: 12px;
             padding: 11px 13px;
             display: flex;
             flex-direction: column;
             gap: 6px;
-            transition: border-color 0.15s ease;
         }
 
         .field-box:focus-within {
-            border-color: var(--green-border);
+            border-color: var(--ink-dark);
         }
 
         .field-label {
@@ -270,7 +230,7 @@
             font-weight: 700;
             letter-spacing: 0.45px;
             text-transform: uppercase;
-            color: var(--text-muted);
+            color: var(--ink-muted);
         }
 
         .dark-input {
@@ -278,13 +238,14 @@
             background: transparent;
             border: none;
             outline: none;
-            color: var(--text-main);
+            color: var(--ink-dark);
             font-size: 15px;
+            font-weight: 600;
             padding: 2px 0;
         }
 
         .dark-input::placeholder {
-            color: #5b6977;
+            color: #8c8577;
         }
 
         .photo-upload-row {
@@ -292,10 +253,10 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            background: var(--bg-card-dark);
-            border: 1px dashed #2e3f52;
-            border-radius: 10px;
-            padding: 10px 12px;
+            background: var(--bg-card);
+            border: 1px dashed #9f9584;
+            border-radius: 12px;
+            padding: 11px 13px;
             cursor: pointer;
         }
 
@@ -308,14 +269,14 @@
         }
 
         .photo-upload-title {
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 700;
-            color: var(--text-main);
+            color: var(--ink-dark);
         }
 
         .photo-upload-hint {
             font-size: 12px;
-            color: var(--text-muted);
+            color: var(--ink-muted);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -324,12 +285,12 @@
         .small-photo-preview {
             width: 52px;
             height: 52px;
-            border-radius: 8px;
+            border-radius: 9px;
             object-fit: cover;
-            border: 1.5px solid var(--green-border);
+            border: 1.5px solid var(--ink-dark);
             display: none;
             flex-shrink: 0;
-            background: #06090d;
+            background: var(--bg-card-alt);
         }
 
         .small-photo-preview.visible {
@@ -339,10 +300,10 @@
         .small-photo-placeholder {
             width: 52px;
             height: 52px;
-            border-radius: 8px;
-            border: 1px solid #263240;
-            background: #05080c;
-            color: var(--text-muted);
+            border-radius: 9px;
+            border: 1px solid var(--border-sand);
+            background: var(--bg-card-alt);
+            color: var(--ink-dark);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -352,15 +313,14 @@
 
         @keyframes heartPulse {
             0% { transform: scale(1); }
-            50% { transform: scale(1.28); }
+            50% { transform: scale(1.24); }
             100% { transform: scale(1); }
         }
 
         .heart-pulse-svg {
             width: 18px;
             height: 18px;
-            fill: #ff2e93;
-            filter: drop-shadow(0 0 5px rgba(255, 46, 147, 0.75));
+            fill: #e11d48;
             animation: heartPulse 1s ease infinite;
         }
 
@@ -372,23 +332,23 @@
 
         .connection-item-btn {
             width: 100%;
-            background: var(--bg-card-dark);
-            border: 1.5px solid var(--border-dark);
-            border-radius: 10px;
-            padding: 12px 13px;
-            color: var(--text-main);
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-sand);
+            border-radius: 12px;
+            padding: 13px 14px;
+            color: var(--ink-dark);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             text-align: left;
             cursor: pointer;
-            transition: border-color 0.2s ease, background 0.2s ease;
+            transition: border-color 0.18s ease, background 0.18s ease;
         }
 
         .connection-item-btn.selected {
-            background: rgba(22, 163, 74, 0.14);
-            border-color: var(--green-border);
+            background: var(--accent-green-soft);
+            border-color: var(--accent-green);
         }
 
         .conn-left {
@@ -396,7 +356,7 @@
             align-items: center;
             gap: 10px;
             font-size: 14.5px;
-            font-weight: 500;
+            font-weight: 700;
             line-height: 1.32;
         }
 
@@ -413,81 +373,83 @@
             width: 18px;
             height: 18px;
             border-radius: 5px;
-            border: 1.5px solid #7d8c9b;
+            border: 1.8px solid #6b655a;
             display: inline-block;
         }
 
         .summary-bar {
-            background: var(--bg-card-dark);
-            border: 1px solid var(--border-dark);
-            border-radius: 9px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: 12px;
             padding: 11px 13px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-size: 14px;
+            font-weight: 700;
         }
 
-        .gold-btn {
+        .primary-btn {
             width: 100%;
-            background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold-deep) 100%);
-            color: #000000;
-            border: none;
-            border-radius: 10px;
-            padding: 14px 16px;
+            background: var(--ink-dark);
+            color: #f7f4ed;
+            border: 1px solid var(--ink-dark);
+            border-radius: 12px;
+            padding: 15px 16px;
             font-size: 15px;
-            font-weight: 800;
-            text-transform: uppercase;
-            cursor: pointer;
-        }
-
-        .green-btn {
-            width: 100%;
-            background: var(--green-btn);
-            color: #ffffff;
-            border: 1.5px solid var(--green-border);
-            border-radius: 10px;
-            padding: 14px 16px;
-            font-size: 15px;
-            font-weight: 800;
-            text-transform: uppercase;
-            cursor: pointer;
-            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.3);
-        }
-
-        .green-btn:hover {
-            background: var(--green-btn-hover);
-        }
-
-        .dark-outline-btn {
-            width: 100%;
-            background: #05080c;
-            color: var(--text-main);
-            border: 1.5px solid #324152;
-            border-radius: 10px;
-            padding: 13px 16px;
-            font-size: 14.5px;
             font-weight: 700;
             cursor: pointer;
         }
 
-        .dark-outline-btn:hover {
-            border-color: var(--gold-bright);
+        .primary-btn:hover {
+            background: #2b2a27;
+        }
+
+        .secondary-btn {
+            width: 100%;
+            background: var(--bg-card-alt);
+            color: var(--ink-dark);
+            border: 1px solid var(--border-sand);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .secondary-btn:hover {
+            background: #d3cab8;
+        }
+
+        .top-sex-video-btn {
+            width: 100%;
+            background: var(--ink-dark);
+            color: #f7f4ed;
+            border: 1px solid var(--ink-dark);
+            border-radius: 12px;
+            padding: 13px 16px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .top-sex-video-btn:hover {
+            background: #2b2a27;
         }
 
         .error-text {
-            color: #f87171;
+            color: #b91c1c;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             min-height: 16px;
             text-align: center;
             line-height: 1.4;
         }
 
         .info-panel {
-            background: var(--bg-card-dark);
-            border: 1px solid var(--border-dark);
-            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: 12px;
             padding: 14px;
             display: flex;
             flex-direction: column;
@@ -496,13 +458,13 @@
 
         .info-panel-title {
             font-size: 15px;
-            font-weight: 700;
-            color: var(--text-main);
+            font-weight: 800;
+            color: var(--ink-dark);
         }
 
         .info-panel-body {
             font-size: 13.5px;
-            color: #c5d1de;
+            color: #3f3b34;
             line-height: 1.48;
             white-space: pre-line;
         }
@@ -513,8 +475,9 @@
             align-items: center;
             gap: 10px;
             font-size: 13.5px;
+            font-weight: 600;
             padding: 6px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid var(--border-sand);
         }
 
         .kv-row:last-child {
@@ -522,9 +485,9 @@
         }
 
         .picked-group-block {
-            background: #060a0f;
-            border: 1px solid #1b2633;
-            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: 12px;
             padding: 11px;
             display: flex;
             flex-direction: column;
@@ -537,8 +500,8 @@
             align-items: center;
             gap: 8px;
             font-size: 13.5px;
-            font-weight: 700;
-            color: var(--text-main);
+            font-weight: 800;
+            color: var(--ink-dark);
         }
 
         .picked-thumbs-row {
@@ -552,14 +515,14 @@
             height: 66px;
             border-radius: 8px;
             object-fit: cover;
-            border: 1.5px solid var(--green-border);
-            background: #000000;
+            border: 1.5px solid var(--ink-dark);
+            background: var(--bg-card-alt);
         }
 
         .load-overlay {
             position: fixed;
             inset: 0;
-            background: #000000;
+            background: var(--bg-sand);
             z-index: 2500;
             display: none;
             flex-direction: column;
@@ -577,8 +540,8 @@
         .spinner {
             width: 48px;
             height: 48px;
-            border: 4px solid rgba(245, 200, 76, 0.2);
-            border-top-color: var(--gold-bright);
+            border: 4px solid rgba(24, 24, 23, 0.16);
+            border-top-color: var(--ink-dark);
             border-radius: 50%;
             animation: spin 0.95s linear infinite;
         }
@@ -593,9 +556,9 @@
             border-radius: 16px;
             position: relative;
             overflow: hidden;
-            background: linear-gradient(120deg, #040609 0%, #07132c 48%, #040814 100%);
-            border: 1px solid rgba(245, 200, 76, 0.45);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+            background: linear-gradient(120deg, #181817 0%, #2a2824 52%, #181817 100%);
+            border: 1px solid #8a7b62;
+            box-shadow: 0 12px 24px rgba(24, 24, 23, 0.22);
             padding: 16px 18px;
             display: flex;
             justify-content: space-between;
@@ -609,12 +572,12 @@
             bottom: -12%;
             left: 42%;
             width: 78px;
-            border-left: 3.5px solid #f5c84c;
+            border-left: 3.5px solid #e8e2d5;
             border-radius: 50%;
             transform: rotate(-10deg);
             pointer-events: none;
             z-index: 2;
-            box-shadow: -2px 0 10px rgba(245, 200, 76, 0.35);
+            opacity: 0.7;
         }
 
         .card-left-col {
@@ -631,15 +594,13 @@
             font-weight: 900;
             letter-spacing: 0.9px;
             text-transform: uppercase;
-            background: linear-gradient(180deg, #ffe38a 0%, #d89b1e 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #f3efe6;
             line-height: 1.2;
         }
 
         .card-brand-sub {
             font-size: 10.5px;
-            color: #93b4dc;
+            color: #c9c0ae;
             margin-top: 2px;
             font-weight: 600;
         }
@@ -654,20 +615,20 @@
             font-size: 8.5px;
             letter-spacing: 1px;
             text-transform: uppercase;
-            color: #8fa6c2;
+            color: #b5aa96;
         }
 
         .card-holder-name {
             font-size: 14px;
             font-weight: 800;
-            color: #f5c84c;
+            color: #f3efe6;
             line-height: 1.2;
             word-break: break-word;
         }
 
         .card-holder-loc {
             font-size: 11px;
-            color: #cbd5e1;
+            color: #d8d0c0;
             line-height: 1.2;
         }
 
@@ -685,7 +646,7 @@
             font-size: 9.5px;
             letter-spacing: 1.4px;
             text-transform: uppercase;
-            color: #cbd5e1;
+            color: #d8d0c0;
             font-weight: 700;
         }
 
@@ -700,7 +661,7 @@
             font-size: 9px;
             letter-spacing: 1px;
             text-transform: uppercase;
-            color: #9bb4d3;
+            color: #c9c0ae;
         }
 
         .card-id-big {
@@ -708,7 +669,6 @@
             font-weight: 900;
             letter-spacing: 1.6px;
             color: #ffffff;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
             line-height: 1.1;
         }
 
@@ -716,15 +676,15 @@
             font-size: 13px;
             font-style: italic;
             font-weight: 700;
-            color: #e2ecf8;
+            color: #f3efe6;
             line-height: 1.25;
             max-width: 100%;
         }
 
         .copy-pill {
-            background: rgba(22, 163, 74, 0.18);
-            color: #4ade80;
-            border: 1px solid rgba(74, 222, 128, 0.45);
+            background: var(--bg-card-alt);
+            color: var(--ink-dark);
+            border: 1px solid var(--border-sand);
             border-radius: 7px;
             padding: 4px 10px;
             font-size: 12.5px;
@@ -737,22 +697,23 @@
 
         .tier-option-btn {
             width: 100%;
-            background: var(--bg-card-dark);
-            border: 1.5px solid var(--border-dark);
-            border-radius: 10px;
-            padding: 12px 13px;
-            color: var(--text-main);
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-sand);
+            border-radius: 12px;
+            padding: 13px 14px;
+            color: var(--ink-dark);
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
             text-align: left;
+            font-weight: 700;
             cursor: pointer;
         }
 
         .tier-option-btn.selected {
-            background: rgba(22, 163, 74, 0.15);
-            border-color: var(--green-border);
+            background: var(--accent-green-soft);
+            border-color: var(--accent-green);
         }
     </style>
 </head>
@@ -760,60 +721,50 @@
 
 <div class="app-shell">
 
-    <!-- ONE-TIME WELCOME SCREEN -->
+    <!-- ONE-TIME AUTO-ADVANCING WELCOME SCREEN (2 SECONDS, NO BUTTON) -->
     <div id="screenWelcome" class="stage-screen">
         <div class="screen-inner welcome-inner">
-            <span class="welcome-badge">Welcome</span>
-            <div class="welcome-title">Welcome to Connection Platform</div>
-
-            <div class="welcome-card">
-                <div class="welcome-text">
-                    You can see all the connections we have to offer. Click on the button below to view all the connections we have to offer and begin your connection to get connected with a partner.
-                </div>
-                <div class="welcome-highlights">
-                    <div class="welcome-point">
-                        <strong>✓</strong>
-                        <span>Select the connection you want and view available pictures directly.</span>
-                    </div>
-                    <div class="welcome-point">
-                        <strong>✓</strong>
-                        <span>Explore sample pictures and videos as you get connected.</span>
-                    </div>
-                </div>
+            <div class="welcome-title">Welcome</div>
+            <div class="welcome-text">
+                You can see all the connections we have to offer and begin your connection to get connected with a partner, including sample pictures and videos.
             </div>
-
-            <button type="button" class="gold-btn" onclick="completeWelcomeScreen()">Begin Connection</button>
+            <div class="welcome-sub-note">Taking you to connections...</div>
         </div>
     </div>
 
-    <!-- SCREEN 1: CONNECTION SELECTION (NO PRICING, NO NAME/LOCATION INPUTS) -->
+    <!-- SCREEN 1: TOP SEX VIDEO BUTTON + CONNECTION SELECTION -->
     <div id="screenStart" class="stage-screen">
         <div class="screen-inner">
             <div class="screen-title">Connection Platform</div>
-            <div class="screen-subtitle">Select the connection you want below.</div>
+
+            <button type="button" class="top-sex-video-btn" onclick="openSexVideoLink()">Sex Video</button>
+
+            <div class="section-divider"></div>
+
+            <div class="screen-subtitle">Select the connections you want below.</div>
 
             <div id="connectionList" class="connection-list"></div>
 
             <div class="summary-bar">
                 <span id="selectedCountText">0 selected</span>
-                <span id="selectedNamesPreview" style="color:var(--text-muted);font-size:12.5px;text-align:right;max-width:65%;">None</span>
+                <span id="selectedNamesPreview" style="color:var(--ink-muted);font-size:12.5px;text-align:right;max-width:65%;">None</span>
             </div>
 
             <div id="startError" class="error-text"></div>
 
-            <button type="button" class="gold-btn" onclick="proceedFromConnectionSelection()">Get Connected</button>
+            <button type="button" class="primary-btn" onclick="proceedFromConnectionSelection()">Get Connected</button>
         </div>
     </div>
 
-    <!-- SCREEN 2: SEQUENTIAL CONNECTION GALLERY QUEUE -->
+    <!-- SCREEN 2: FALLBACK / STATUS VIEW IF QUEUE NEEDS RESET OR CHANGE -->
     <div id="screenGallery" class="stage-screen">
         <div class="screen-inner">
             <div id="galleryTitle" class="screen-title">Connection Gallery</div>
             <div id="galleryInstruction" class="screen-subtitle">
-                Tap the green button below to view available pictures and pick your match.
+                Opening your selected connection gallery automatically...
             </div>
             <div id="galleryActionContainer" class="connection-list"></div>
-            <button type="button" class="dark-outline-btn" onclick="openChangeConnectionFromFlow()">Change Connection</button>
+            <button type="button" class="secondary-btn" onclick="openChangeConnectionFromFlow()">Change Connection</button>
         </div>
     </div>
 
@@ -822,7 +773,7 @@
         <div class="screen-inner">
             <div class="screen-title">Your Selected Connection</div>
             <div class="screen-subtitle">
-                Review the connection and pictures you selected below, or tap Change Connection to switch.
+                Review the connections and pictures you selected below, or tap Change Connection to switch.
             </div>
 
             <div id="selectedPreviewContainer" class="connection-list"></div>
@@ -831,8 +782,8 @@
 
             <div id="summaryError" class="error-text"></div>
 
-            <button type="button" class="dark-outline-btn" onclick="openChangeConnectionFromFlow()">Change Connection</button>
-            <button type="button" class="green-btn" onclick="payMembershipFeeViaPaystack()">Pay Now and Get Connected</button>
+            <button type="button" class="secondary-btn" onclick="openChangeConnectionFromFlow()">Change Connection</button>
+            <button type="button" class="primary-btn" onclick="payMembershipFeeViaPaystack()">Pay Now and Get Connected</button>
         </div>
     </div>
 
@@ -866,7 +817,7 @@
 
             <div id="postPayProfileError" class="error-text"></div>
 
-            <button type="button" class="gold-btn" onclick="beginApprovalLoadingSequence()">Continue</button>
+            <button type="button" class="primary-btn" onclick="beginApprovalLoadingSequence()">Continue</button>
         </div>
     </div>
 
@@ -885,7 +836,7 @@
             </div>
 
             <div id="approvalError" class="error-text"></div>
-            <button type="button" class="green-btn" onclick="payForPhoneNumber()">Make Payment and Get Phone Number</button>
+            <button type="button" class="primary-btn" onclick="payForPhoneNumber()">Make Payment and Get Phone Number</button>
         </div>
     </div>
 
@@ -898,20 +849,20 @@
             <div id="finalTierList" class="connection-list">
                 <button type="button" class="tier-option-btn selected" data-tier="Basic" data-amount="2500" onclick="selectFinalTier(this)">
                     <span>1. Basic (24hr release)</span>
-                    <strong style="color:var(--gold-bright);">₦2,500</strong>
+                    <strong>₦2,500</strong>
                 </button>
                 <button type="button" class="tier-option-btn" data-tier="Fast-Track" data-amount="5500" onclick="selectFinalTier(this)">
                     <span>2. Fast-Track (5hr release + 2yr Insurance)</span>
-                    <strong style="color:var(--gold-bright);">₦5,500</strong>
+                    <strong>₦5,500</strong>
                 </button>
                 <button type="button" class="tier-option-btn" data-tier="Instant" data-amount="10500" onclick="selectFinalTier(this)">
                     <span>3. Instant (1hr release + Lifetime Insurance)</span>
-                    <strong style="color:var(--gold-bright);">₦10,500</strong>
+                    <strong>₦10,500</strong>
                 </button>
             </div>
 
             <div id="finalTierError" class="error-text"></div>
-            <button type="button" class="green-btn" onclick="payFinalTierTransfer()">Pay Final Tier via Transfer</button>
+            <button type="button" class="primary-btn" onclick="payFinalTierTransfer()">Pay Final Tier via Transfer</button>
         </div>
     </div>
 
@@ -950,7 +901,7 @@
                 <div class="kv-row">
                     <span>Membership ID</span>
                     <span>
-                        <strong id="plainMembershipId" style="color:var(--gold-bright);font-size:16px;margin-right:8px;">444808</strong>
+                        <strong id="plainMembershipId" style="font-size:16px;margin-right:8px;">444808</strong>
                         <span class="copy-pill" onclick="copyTextValue('444808', this)">Copy ID</span>
                     </span>
                 </div>
@@ -961,16 +912,16 @@
                     <div class="kv-row">
                         <span>WhatsApp Only</span>
                         <span>
-                            <strong style="color:#4ade80;margin-right:8px;">+2349059296020</strong>
+                            <strong style="color:#15803d;margin-right:8px;">+2349059296020</strong>
                             <span class="copy-pill" onclick="copyTextValue('+2349059296020', this)">Copy</span>
                         </span>
                     </div>
-                    <button type="button" class="green-btn" onclick="openWhatsAppContact()">Chat on WhatsApp (+2349059296020)</button>
+                    <button type="button" class="primary-btn" onclick="openWhatsAppContact()">Chat on WhatsApp (+2349059296020)</button>
                 </div>
             </div>
 
-            <div id="cardActionStatus" class="error-text" style="color:#4ade80;"></div>
-            <button type="button" class="gold-btn" onclick="downloadMembershipCardToPhone()">Save / Download Card</button>
+            <div id="cardActionStatus" class="error-text" style="color:#15803d;"></div>
+            <button type="button" class="secondary-btn" onclick="downloadMembershipCardToPhone()">Save / Download Card</button>
         </div>
     </div>
 
@@ -979,7 +930,7 @@
 <!-- 5 TO 8 SECOND LOADING SCREEN AFTER PICTURE UPLOAD -->
 <div id="approvalLoadOverlay" class="load-overlay">
     <div class="spinner"></div>
-    <div id="loadOverlayTitle" class="screen-title" style="color:var(--gold-bright);">Processing Your Selected Connection...</div>
+    <div id="loadOverlayTitle" class="screen-title">Processing Your Selected Connection...</div>
     <div id="loadOverlaySubtitle" class="screen-subtitle">Verifying your details, picture, and chosen match before approval. Please wait.</div>
 </div>
 
@@ -996,7 +947,6 @@
         "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 2000, feeText: "₦2,000", page: "sugar_mommy.html", usesWhatsappContact: true },
         "2": { id: "2", label: "Hookup or short time girls group", feeAmount: 1000, feeText: "₦1,000", page: "media_exchange.html", usesWhatsappContact: false },
         "3": { id: "3", label: "Sex video call and friends with benefits", feeAmount: 1000, feeText: "₦1,000", page: "media_exchange.html", usesWhatsappContact: false },
-        "5": { id: "5", label: "Sex video", feeAmount: 0, feeText: "FREE", page: SEX_VIDEO_URL, isExternalLink: true, usesWhatsappContact: false },
         "6": { id: "6", label: "Serious relationship in Nigeria", feeAmount: 1000, feeText: "₦1,000", page: "serious_ng.html", usesWhatsappContact: false },
         "7": { id: "7", label: "Serious relationship outside Nigeria", feeAmount: 5000, feeText: "₦5,000", page: "serious_int.html", usesWhatsappContact: false },
         "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 5000, feeText: "₦5,000", page: "paid_chat.html", usesWhatsappContact: true }
@@ -1014,10 +964,18 @@
 
     let userPhotoDataUrl = localStorage.getItem("cp_user_photo_data") || "";
     let selectedFinalTier = { name: "Basic", amount: 2500 };
+    let welcomeTimerId = null;
 
-    function completeWelcomeScreen() {
-        localStorage.setItem("cp_welcome_seen", "true");
-        showScreen("screenStart");
+    function openSexVideoLink() {
+        window.open(SEX_VIDEO_URL, "_blank", "noopener,noreferrer");
+    }
+
+    function scheduleAutoWelcomeAdvance() {
+        if (welcomeTimerId) clearTimeout(welcomeTimerId);
+        welcomeTimerId = setTimeout(() => {
+            localStorage.setItem("cp_welcome_seen", "true");
+            showScreen("screenStart");
+        }, 2000);
     }
 
     function formatNaira(num) {
@@ -1100,32 +1058,6 @@
             : "None";
     }
 
-    function proceedFromConnectionSelection() {
-        const errEl = document.getElementById("startError");
-        if (selectedConnections.length === 0) {
-            errEl.textContent = "Please select at least one connection.";
-            return;
-        }
-        errEl.textContent = "";
-
-        const galleryItems = selectedConnections.filter(c => !c.isExternalLink);
-        if (galleryItems.length === 0) {
-            localStorage.setItem("cp_background_selected_images", JSON.stringify([]));
-            renderSelectionSummaryStage();
-            showScreen("screenSelectionSummary");
-            return;
-        }
-
-        initializeGalleryQueue(galleryItems);
-        renderGalleryStage();
-        showScreen("screenGallery");
-    }
-
-    function openChangeConnectionFromFlow() {
-        renderConnectionList();
-        showScreen("screenStart");
-    }
-
     function initializeGalleryQueue(items) {
         const queue = items.map((item, idx) => ({
             queueId: `${item.id}_${idx}`,
@@ -1151,20 +1083,8 @@
         localStorage.setItem("cp_gallery_queue", JSON.stringify(queue));
     }
 
-    function renderGalleryStage() {
+    function launchNextGalleryInQueue() {
         const queue = getGalleryQueue();
-        const container = document.getElementById("galleryActionContainer");
-        const titleEl = document.getElementById("galleryTitle");
-        const instrEl = document.getElementById("galleryInstruction");
-
-        container.innerHTML = "";
-
-        if (queue.length === 0) {
-            titleEl.textContent = "Connection Selection";
-            instrEl.textContent = "No connections queued.";
-            return;
-        }
-
         const pending = queue.filter(q => !q.completed);
 
         if (pending.length === 0) {
@@ -1181,39 +1101,28 @@
         }
 
         const current = pending[0];
-        const stepNumber = queue.length - pending.length + 1;
-
-        titleEl.textContent = queue.length > 1
-            ? `Select Picture (${stepNumber} of ${queue.length})`
-            : "Select Connection Picture";
-
-        instrEl.textContent = `Choose from ${current.label} pictures. Your selected pictures are kept in the background until all selected connections are completed.`;
-
-        const mainGreenBtn = document.createElement("button");
-        mainGreenBtn.type = "button";
-        mainGreenBtn.className = "green-btn";
-        mainGreenBtn.textContent = `Open ${current.label} Gallery`;
-        mainGreenBtn.onclick = () => launchGalleryItem(current.queueId);
-        container.appendChild(mainGreenBtn);
-
-        const completedItems = queue.filter(q => q.completed);
-        completedItems.forEach(doneItem => {
-            const reselectBtn = document.createElement("button");
-            reselectBtn.type = "button";
-            reselectBtn.className = "dark-outline-btn";
-            reselectBtn.textContent = `Change ${doneItem.label} Selection (${doneItem.pickedImages.length} chosen)`;
-            reselectBtn.onclick = () => launchGalleryItem(doneItem.queueId);
-            container.appendChild(reselectBtn);
-        });
+        localStorage.setItem("cp_active_gallery_queue_id", current.queueId);
+        window.location.href = current.page;
     }
 
-    function launchGalleryItem(queueId) {
-        const queue = getGalleryQueue();
-        const target = queue.find(q => q.queueId === queueId);
-        if (!target) return;
+    function proceedFromConnectionSelection() {
+        const errEl = document.getElementById("startError");
+        if (selectedConnections.length === 0) {
+            errEl.textContent = "Please select at least one connection.";
+            return;
+        }
+        errEl.textContent = "";
 
-        localStorage.setItem("cp_active_gallery_queue_id", target.queueId);
-        window.location.href = target.page;
+        initializeGalleryQueue(selectedConnections);
+        showScreen("screenGallery");
+        launchNextGalleryInQueue();
+    }
+
+    function openChangeConnectionFromFlow() {
+        localStorage.removeItem("cp_gallery_queue");
+        localStorage.removeItem("cp_active_gallery_queue_id");
+        renderConnectionList();
+        showScreen("screenStart");
     }
 
     function checkGalleryReturn() {
@@ -1252,13 +1161,14 @@
         }));
         localStorage.setItem("cp_background_selected_images", JSON.stringify(backgroundBundle));
 
-        renderGalleryStage();
-        if (queue.every(q => q.completed)) {
-            renderSelectionSummaryStage();
-            showScreen("screenSelectionSummary");
-        } else {
+        if (queue.length > 0 && queue.some(q => !q.completed)) {
             showScreen("screenGallery");
+            launchNextGalleryInQueue();
+            return true;
         }
+
+        renderSelectionSummaryStage();
+        showScreen("screenSelectionSummary");
         return true;
     }
 
@@ -1292,7 +1202,7 @@
             header.className = "picked-group-header";
             header.innerHTML = `
                 <span>${group.label}</span>
-                <span style="color:var(--gold-bright);">${count} picture(s) chosen</span>
+                <span>${count} picture(s) chosen</span>
             `;
             block.appendChild(header);
 
@@ -1327,7 +1237,7 @@
             breakdownRows += `
                 <div class="kv-row">
                     <span>${item.label}</span>
-                    <strong style="color:var(--gold-bright);">${formatNaira(item.feeAmount || 0)}</strong>
+                    <strong>${formatNaira(item.feeAmount || 0)}</strong>
                 </div>
             `;
         });
@@ -1337,7 +1247,7 @@
             ${breakdownRows}
             <div class="kv-row">
                 <span>Total Membership Fee</span>
-                <strong style="color:#4ade80;font-size:15px;">${formatNaira(totalMembershipFee)}</strong>
+                <strong style="color:#15803d;font-size:15px;">${formatNaira(totalMembershipFee)}</strong>
             </div>
         `;
     }
@@ -1577,7 +1487,7 @@
             </div>
             <div class="kv-row">
                 <span>Total Contact Fee</span>
-                <strong style="color:#4ade80;">${formatNaira(contactFee)}</strong>
+                <strong style="color:#15803d;">${formatNaira(contactFee)}</strong>
             </div>
         `;
 
@@ -1592,12 +1502,12 @@
             itemsHtml += `
                 <div class="kv-row">
                     <span>${item.label}</span>
-                    <strong style="color:var(--gold-bright);">${detailText}</strong>
+                    <strong>${detailText}</strong>
                 </div>
             `;
         });
 
-        listEl.innerHTML = itemsHtml || `<div class="kv-row"><span>Selected Connection</span><strong style="color:var(--gold-bright);">Approved</strong></div>`;
+        listEl.innerHTML = itemsHtml || `<div class="kv-row"><span>Selected Connection</span><strong>Approved</strong></div>`;
     }
 
     function payForPhoneNumber() {
@@ -1689,14 +1599,14 @@
         const ctx = canvas.getContext("2d");
 
         const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        bgGrad.addColorStop(0, "#040609");
-        bgGrad.addColorStop(0.45, "#07132c");
-        bgGrad.addColorStop(1, "#040814");
+        bgGrad.addColorStop(0, "#181817");
+        bgGrad.addColorStop(0.5, "#2a2824");
+        bgGrad.addColorStop(1, "#181817");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         ctx.save();
-        ctx.strokeStyle = "#f5c84c";
+        ctx.strokeStyle = "#e8e2d5";
         ctx.lineWidth = 8;
         ctx.beginPath();
         ctx.moveTo(465, -20);
@@ -1704,32 +1614,32 @@
         ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = "#f5c84c";
+        ctx.fillStyle = "#f3efe6";
         ctx.font = "900 32px sans-serif";
         ctx.fillText("CONNECTION PLATFORM", 56, 86);
 
-        ctx.fillStyle = "#93b4dc";
+        ctx.fillStyle = "#c9c0ae";
         ctx.font = "600 22px sans-serif";
         ctx.fillText("Verified Member Pass", 56, 122);
 
-        ctx.fillStyle = "#8fa6c2";
+        ctx.fillStyle = "#b5aa96";
         ctx.font = "700 18px sans-serif";
         ctx.fillText("MEMBER", 56, 485);
 
-        ctx.fillStyle = "#f5c84c";
+        ctx.fillStyle = "#f3efe6";
         ctx.font = "800 34px sans-serif";
         ctx.fillText((profile.name || "Member").slice(0, 26), 56, 530);
 
-        ctx.fillStyle = "#cbd5e1";
+        ctx.fillStyle = "#d8d0c0";
         ctx.font = "600 22px sans-serif";
         ctx.fillText((profile.location || "Nigeria").slice(0, 32), 56, 568);
 
         ctx.textAlign = "right";
-        ctx.fillStyle = "#cbd5e1";
+        ctx.fillStyle = "#d8d0c0";
         ctx.font = "700 20px sans-serif";
         ctx.fillText("MEMBER CARD", canvas.width - 56, 86);
 
-        ctx.fillStyle = "#9bb4d3";
+        ctx.fillStyle = "#c9c0ae";
         ctx.font = "700 20px sans-serif";
         ctx.fillText("MEMBERSHIP ID", canvas.width - 56, 250);
 
@@ -1737,7 +1647,7 @@
         ctx.font = "900 72px sans-serif";
         ctx.fillText(MEMBERSHIP_ID, canvas.width - 56, 330);
 
-        ctx.fillStyle = "#e2ecf8";
+        ctx.fillStyle = "#f3efe6";
         ctx.font = "italic 700 28px sans-serif";
         ctx.fillText(labels.slice(0, 34), canvas.width - 56, 545);
         ctx.textAlign = "left";
@@ -1813,16 +1723,8 @@
 
         if (!welcomeSeen && (!savedScreen || savedScreen === "screenStart")) {
             showScreen("screenWelcome");
+            scheduleAutoWelcomeAdvance();
             return;
-        }
-
-        if (savedScreen === "screenGallery") {
-            const existingQueue = getGalleryQueue();
-            if (existingQueue.length > 0) {
-                renderGalleryStage();
-                showScreen("screenGallery");
-                return;
-            }
         }
 
         if (savedScreen === "screenSelectionSummary") {
