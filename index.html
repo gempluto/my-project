@@ -159,6 +159,46 @@
             gap: 13px;
         }
 
+        .screen-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .read-aloud-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--bg-card);
+            color: var(--ink-dark);
+            border: 1.5px solid var(--border-sand);
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .read-aloud-btn:hover {
+            background: var(--bg-card-alt);
+            border-color: var(--ink-dark);
+        }
+
+        .read-aloud-btn.speaking {
+            background: var(--ink-dark);
+            color: #f7f4ed;
+            border-color: var(--ink-dark);
+        }
+
+        .read-aloud-btn svg {
+            width: 15px;
+            height: 15px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
         .welcome-inner {
             margin: auto;
             text-align: center;
@@ -787,6 +827,13 @@
     <!-- SCREEN 1: TOP SEX VIDEO BUTTON + CONNECTION SELECTION -->
     <div id="screenStart" class="stage-screen">
         <div class="screen-inner">
+            <div class="screen-topbar">
+                <button type="button" class="read-aloud-btn" data-screen="screenStart" onclick="toggleReadAloud('screenStart')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+                    <span class="read-label">Read Aloud</span>
+                </button>
+            </div>
+
             <div class="screen-title">Connection Platform</div>
 
             <button type="button" class="top-sex-video-btn" onclick="openSexVideoLink()">Sex Video</button>
@@ -811,6 +858,13 @@
     <!-- SCREEN 2: FALLBACK / STATUS VIEW IF QUEUE NEEDS RESET OR CHANGE -->
     <div id="screenGallery" class="stage-screen">
         <div class="screen-inner">
+            <div class="screen-topbar">
+                <button type="button" class="read-aloud-btn" data-screen="screenGallery" onclick="toggleReadAloud('screenGallery')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+                    <span class="read-label">Read Aloud</span>
+                </button>
+            </div>
+
             <div id="galleryTitle" class="screen-title">Connection Gallery</div>
             <div id="galleryInstruction" class="screen-subtitle">
                 Opening your selected connection gallery automatically...
@@ -823,6 +877,13 @@
     <!-- SCREEN 3: SELECTED CONNECTIONS SUMMARY, PICTURE PREVIEW & MEMBERSHIP FEE PAYSTACK CHECKOUT -->
     <div id="screenSelectionSummary" class="stage-screen">
         <div class="screen-inner">
+            <div class="screen-topbar">
+                <button type="button" class="read-aloud-btn" data-screen="screenSelectionSummary" onclick="toggleReadAloud('screenSelectionSummary')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+                    <span class="read-label">Read Aloud</span>
+                </button>
+            </div>
+
             <div class="screen-title">Your Selected Connection</div>
             <div class="screen-subtitle">
                 Review the connections and pictures you selected below, or tap Change Connection to switch.
@@ -842,6 +903,13 @@
     <!-- SCREEN 4: AFTER PAYMENT — ASK FOR NAME & PICTURE ONLY (LOCATION ALREADY ALLOWED) -->
     <div id="screenPostPayProfile" class="stage-screen">
         <div class="screen-inner">
+            <div class="screen-topbar">
+                <button type="button" class="read-aloud-btn" data-screen="screenPostPayProfile" onclick="toggleReadAloud('screenPostPayProfile')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+                    <span class="read-label">Read Aloud</span>
+                </button>
+            </div>
+
             <div class="screen-title">Complete Your Details</div>
             <div class="screen-subtitle">
                 Your membership payment is confirmed. Enter your name and upload your picture to continue.
@@ -871,6 +939,13 @@
     <!-- SCREEN 5: CONNECTION APPROVED, SINGLE TOTAL PRICE & SELECTED ITEMS LIST -->
     <div id="screenApproval" class="stage-screen">
         <div class="screen-inner">
+            <div class="screen-topbar">
+                <button type="button" class="read-aloud-btn" data-screen="screenApproval" onclick="toggleReadAloud('screenApproval')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+                    <span class="read-label">Read Aloud</span>
+                </button>
+            </div>
+
             <div class="screen-title">Connection Approved</div>
             <div id="approvalSummaryText" class="info-panel"></div>
 
@@ -890,6 +965,13 @@
     <!-- SCREEN 6: FINAL TIER STEP FOR NON-SUGAR / NON-PAID-CHAT CONNECTIONS -->
     <div id="screenFinalTiers" class="stage-screen">
         <div class="screen-inner">
+            <div class="screen-topbar">
+                <button type="button" class="read-aloud-btn" data-screen="screenFinalTiers" onclick="toggleReadAloud('screenFinalTiers')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+                    <span class="read-label">Read Aloud</span>
+                </button>
+            </div>
+
             <div class="screen-title">Final Connection Tier</div>
             <div class="screen-subtitle">Select your final release and protection tier to complete setup.</div>
 
@@ -916,6 +998,13 @@
     <!-- SCREEN 7: MEMBERSHIP CARD (444808) & WHATSAPP ROUTING (+2349059296020) -->
     <div id="screenMembershipCard" class="stage-screen">
         <div class="screen-inner">
+            <div class="screen-topbar">
+                <button type="button" class="read-aloud-btn" data-screen="screenMembershipCard" onclick="toggleReadAloud('screenMembershipCard')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+                    <span class="read-label">Read Aloud</span>
+                </button>
+            </div>
+
             <div class="screen-title">Your Membership Card</div>
             <div class="screen-subtitle">
                 Screenshot this card or tap Save / Download below to save it to your phone. Keep your Membership ID handy.
@@ -1028,14 +1117,68 @@
     let welcomeTimerId = null;
     let locationTimerId = null;
 
-    let voiceReadEnabled = localStorage.getItem("cp_voice_read") !== "false";
-    let speechUnlocked = false;
-    let lastSpokenScreen = "";
+    let activeSpeakingScreen = null;
+
+    function updateReadButtonsState() {
+        document.querySelectorAll(".read-aloud-btn").forEach(btn => {
+            const isSpeaking = activeSpeakingScreen === btn.dataset.screen;
+            btn.classList.toggle("speaking", isSpeaking);
+            const labelEl = btn.querySelector(".read-label");
+            if (labelEl) {
+                labelEl.textContent = isSpeaking ? "Stop" : "Read Aloud";
+            }
+        });
+    }
 
     function stopScreenSpeech() {
+        activeSpeakingScreen = null;
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
         }
+        updateReadButtonsState();
+    }
+
+    function pickNaturalVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+
+        const preferredNames = [
+            "natural", "neural", "enhanced", "premium", "online",
+            "google uk english female", "google us english", "google english",
+            "samantha", "ava", "aria", "jenny", "sonia", "libby", "daniel", "oliver", "ryan"
+        ];
+
+        const englishVoices = voices.filter(v => /^en(-|_|$)/i.test(v.lang || ""));
+        const pool = englishVoices.length ? englishVoices : voices;
+
+        let bestVoice = null;
+        let bestScore = -1;
+
+        pool.forEach(v => {
+            const name = (v.name || "").toLowerCase();
+            const lang = (v.lang || "").toLowerCase();
+            let score = 0;
+
+            if (lang === "en-ng") score += 15;
+            else if (lang.startsWith("en-gb")) score += 12;
+            else if (lang.startsWith("en-us")) score += 10;
+            else if (lang.startsWith("en")) score += 6;
+
+            preferredNames.forEach((token, idx) => {
+                if (name.includes(token)) score += 35 - Math.min(idx, 20);
+            });
+
+            if (v.localService === false) score += 12;
+            if (/espeak|festival|robot|compact/i.test(name)) score -= 40;
+
+            if (score > bestScore) {
+                bestScore = score;
+                bestVoice = v;
+            }
+        });
+
+        return bestVoice;
     }
 
     function getSpeechTextForScreen(screenId) {
@@ -1060,49 +1203,59 @@
 
         const title = root.querySelector(".screen-title")?.innerText?.trim() || "";
         const subtitle = root.querySelector(".screen-subtitle")?.innerText?.trim() || "";
-        const panelText = root.querySelector(".info-panel-body")?.innerText?.trim() || "";
-        return [title, subtitle, panelText].filter(Boolean).join(". ");
+        const panelTexts = Array.from(root.querySelectorAll(".info-panel-title, .info-panel-body"))
+            .map(el => el.innerText.trim())
+            .filter(Boolean);
+        return [title, subtitle, ...panelTexts].filter(Boolean).join(". ");
     }
 
-    function speakCurrentView(screenId, force = false) {
-        if (!voiceReadEnabled || SILENT_SPEECH_IDS.has(screenId) || !("speechSynthesis" in window)) {
+    function toggleReadAloud(screenId) {
+        if (SILENT_SPEECH_IDS.has(screenId) || !("speechSynthesis" in window)) return;
+
+        if (activeSpeakingScreen === screenId) {
             stopScreenSpeech();
             return;
         }
 
-        if (!speechUnlocked) return;
-        if (!force && lastSpokenScreen === screenId) return;
-
         const text = getSpeechTextForScreen(screenId).trim();
         if (!text) return;
 
-        lastSpokenScreen = screenId;
         stopScreenSpeech();
+        activeSpeakingScreen = screenId;
+        updateReadButtonsState();
 
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "en-NG";
-        utterance.rate = 1.0;
+        const chosenVoice = pickNaturalVoice();
+        if (chosenVoice) {
+            utterance.voice = chosenVoice;
+            utterance.lang = chosenVoice.lang || "en-GB";
+        } else {
+            utterance.lang = "en-GB";
+        }
+        utterance.rate = 0.96;
+        utterance.pitch = 1.04;
+
+        utterance.onend = () => {
+            if (activeSpeakingScreen === screenId) {
+                activeSpeakingScreen = null;
+                updateReadButtonsState();
+            }
+        };
+        utterance.onerror = () => {
+            if (activeSpeakingScreen === screenId) {
+                activeSpeakingScreen = null;
+                updateReadButtonsState();
+            }
+        };
+
         window.speechSynthesis.speak(utterance);
     }
 
-    function unlockSpeechOnFirstGesture() {
-        if (speechUnlocked) return;
-        speechUnlocked = true;
-
-        const locationModal = document.getElementById("locationModal");
-        const approvalOverlay = document.getElementById("approvalLoadOverlay");
-        if (locationModal?.classList.contains("show") || approvalOverlay?.classList.contains("show")) {
-            return;
-        }
-
-        const activeScreen = document.querySelector(".stage-screen.active");
-        if (activeScreen && !SILENT_SPEECH_IDS.has(activeScreen.id)) {
-            speakCurrentView(activeScreen.id, true);
-        }
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = () => {
+            pickNaturalVoice();
+        };
     }
-
-    window.addEventListener("pointerdown", unlockSpeechOnFirstGesture, { passive: true, once: true });
-    window.addEventListener("touchstart", unlockSpeechOnFirstGesture, { passive: true, once: true });
 
     function openSexVideoLink() {
         window.open(SEX_VIDEO_URL, "_blank", "noopener,noreferrer");
@@ -1125,6 +1278,7 @@
     }
 
     function showScreen(screenId) {
+        stopScreenSpeech();
         document.querySelectorAll(".stage-screen").forEach(el => el.classList.remove("active"));
         const target = document.getElementById(screenId);
         if (target) {
@@ -1133,8 +1287,6 @@
             if (screenId !== "screenWelcome") {
                 localStorage.setItem("cp_current_screen", screenId);
             }
-            lastSpokenScreen = "";
-            speakCurrentView(screenId);
         }
     }
 
