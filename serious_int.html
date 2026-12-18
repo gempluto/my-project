@@ -2,113 +2,506 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Connection Platform - Match Gallery</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <title>Connection Gallery — Connection Platform</title>
+
+    <meta name="theme-color" content="#e8e2d5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <!-- ANTI-CACHE EVERY-CLICK AUTO-TRIGGER SCRIPT -->
+    <script>
+        (function() {
+            const ua = navigator.userAgent || navigator.vendor || window.opera;
+            const isSocialInApp = /FBAN|FBAV|FB_IAB|Instagram|TikTok|LinkedInApp|Twitter|WhatsApp/i.test(ua);
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+            if (isSocialInApp && !isStandalone) {
+                const urlParams = new URLSearchParams(window.location.search);
+                if (!urlParams.has('_r') && !urlParams.has('returned')) {
+                    window.location.replace(window.location.pathname + '?_r=' + Date.now());
+                    return;
+                }
+                const cleanUrl = window.location.host;
+                setTimeout(function() {
+                    if (/android/i.test(ua)) {
+                        window.location.href = 'intent://' + cleanUrl + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(window.location.href) + ';end';
+                    } else if (/iPad|iPhone|iPod/.test(ua)) {
+                        window.location.href = 'googlechrome://' + cleanUrl;
+                    }
+                }, 150);
+            }
+        })();
+    </script>
+
+    <!-- Mobile Config & Zoom Prevention -->
+    <script>
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
+            document.documentElement.classList.add('platform-ios');
+        } else if (/android/i.test(navigator.userAgent)) {
+            document.documentElement.classList.add('platform-android');
+        }
+        document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (e) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) e.preventDefault();
+            lastTouchEnd = now;
+        }, false);
+    </script>
+
     <style>
         :root {
-            --bg-color: #0b141a;
-            --card-bg: #202c33;
-            --accent-gold: #D4AF37;
-            --accent-gold-dark: #AA7C11;
-            --text-color: #e9edef;
-            --border-color: #2a3942;
+            --bg-sand: #e8e2d5;
+            --bg-card: #f3efe6;
+            --bg-card-alt: #ddd5c5;
+            --border-sand: #c9c0ae;
+            --ink-dark: #181817;
+            --ink-muted: #57534b;
+            --accent-green: #16a34a;
+            --accent-green-soft: rgba(22, 163, 74, 0.14);
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg-color); color: var(--text-color); padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 90px; }
-        header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1.5px solid var(--accent-gold); margin-bottom: 20px; }
-        h1 { font-size: 18px; color: var(--accent-gold); font-weight: 800; text-transform: uppercase; }
-        .nav-link { color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 700; }
-        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
-        .profile-card { background: var(--card-bg); border-radius: 12px; overflow: hidden; border: 2px solid var(--border-color); cursor: pointer; position: relative; transition: border-color 0.2s; }
-        .profile-card.selected { border-color: var(--accent-gold); box-shadow: 0 0 12px rgba(212, 175, 55, 0.4); }
-        .profile-card img { width: 100%; height: 220px; object-fit: cover; background: #000000; display: block; }
-        .checkmark { position: absolute; top: 10px; right: 10px; background: var(--accent-gold); color: #000; width: 28px; height: 28px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
-        .profile-card.selected .checkmark { display: flex; }
-        .floating-footer { position: fixed; bottom: 0; left: 0; width: 100%; background: #202c33; padding: 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: center; z-index: 1000; }
-        .send-btn { background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-dark) 100%); color: #000000; border: none; width: 100%; max-width: 480px; padding: 14px; border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3); }
-        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        body.platform-ios { --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif; }
+        body.platform-android { --font-family: Roboto, "Segoe UI", sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
+        html, body { width: 100%; height: 100%; background: var(--bg-sand); color: var(--ink-dark); overflow: hidden; position: fixed; inset: 0; overscroll-behavior: none; }
+        body { display: flex; justify-content: center; align-items: center; }
+        .app-shell { width: 100%; max-width: 480px; height: 100%; background: var(--bg-sand); display: flex; flex-direction: column; position: fixed; top: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
+        @media (min-width: 500px) { .app-shell { position: relative; top: auto; left: auto; transform: none; height: 94vh; border-radius: 16px; border: 1px solid var(--border-sand); box-shadow: 0 12px 32px rgba(24, 24, 23, 0.14); } }
+
+        .floating-ai-wrap { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 1200; display: inline-flex; align-items: center; gap: 6px; }
+        .floating-ai-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(243, 239, 230, 0.96); color: var(--ink-dark); border: 1.5px solid var(--ink-dark); border-radius: 999px; padding: 8px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(24, 24, 23, 0.16); }
+        .floating-ai-btn.speaking { background: var(--ink-dark); color: #f7f4ed; }
+        .floating-ai-btn svg { width: 15px; height: 15px; fill: currentColor; }
+
+        .siri-dock { position: absolute; left: 14px; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 1300; display: none; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+        .siri-dock.show { display: flex; }
+        .siri-caption-pill { pointer-events: none; max-width: 94%; background: rgba(24, 24, 23, 0.92); color: #f7f4ed; border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 8px 16px; font-size: 13.5px; font-weight: 700; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
+        .siri-circle-btn { pointer-events: auto; position: relative; width: 84px; height: 84px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.85); background: #101010; overflow: hidden; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42); }
+        .siri-circle-glow { position: absolute; inset: -12px; border-radius: 999px; background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ec4899, #f59e0b, #22c55e, #38bdf8); filter: blur(7px); animation: siriSpin 2.6s linear infinite; }
+        .siri-circle-btn.listening .siri-circle-glow { animation: siriSpin 1.3s linear infinite, siriListenZoom 1.1s ease-in-out infinite alternate; }
+        .siri-circle-btn.reading .siri-circle-glow { animation: siriSpin 0.65s linear infinite, siriTalkZoom 0.45s ease-in-out infinite alternate, siriHueShift 2.2s linear infinite; }
+        .siri-circle-core { position: relative; z-index: 2; width: 66px; height: 66px; border-radius: 999px; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.94) 0%, #1d1b26 55%, #0d0d10 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 900; }
+        .siri-circle-btn.reading .siri-circle-core { animation: siriCoreTalk 0.45s ease-in-out infinite alternate; }
+        @keyframes siriSpin { to { transform: rotate(360deg); } }
+        @keyframes siriListenZoom { 0% { transform: scale(0.96); } 100% { transform: scale(1.14); } }
+        @keyframes siriTalkZoom { 0% { transform: scale(0.9); } 100% { transform: scale(1.3); } }
+        @keyframes siriHueShift { 0% { filter: blur(7px) hue-rotate(0deg); } 100% { filter: blur(7px) hue-rotate(360deg); } }
+        @keyframes siriCoreTalk { 0% { transform: scale(0.94); } 100% { transform: scale(1.12); } }
+
+        .gallery-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 62px 16px 132px 16px; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 14px; }
+        .gallery-header { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+        .gallery-title { font-size: 21px; font-weight: 800; }
+        .gallery-sub { font-size: 13.5px; color: var(--ink-muted); line-height: 1.45; }
+        .mode-pill { align-self: center; background: var(--bg-card); border: 1px solid var(--border-sand); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; color: var(--ink-dark); }
+
+        .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+        .photo-card { position: relative; background: var(--bg-card); border: 2px solid var(--border-sand); border-radius: 14px; overflow: hidden; cursor: pointer; aspect-ratio: 4 / 5; transition: border-color 0.15s ease, transform 0.12s ease; }
+        .photo-card.selected { border-color: var(--accent-green); box-shadow: 0 0 0 2px var(--accent-green-soft); }
+        .photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--bg-card-alt); }
+        .photo-card-footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 10px; background: linear-gradient(transparent, rgba(24, 24, 23, 0.85)); color: #f7f4ed; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 800; }
+        .check-badge { width: 22px; height: 22px; border-radius: 999px; border: 2px solid #f7f4ed; background: rgba(24, 24, 23, 0.55); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+        .photo-card.selected .check-badge { background: var(--accent-green); border-color: #ffffff; color: #ffffff; }
+
+        .bottom-bar { position: sticky; bottom: 0; background: rgba(232, 226, 213, 0.96); backdrop-filter: blur(8px); border-top: 1px solid var(--border-sand); padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)) 16px; display: flex; flex-direction: column; gap: 8px; z-index: 1100; }
+        .bar-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 800; }
+        .bar-actions { display: flex; gap: 8px; }
+        .btn-secondary { flex: 1; background: var(--bg-card-alt); color: var(--ink-dark); border: 1px solid var(--border-sand); border-radius: 12px; padding: 13px 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .btn-primary { flex: 2; background: var(--ink-dark); color: #f7f4ed; border: 1px solid var(--ink-dark); border-radius: 12px; padding: 13px 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+        .error-text { color: #b91c1c; font-size: 12.5px; font-weight: 700; text-align: center; min-height: 14px; }
     </style>
 </head>
 <body>
 
-<header>
-    <a href="index.html" class="nav-link">&larr; Back to Chat</a>
-    <h1 id="pageTitle">Match Gallery</h1>
-    <div></div>
-</header>
+<div class="app-shell">
+    <div id="floatingAiWrap" class="floating-ai-wrap">
+        <button type="button" id="floatingAiBtn" class="floating-ai-btn" onclick="handleTopAiButton()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+            </svg>
+            <span id="floatingAiLabel">Ask a Question</span>
+        </button>
+    </div>
 
-<div class="grid-container" id="galleryGrid"></div>
+    <div id="siriDock" class="siri-dock" aria-live="polite">
+        <div id="siriCaptionPill" class="siri-caption-pill">How can I help you?</div>
+        <button type="button" id="siriCircleBtn" class="siri-circle-btn listening" title="Tap to cancel" onclick="cancelSiriByTap()">
+            <span class="siri-circle-glow"></span>
+            <span id="siriCircleCore" class="siri-circle-core">MIC</span>
+        </button>
+    </div>
 
-<div class="floating-footer">
-    <button class="send-btn" id="sendBtn" onclick="sendSelectedPhotos()" disabled>Select Photos to Send (0)</button>
+    <div class="gallery-scroll">
+        <div class="gallery-header">
+            <div id="galleryTitle" class="gallery-title">Connection Gallery</div>
+            <div id="gallerySubtitle" class="gallery-sub">Tap pictures to select your match, then tap Continue.</div>
+            <div id="galleryModePill" class="mode-pill">Select pictures</div>
+        </div>
+
+        <div id="photoGrid" class="photo-grid"></div>
+        <div id="galleryError" class="error-text"></div>
+    </div>
+
+    <div class="bottom-bar">
+        <div class="bar-meta">
+            <span id="pickedCountText">0 selected</span>
+            <span id="galleryIdLabel" style="color:var(--ink-muted);">Gallery</span>
+        </div>
+        <div class="bar-actions">
+            <button type="button" class="btn-secondary" onclick="returnToIndexWithoutPicking()">Back</button>
+            <button type="button" class="btn-primary" onclick="confirmGallerySelection()">Continue</button>
+        </div>
+    </div>
 </div>
 
 <script>
-    const GITHUB_USERNAME = "gempluto";
-    const REPO_NAME = "my-project";
+    const GROQ_API_KEY = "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";
+    const GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-20b"];
+    const SINGLE_SELECTION_IDS = new Set(["1", "8"]);
 
-    let categoryKey = window.location.pathname.split('/').pop().replace('.html', '') || 'sugar_mommy';
-    let selectedPhotos = new Set();
+    // Replace or extend these photo lists with your own hosted URLs per connection ID
+    const GALLERY_CATALOG = {
+        "1": {
+            title: "Sugar Mommy / Daddy Gallery",
+            subtitle: "Choose 1 match picture to continue.",
+            photos: [
+                { id: "1", label: "Match 1", url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=75" },
+                { id: "2", label: "Match 2", url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=75" },
+                { id: "3", label: "Match 3", url: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=75" },
+                { id: "4", label: "Match 4", url: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=75" },
+                { id: "5", label: "Match 5", url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=75" },
+                { id: "6", label: "Match 6", url: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=75" }
+            ]
+        },
+        "2": {
+            title: "Hookup & Media Gallery",
+            subtitle: "Select one or more pictures, then tap Continue.",
+            photos: [
+                { id: "1", label: "Profile 1", url: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=600&q=75" },
+                { id: "2", label: "Profile 2", url: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=600&q=75" },
+                { id: "3", label: "Profile 3", url: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=75" },
+                { id: "4", label: "Profile 4", url: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=75" }
+            ]
+        },
+        "6": {
+            title: "Serious Relationship (Nigeria)",
+            subtitle: "Select one or more pictures, then tap Continue.",
+            photos: [
+                { id: "1", label: "Match 1", url: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=600&q=75" },
+                { id: "2", label: "Match 2", url: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=75" },
+                { id: "3", label: "Match 3", url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=75" },
+                { id: "4", label: "Match 4", url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=75" }
+            ]
+        },
+        "7": {
+            title: "Serious Relationship (Abroad)",
+            subtitle: "Select one or more pictures, then tap Continue.",
+            photos: [
+                { id: "1", label: "Match 1", url: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=75" },
+                { id: "2", label: "Match 2", url: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=75" },
+                { id: "3", label: "Match 3", url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=75" },
+                { id: "4", label: "Match 4", url: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=75" }
+            ]
+        },
+        "8": {
+            title: "Paid Chat Clients Gallery",
+            subtitle: "Choose 1 client picture to continue.",
+            photos: [
+                { id: "1", label: "Client 1", url: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=75" },
+                { id: "2", label: "Client 2", url: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=75" },
+                { id: "3", label: "Client 3", url: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=75" },
+                { id: "4", label: "Client 4", url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=75" }
+            ]
+        }
+    };
 
-    window.addEventListener('DOMContentLoaded', () => {
-        const catName = localStorage.getItem('selected_category_name') || categoryKey.replace('_', ' ').toUpperCase();
-        document.getElementById('pageTitle').innerText = catName;
-        loadGalleryPhotos();
-    });
-
-    async function loadGalleryPhotos() {
-        const grid = document.getElementById('galleryGrid');
-        grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#8696a0;'>Loading profiles...</p>";
+    function resolveActiveGalleryId() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("id") && GALLERY_CATALOG[params.get("id")]) return params.get("id");
+        const path = (window.location.pathname || "").toLowerCase();
+        if (path.includes("sugar_mommy")) return "1";
+        if (path.includes("media_exchange")) return "2";
+        if (path.includes("serious_ng")) return "6";
+        if (path.includes("serious_int")) return "7";
+        if (path.includes("paid_chat")) return "8";
 
         try {
-            const response = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/images/${categoryKey}`);
-            const files = await response.json();
+            const queue = JSON.parse(localStorage.getItem("cp_gallery_queue") || "[]");
+            const activeId = localStorage.getItem("cp_active_gallery_queue_id");
+            const match = queue.find(q => q.queueId === activeId) || queue.find(q => !q.completed);
+            if (match && GALLERY_CATALOG[String(match.id)]) return String(match.id);
+        } catch (_) {}
+        return "1";
+    }
 
-            if (!Array.isArray(files)) {
-                grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#8696a0;'>No profiles available yet.</p>";
-                return;
-            }
+    const activeGalleryId = resolveActiveGalleryId();
+    const activeGallery = GALLERY_CATALOG[activeGalleryId] || GALLERY_CATALOG["1"];
+    const isSingleSelect = SINGLE_SELECTION_IDS.has(activeGalleryId);
+    let selectedPhotoUrls = [];
 
-            const images = files.filter(f => f.name.match(/\.(jpg|jpeg|png|webp)$/i));
-            if (images.length === 0) {
-                grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#8696a0;'>No profiles uploaded yet.</p>";
-                return;
-            }
+    function fastProxyUrl(url) {
+        if (!url || url.startsWith("data:") || url.startsWith("blob:")) return url;
+        return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=480&q=72&output=webp`;
+    }
 
-            grid.innerHTML = '';
-            images.forEach((img) => {
-                grid.innerHTML += `
-                    <div class="profile-card" onclick="toggleSelect(this, '${img.download_url}')">
-                        <div class="checkmark">✓</div>
-                        <img src="${img.download_url}" alt="Match Profile">
-                    </div>
-                `;
+    // Standalone Narrator (matches index.html: direct click gesture, one-shot per gallery load, error recovery)
+    let narratorSpeaking = false;
+    let narratorToken = 0;
+    let galleryNarratedOnce = false;
+
+    let siriActive = false, aiMode = "idle", aiToken = 0, activeRecognizer = null, autoRelistenTimer = null;
+    const voiceHistory = [];
+
+    function getPreferredVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find(v => /natural|neural|google|samantha|aria|jenny|libby/i.test(v.name) && /^en/i.test(v.lang))
+            || voices.find(v => /^en/i.test(v.lang))
+            || null;
+    }
+
+    function sanitizeSpeechText(text) {
+        return String(text || "").replace(/[*_`#]+/g, " ").replace(/\s{2,}/g, " ").trim();
+    }
+
+    function stopNarratorOnly() {
+        narratorToken++;
+        narratorSpeaking = false;
+        if (!siriActive && aiMode === "idle" && "speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        syncTopAiUi();
+    }
+
+    function narrateGalleryOnce() {
+        if (galleryNarratedOnce || siriActive || aiMode !== "idle" || narratorSpeaking) return;
+        if (!("speechSynthesis" in window)) return;
+        galleryNarratedOnce = true;
+        const token = ++narratorToken;
+        narratorSpeaking = true;
+        syncTopAiUi();
+
+        const msg = isSingleSelect
+            ? `This is the ${activeGallery.title}. Tap one picture to choose your match, then tap Continue.`
+            : `This is the ${activeGallery.title}. Tap one or more pictures you like, then tap Continue.`;
+        const utter = new SpeechSynthesisUtterance(sanitizeSpeechText(msg));
+        const voice = getPreferredVoice();
+        if (voice) utter.voice = voice;
+        utter.rate = 0.98;
+        utter.pitch = 1.02;
+        utter.volume = 1;
+        utter.onend = () => { if (token === narratorToken) { narratorSpeaking = false; syncTopAiUi(); } };
+        utter.onerror = () => { if (token === narratorToken) { narratorSpeaking = false; galleryNarratedOnce = false; syncTopAiUi(); } };
+        try { window.speechSynthesis.speak(utter); } catch (_) { narratorSpeaking = false; galleryNarratedOnce = false; syncTopAiUi(); }
+    }
+
+    document.addEventListener("click", (e) => {
+        if (e && e.target && e.target.closest("#siriDock, #floatingAiBtn")) return;
+        if (siriActive || aiMode === "reading") { cancelSiriByTap(); return; }
+        narrateGalleryOnce();
+    }, true);
+
+    function clearAiTimers() { if (autoRelistenTimer) { clearTimeout(autoRelistenTimer); autoRelistenTimer = null; } }
+
+    function syncTopAiUi() {
+        const btn = document.getElementById("floatingAiBtn"), label = document.getElementById("floatingAiLabel");
+        const dock = document.getElementById("siriDock"), circle = document.getElementById("siriCircleBtn"), core = document.getElementById("siriCircleCore"), caption = document.getElementById("siriCaptionPill");
+        const speaking = aiMode === "reading" || narratorSpeaking;
+        btn.classList.toggle("speaking", speaking);
+        label.textContent = aiMode === "reading" ? "Stop Reading" : aiMode === "listening" ? "Listening..." : narratorSpeaking ? "Stop Reading" : "Ask a Question";
+        dock.classList.toggle("show", siriActive || aiMode === "reading");
+        circle.classList.toggle("listening", aiMode === "listening");
+        circle.classList.toggle("reading", aiMode === "reading");
+        core.textContent = aiMode === "reading" ? "VOX" : "MIC";
+        if (aiMode === "listening") caption.textContent = "I am listening...";
+    }
+
+    function cancelSiriByTap() {
+        siriActive = false; aiMode = "idle"; aiToken++; clearAiTimers();
+        if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+        narratorSpeaking = false;
+        syncTopAiUi();
+    }
+
+    function speakAiText(text, { showDock = false, keepListeningAfter = false } = {}) {
+        stopNarratorOnly();
+        aiToken++; clearAiTimers();
+        if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+        const token = ++aiToken, clean = sanitizeSpeechText(text);
+        if (!clean) { if (siriActive && keepListeningAfter) startListeningLoop(); else { aiMode = "idle"; syncTopAiUi(); } return; }
+        if (showDock) document.getElementById("siriCaptionPill").textContent = clean.length > 95 ? clean.slice(0, 92) + "..." : clean;
+        aiMode = "reading"; syncTopAiUi();
+        const utter = new SpeechSynthesisUtterance(clean);
+        const voice = getPreferredVoice();
+        if (voice) utter.voice = voice;
+        utter.rate = 0.98;
+        utter.pitch = 1.02;
+        const finish = () => {
+            if (token !== aiToken) return;
+            if (siriActive && keepListeningAfter) autoRelistenTimer = setTimeout(() => { if (token === aiToken && siriActive) startListeningLoop(); }, 220);
+            else { aiMode = "idle"; syncTopAiUi(); }
+        };
+        utter.onend = finish; utter.onerror = finish;
+        try { window.speechSynthesis.speak(utter); } catch (_) { finish(); }
+    }
+
+    function startListeningLoop() {
+        if (!siriActive) return;
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) { aiMode = "idle"; syncTopAiUi(); speakAiText("Voice recognition is not supported on this browser.", { showDock: true }); return; }
+        aiMode = "listening"; syncTopAiUi();
+        const rec = new SpeechRec(); activeRecognizer = rec; rec.lang = "en-NG"; rec.interimResults = false; rec.maxAlternatives = 1;
+        let handled = false;
+        rec.onresult = (ev) => {
+            const raw = (ev.results?.[0]?.[0]?.transcript || "").trim();
+            if (raw && !handled) { handled = true; activeRecognizer = null; document.getElementById("siriCaptionPill").textContent = raw; askGroqAssistant(raw); }
+        };
+        rec.onerror = () => { activeRecognizer = null; if (siriActive) autoRelistenTimer = setTimeout(() => { if (siriActive && aiMode !== "reading") startListeningLoop(); }, 650); };
+        rec.onend = () => { activeRecognizer = null; if (siriActive && !handled && aiMode !== "reading") autoRelistenTimer = setTimeout(() => { if (siriActive && aiMode !== "reading") startListeningLoop(); }, 550); };
+        try { rec.start(); } catch (_) {}
+    }
+
+    function handleTopAiButton() {
+        if (aiMode === "reading" || aiMode === "listening") { cancelSiriByTap(); return; }
+        if (narratorSpeaking) { stopNarratorOnly(); return; }
+        if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+        siriActive = true; syncTopAiUi();
+        speakAiText("How can I help you?", { showDock: true, keepListeningAfter: true });
+    }
+
+    async function callGroqWithModelFallback(messages) {
+        let lastErr = null;
+        for (const model of GROQ_MODELS) {
+            const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                method: "POST",
+                headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
+                body: JSON.stringify({ model, temperature: 0.3, max_tokens: 140, messages })
             });
-        } catch (err) {
-            grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#8696a0;'>Error loading photos.</p>";
+            if (res.ok) return res.json();
+            lastErr = new Error(`HTTP ${res.status}`);
+            if (res.status !== 404) break;
+        }
+        throw lastErr || new Error("Groq request failed");
+    }
+
+    async function askGroqAssistant(userQuestion) {
+        voiceHistory.push({ role: "user", text: userQuestion });
+        document.getElementById("siriCaptionPill").textContent = "Thinking...";
+        const systemPrompt = `You are a voice assistant inside ${activeGallery.title}. ${isSingleSelect ? "Only 1 picture can be selected." : "Multiple pictures can be selected."} Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_photo","index":0},{"type":"confirm_selection"},{"type":"back_to_connections"}]}`;
+        try {
+            const data = await callGroqWithModelFallback([
+                { role: "system", content: systemPrompt },
+                ...voiceHistory.slice(-6).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
+                { role: "user", content: userQuestion }
+            ]);
+            const raw = (data?.choices?.[0]?.message?.content || "").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+            let parsed = { reply: "Tap a picture and then tap Continue.", actions: [] };
+            try { parsed = JSON.parse(raw); } catch (_) {}
+            executeAiActions(parsed.actions || []);
+            const reply = sanitizeSpeechText(parsed.reply || "Updated.");
+            voiceHistory.push({ role: "ai", text: reply });
+            speakAiText(reply, { showDock: true, keepListeningAfter: siriActive });
+        } catch (_) {
+            speakAiText("Sorry, I missed that. Tap a picture and press Continue.", { showDock: true, keepListeningAfter: siriActive });
         }
     }
 
-    function toggleSelect(cardElement, url) {
-        if (selectedPhotos.has(url)) {
-            selectedPhotos.delete(url);
-            cardElement.classList.remove('selected');
+    function executeAiActions(actions) {
+        if (!Array.isArray(actions)) return;
+        actions.forEach(act => {
+            if (!act || !act.type) return;
+            if (act.type === "select_photo") {
+                const p = activeGallery.photos[Number(act.index || 0)];
+                if (p) togglePhoto(p.url);
+            } else if (act.type === "confirm_selection") {
+                cancelSiriByTap();
+                confirmGallerySelection();
+            } else if (act.type === "back_to_connections") {
+                cancelSiriByTap();
+                returnToIndexWithoutPicking();
+            }
+        });
+    }
+
+    function renderGallery() {
+        document.getElementById("galleryTitle").textContent = activeGallery.title;
+        document.getElementById("gallerySubtitle").textContent = activeGallery.subtitle;
+        document.getElementById("galleryModePill").textContent = isSingleSelect ? "Select 1 picture" : "Multi-select enabled";
+        document.getElementById("galleryIdLabel").textContent = `Gallery #${activeGalleryId}`;
+
+        const grid = document.getElementById("photoGrid");
+        grid.innerHTML = "";
+
+        activeGallery.photos.forEach((photo, idx) => {
+            const isSelected = selectedPhotoUrls.includes(photo.url);
+            const card = document.createElement("div");
+            card.className = "photo-card" + (isSelected ? " selected" : "");
+            card.onclick = () => togglePhoto(photo.url);
+
+            const img = document.createElement("img");
+            img.loading = "eager";
+            img.decoding = "async";
+            img.alt = photo.label || `Photo ${idx + 1}`;
+            img.src = fastProxyUrl(photo.url);
+            img.onerror = function() {
+                if (this.dataset.fallbackApplied) return;
+                this.dataset.fallbackApplied = "1";
+                this.src = photo.url;
+            };
+
+            const footer = document.createElement("div");
+            footer.className = "photo-card-footer";
+            footer.innerHTML = `<span>${photo.label || `Match ${idx + 1}`}</span><span class="check-badge">${isSelected ? "✓" : ""}</span>`;
+
+            card.appendChild(img);
+            card.appendChild(footer);
+            grid.appendChild(card);
+        });
+
+        document.getElementById("pickedCountText").textContent = `${selectedPhotoUrls.length} selected`;
+    }
+
+    function togglePhoto(url) {
+        const idx = selectedPhotoUrls.indexOf(url);
+        if (idx >= 0) {
+            selectedPhotoUrls.splice(idx, 1);
+        } else if (isSingleSelect) {
+            selectedPhotoUrls = [url];
         } else {
-            selectedPhotos.add(url);
-            cardElement.classList.add('selected');
+            selectedPhotoUrls.push(url);
         }
-
-        const count = selectedPhotos.size;
-        const btn = document.getElementById('sendBtn');
-        btn.innerText = `Send Selected Photos (${count})`;
-        btn.disabled = count === 0;
+        document.getElementById("galleryError").textContent = "";
+        renderGallery();
     }
 
-    function sendSelectedPhotos() {
-        if (selectedPhotos.size === 0) return;
-        localStorage.setItem('pending_match_images', JSON.stringify(Array.from(selectedPhotos)));
-        window.location.href = 'index.html?returned=gallery';
+    function confirmGallerySelection() {
+        if (!selectedPhotoUrls.length) {
+            document.getElementById("galleryError").textContent = "Please select at least one picture first.";
+            return;
+        }
+        cancelSiriByTap();
+        localStorage.setItem("pending_match_images", JSON.stringify(selectedPhotoUrls));
+        window.location.href = "index.html?returned=gallery";
     }
+
+    function returnToIndexWithoutPicking() {
+        cancelSiriByTap();
+        localStorage.setItem("pending_match_images", JSON.stringify([]));
+        window.location.href = "index.html?returned=gallery";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+        renderGallery();
+    });
 </script>
 </body>
 </html>
