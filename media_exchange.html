@@ -2,113 +2,681 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
     <title>Connection Platform - Match Gallery</title>
+
+    <!-- Mobile Config & Zoom Prevention -->
+    <script>
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
+            document.documentElement.classList.add('platform-ios');
+        } else if (/android/i.test(navigator.userAgent)) {
+            document.documentElement.classList.add('platform-android');
+        }
+        document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (e) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) e.preventDefault();
+            lastTouchEnd = now;
+        }, false);
+    </script>
+
     <style>
         :root {
-            --bg-color: #0b141a;
-            --card-bg: #202c33;
-            --accent-gold: #D4AF37;
-            --accent-gold-dark: #AA7C11;
-            --text-color: #e9edef;
-            --border-color: #2a3942;
+            --bg-sand: #e8e2d5;
+            --bg-card: #f3efe6;
+            --bg-card-alt: #ddd5c5;
+            --border-sand: #c9c0ae;
+            --ink-dark: #181817;
+            --ink-muted: #57534b;
+            --accent-green: #16a34a;
+            --accent-green-soft: rgba(22, 163, 74, 0.14);
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg-color); color: var(--text-color); padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 90px; }
-        header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1.5px solid var(--accent-gold); margin-bottom: 20px; }
-        h1 { font-size: 18px; color: var(--accent-gold); font-weight: 800; text-transform: uppercase; }
-        .nav-link { color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 700; }
+        body.platform-ios { --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif; }
+        body.platform-android { --font-family: Roboto, "Segoe UI", sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
+        html, body {
+            background: var(--bg-sand);
+            color: var(--ink-dark);
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+            padding-bottom: 136px;
+            touch-action: pan-y;
+            -webkit-text-size-adjust: 100%;
+            overscroll-behavior: none;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            padding-right: 56px;
+            padding-bottom: 14px;
+            border-bottom: 1.5px solid var(--border-sand);
+            margin-bottom: 14px;
+        }
+        .header-left { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+        h1 { font-size: 18px; font-weight: 800; line-height: 1.25; color: var(--ink-dark); }
+        .page-subtitle { font-size: 13.5px; color: var(--ink-muted); line-height: 1.4; }
+        .rule-banner {
+            background: var(--bg-card);
+            border: 1.5px solid var(--ink-dark);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: none;
+        }
+        .rule-banner.show { display: block; }
+
+        .floating-mic-btn {
+            position: fixed;
+            top: calc(12px + env(safe-area-inset-top, 0px));
+            right: 12px;
+            z-index: 1500;
+            width: 46px;
+            height: 46px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            color: var(--ink-dark);
+            border: 1.5px solid var(--ink-dark);
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(24, 24, 23, 0.18);
+        }
+        .floating-mic-btn.speaking { background: var(--ink-dark); color: #f7f4ed; }
+        .floating-mic-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
         .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
-        .profile-card { background: var(--card-bg); border-radius: 12px; overflow: hidden; border: 2px solid var(--border-color); cursor: pointer; position: relative; transition: border-color 0.2s; }
-        .profile-card.selected { border-color: var(--accent-gold); box-shadow: 0 0 12px rgba(212, 175, 55, 0.4); }
-        .profile-card img { width: 100%; height: 220px; object-fit: cover; background: #000000; display: block; }
-        .checkmark { position: absolute; top: 10px; right: 10px; background: var(--accent-gold); color: #000; width: 28px; height: 28px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+        .grid-container.single-locked .profile-card:not(.selected) {
+            filter: blur(4px) brightness(0.62);
+            opacity: 0.65;
+            transform: scale(0.98);
+            transition: filter 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+        }
+        .profile-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--border-sand);
+            cursor: pointer;
+            position: relative;
+        }
+        .profile-card.selected { border-color: var(--accent-green); background: var(--accent-green-soft); }
+        .profile-card img { width: 100%; height: 220px; object-fit: cover; background: var(--bg-card-alt); display: block; }
+        .checkmark {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent-green);
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
         .profile-card.selected .checkmark { display: flex; }
-        .floating-footer { position: fixed; bottom: 0; left: 0; width: 100%; background: #202c33; padding: 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: center; z-index: 1000; }
-        .send-btn { background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-dark) 100%); color: #000000; border: none; width: 100%; max-width: 480px; padding: 14px; border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3); }
+
+        .floating-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--bg-card);
+            padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+            border-top: 1px solid var(--border-sand);
+            display: flex;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .send-btn {
+            background: var(--ink-dark);
+            color: #f7f4ed;
+            border: none;
+            width: 100%;
+            max-width: 480px;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+        }
         .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .siri-dock {
+            position: fixed;
+            left: 14px;
+            right: 14px;
+            bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+            z-index: 2200;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .siri-dock.show { display: flex; }
+        .siri-caption-pill {
+            max-width: 94%;
+            background: rgba(24, 24, 23, 0.92);
+            color: #f7f4ed;
+            border-radius: 999px;
+            padding: 7px 15px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+        }
+        .siri-circle-btn {
+            pointer-events: auto;
+            position: relative;
+            width: 84px;
+            height: 84px;
+            border-radius: 999px;
+            border: 2px solid rgba(255,255,255,0.85);
+            background: #101010;
+            overflow: hidden;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .siri-circle-glow {
+            position: absolute;
+            inset: -12px;
+            border-radius: 999px;
+            background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ec4899, #f59e0b, #22c55e, #38bdf8);
+            filter: blur(7px);
+            animation: siriSpin 2.6s linear infinite;
+        }
+        .siri-circle-btn.listening .siri-circle-glow { animation: siriSpin 1.3s linear infinite, siriListenZoom 1.1s ease-in-out infinite alternate; }
+        .siri-circle-btn.reading .siri-circle-glow { animation: siriSpin 0.65s linear infinite, siriTalkZoom 0.45s ease-in-out infinite alternate, siriHueShift 2.2s linear infinite; }
+        .siri-circle-core {
+            position: relative;
+            z-index: 2;
+            width: 66px;
+            height: 66px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.94) 0%, #1d1b26 55%, #0d0d10 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 900;
+        }
+        .siri-circle-btn.reading .siri-circle-core { animation: siriCoreTalk 0.45s ease-in-out infinite alternate; }
+        @keyframes siriSpin { to { transform: rotate(360deg); } }
+        @keyframes siriListenZoom { 0% { transform: scale(0.96); } 100% { transform: scale(1.14); } }
+        @keyframes siriTalkZoom { 0% { transform: scale(0.9); } 100% { transform: scale(1.3); } }
+        @keyframes siriHueShift { 0% { filter: blur(7px) hue-rotate(0deg); } 100% { filter: blur(7px) hue-rotate(360deg); } }
+        @keyframes siriCoreTalk { 0% { transform: scale(0.94); } 100% { transform: scale(1.12); } }
+
+        .single-limit-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(24, 24, 23, 0.58);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .single-limit-modal.show { display: flex; }
+        .single-limit-card {
+            width: 100%;
+            max-width: 340px;
+            background: var(--bg-card);
+            color: var(--ink-dark);
+            border: 1.5px solid var(--ink-dark);
+            border-radius: 16px;
+            padding: 22px 18px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+        }
+        .single-limit-btn {
+            background: var(--ink-dark);
+            color: #f7f4ed;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
+    <button type="button" id="floatingAiBtn" class="floating-mic-btn" title="Ask a question" aria-label="Ask a question" onclick="handleTopAiButton()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+        </svg>
+    </button>
 
-<header>
-    <a href="index.html" class="nav-link">&larr; Back to Chat</a>
-    <h1 id="pageTitle">Match Gallery</h1>
-    <div></div>
-</header>
+    <header>
+        <div class="header-left">
+            <h1 id="pageTitle">Connection Platform</h1>
+            <p class="page-subtitle">Choose the picture of the person you are interested in, then tap Send Selected Photos.</p>
+        </div>
+    </header>
 
-<div class="grid-container" id="galleryGrid"></div>
+    <div id="singlePickBanner" class="rule-banner"></div>
+    <div class="grid-container" id="galleryGrid"></div>
 
-<div class="floating-footer">
-    <button class="send-btn" id="sendBtn" onclick="sendSelectedPhotos()" disabled>Select Photos to Send (0)</button>
-</div>
+    <div class="floating-footer">
+        <button class="send-btn" id="sendBtn" onclick="sendSelectedPhotos()" disabled>Select Photos to Send (0)</button>
+    </div>
 
-<script>
-    const GITHUB_USERNAME = "gempluto";
-    const REPO_NAME = "my-project";
+    <div id="siriDock" class="siri-dock" aria-live="polite">
+        <div id="siriCaptionPill" class="siri-caption-pill">How can I help you?</div>
+        <button type="button" id="siriCircleBtn" class="siri-circle-btn listening" onclick="cancelSiriByTap()">
+            <span class="siri-circle-glow"></span>
+            <span id="siriCircleCore" class="siri-circle-core">MIC</span>
+        </button>
+    </div>
 
-    let categoryKey = window.location.pathname.split('/').pop().replace('.html', '') || 'sugar_mommy';
-    let selectedPhotos = new Set();
+    <div id="singleLimitModal" class="single-limit-modal" onclick="closeSingleLimitModal()">
+        <div class="single-limit-card" onclick="event.stopPropagation()">
+            <div style="font-size:17px;font-weight:900;">One Picture Limit</div>
+            <div style="font-size:14px;line-height:1.45;color:#3f3b34;">You can't select more than one connection, you can only select one picture.</div>
+            <button type="button" class="single-limit-btn" onclick="closeSingleLimitModal()">OK</button>
+        </div>
+    </div>
 
-    window.addEventListener('DOMContentLoaded', () => {
-        const catName = localStorage.getItem('selected_category_name') || categoryKey.replace('_', ' ').toUpperCase();
-        document.getElementById('pageTitle').innerText = catName;
-        loadGalleryPhotos();
-    });
+    <script>
+        const GITHUB_USERNAME = "gempluto";
+        const REPO_NAME = "my-project";
+        const GROQ_API_KEY = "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";
+        const GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-20b"];
 
-    async function loadGalleryPhotos() {
-        const grid = document.getElementById('galleryGrid');
-        grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#8696a0;'>Loading profiles...</p>";
+        const PLATFORM_AI_SYSTEM_PROMPT = `You are the built-in voice assistant for Connection Platform. Speak naturally, warmly, and fluently like a real human—never robotic, scripted, or stiff. Keep answers concise (1 to 3 short sentences) and avoid markdown.
 
-        try {
-            const response = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/images/${categoryKey}`);
-            const files = await response.json();
+PLATFORM FACTS:
+- Connection 1 (Sugar mommy or Sugar daddy): single selection, 1 photo max, membership ₦2,000, fee range ₦4,500–₦20,000, WhatsApp routing +2349059296020.
+- Connection 2 (Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits): multiple photos allowed, membership ₦1,000, fee ₦3,000, release tiers after verification.
+- Connection 6 (Serious relationship in Nigeria): multiple photos allowed, membership ₦1,000, fee ₦4,000, release tiers after verification.
+- Connection 7 (Serious relationship outside Nigeria): multiple photos allowed, membership ₦5,000, fee ₦4,000, release tiers after verification.
+- Connection 8 (Get paid for chatting with rich people abroad): single selection, 1 photo max, membership ₦5,000, fee range $5–$40 in Naira at ₦1,600/$1, WhatsApp routing +2349059296020.
+- Membership ID is 444808. Payments use Paystack bank transfer.
 
-            if (!Array.isArray(files)) {
-                grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#8696a0;'>No profiles available yet.</p>";
+RULES:
+1. Always use the LIVE SCREEN SNAPSHOT provided with the user's message to answer questions about what is on the screen, prices, membership fees, or read-aloud requests.
+2. Greet and converse naturally like a human. If asked "will I be connected?", answer reassuringly and naturally.
+3. Never describe, preview, or spoil what is on upcoming screens.
+4. If asked about any other or future payments, say: "Please, let's finish with this your connection before moving to the next connection."
+5. If asked personal or unnecessary questions, say: "No, I can't do that."`;
+
+        const ROUTE_CONFIG = {
+            sugar_mommy: { label: "Sugar mommy or Sugar daddy", singlePhoto: true },
+            media_exchange: { label: "Hookup, short time girls, Sex video call and friends with benefits", singlePhoto: false },
+            serious_ng: { label: "Serious relationship in Nigeria", singlePhoto: false },
+            serious_int: { label: "Serious relationship outside Nigeria", singlePhoto: false },
+            paid_chat: { label: "Get paid for chatting with rich people abroad", singlePhoto: true }
+        };
+
+        const SINGLE_LIMIT_POPUP_TEXT = "You can't select more than one connection, you can only select one picture.";
+        let folderKey = "sugar_mommy";
+        let pageLabel = ROUTE_CONFIG.sugar_mommy.label;
+        let maxPhotos = 1;
+        let selectedPhotos = new Set();
+
+        let siriActive = false, aiMode = "idle", aiToken = 0, activeRecognizer = null, autoRelistenTimer = null;
+        const galleryHistory = [];
+
+        function getGalleryStorageKey() { return `cp_gallery_selected_${folderKey}`; }
+        function getGalleryScrollKey() { return `cp_gallery_scroll_${folderKey}`; }
+
+        function persistGallerySelection() {
+            const arr = maxPhotos ? Array.from(selectedPhotos).slice(0, 1) : Array.from(selectedPhotos);
+            try { localStorage.setItem(getGalleryStorageKey(), JSON.stringify(arr)); } catch (_) {}
+        }
+
+        function restoreGallerySelection() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(getGalleryStorageKey()) || "[]");
+                if (Array.isArray(saved)) {
+                    selectedPhotos = new Set(maxPhotos ? saved.slice(0, 1) : saved);
+                }
+            } catch (_) {}
+        }
+
+        function getVisibleGallerySnapshot() {
+            const headerText = String(document.querySelector("header")?.innerText || "").replace(/\s+/g, " ").trim();
+            const bannerText = String(document.getElementById("singlePickBanner")?.innerText || "").replace(/\s+/g, " ").trim();
+            const footerText = String(document.getElementById("sendBtn")?.innerText || "").trim();
+            return {
+                gallery: pageLabel,
+                folderKey,
+                singlePhotoOnly: maxPhotos === 1,
+                selectedCount: selectedPhotos.size,
+                visibleText: `${headerText} ${bannerText} ${footerText}`.trim()
+            };
+        }
+
+        function getPreferredVoice() {
+            if (!("speechSynthesis" in window)) return null;
+            const v = window.speechSynthesis.getVoices() || [];
+            return v.find(x => /natural|neural|google|samantha|aria|jenny|libby/i.test(x.name) && /^en/i.test(x.lang))
+                || v.find(x => /^en/i.test(x.lang))
+                || null;
+        }
+
+        function sanitizeSpeech(text) {
+            return String(text || "").replace(/₦\s*([0-9,]+)/g, (_, n) => `${n.replace(/,/g, "")} Naira`).trim();
+        }
+
+        function detectRouteAutomatically() {
+            const fileKey = window.location.pathname.split("/").pop().replace(".html", "");
+            const params = new URLSearchParams(window.location.search);
+            let queueKey = "";
+            try {
+                const queue = JSON.parse(localStorage.getItem("cp_gallery_queue") || "[]");
+                const activeId = localStorage.getItem("cp_active_gallery_queue_id");
+                const active = queue.find(q => q.queueId === activeId);
+                if (active && active.page) queueKey = String(active.page).replace(".html", "");
+            } catch (_) {}
+            const detected = ROUTE_CONFIG[fileKey] ? fileKey
+                : ROUTE_CONFIG[params.get("cat") || ""] ? params.get("cat")
+                : ROUTE_CONFIG[queueKey] ? queueKey
+                : "sugar_mommy";
+            folderKey = detected;
+            const cfg = ROUTE_CONFIG[detected];
+            pageLabel = localStorage.getItem("selected_category_name") || cfg.label;
+            maxPhotos = cfg.singlePhoto ? 1 : 0;
+            document.title = pageLabel;
+            document.getElementById("pageTitle").innerText = pageLabel;
+            if (maxPhotos === 1) {
+                const b = document.getElementById("singlePickBanner");
+                b.textContent = SINGLE_LIMIT_POPUP_TEXT;
+                b.classList.add("show");
+            }
+            restoreGallerySelection();
+            updateSendButtonUi();
+        }
+
+        function toLowDataImageUrl(u) {
+            return u ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=420&q=55&output=webp` : "";
+        }
+
+        function clearAiTimers() {
+            if (autoRelistenTimer) { clearTimeout(autoRelistenTimer); autoRelistenTimer = null; }
+        }
+
+        function syncTopAiUi() {
+            const b = document.getElementById("floatingAiBtn");
+            const d = document.getElementById("siriDock");
+            const c = document.getElementById("siriCircleBtn");
+            const o = document.getElementById("siriCircleCore");
+            const p = document.getElementById("siriCaptionPill");
+            b.classList.toggle("speaking", aiMode === "reading");
+            d.classList.toggle("show", siriActive || aiMode === "reading");
+            c.classList.toggle("listening", aiMode === "listening");
+            c.classList.toggle("reading", aiMode === "reading");
+            o.textContent = aiMode === "reading" ? "VOX" : "MIC";
+            if (aiMode === "listening") p.textContent = "I am listening...";
+        }
+
+        function cancelSiriByTap() {
+            siriActive = false;
+            aiMode = "idle";
+            aiToken++;
+            clearAiTimers();
+            if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
+            if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+            syncTopAiUi();
+        }
+
+        document.addEventListener("pointerdown", (e) => {
+            if (!siriActive && aiMode === "idle") return;
+            const target = e.target;
+            if (target && target.closest && target.closest("#floatingAiBtn, #siriDock, #singleLimitModal")) return;
+            cancelSiriByTap();
+        }, true);
+
+        function speakAiText(text, { showDock = false, keepListeningAfter = false } = {}) {
+            aiToken++;
+            clearAiTimers();
+            if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
+            if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+            const tok = ++aiToken;
+            const clean = sanitizeSpeech(text);
+            if (!clean) {
+                if (siriActive && keepListeningAfter) startListeningLoop();
+                else { aiMode = "idle"; syncTopAiUi(); }
+                return;
+            }
+            if (showDock) document.getElementById("siriCaptionPill").textContent = clean.length > 95 ? clean.slice(0, 92) + "..." : clean;
+            aiMode = "reading";
+            syncTopAiUi();
+            if (!("speechSynthesis" in window)) {
+                if (siriActive && keepListeningAfter) startListeningLoop();
+                else { aiMode = "idle"; syncTopAiUi(); }
+                return;
+            }
+            const utter = new SpeechSynthesisUtterance(clean);
+            const pref = getPreferredVoice();
+            if (pref) utter.voice = pref;
+            utter.rate = 0.98;
+            utter.pitch = 1.02;
+            const finish = () => {
+                if (tok !== aiToken) return;
+                if (siriActive && keepListeningAfter) autoRelistenTimer = setTimeout(() => { if (tok === aiToken && siriActive) startListeningLoop(); }, 220);
+                else { aiMode = "idle"; syncTopAiUi(); }
+            };
+            utter.onend = finish;
+            utter.onerror = finish;
+            try { window.speechSynthesis.speak(utter); } catch (_) { finish(); }
+        }
+
+        function startListeningLoop() {
+            if (!siriActive) return;
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) { aiMode = "idle"; syncTopAiUi(); return; }
+            if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
+            aiMode = "listening";
+            syncTopAiUi();
+            const r = new SR();
+            activeRecognizer = r;
+            r.lang = "en-NG";
+            r.interimResults = false;
+            let hit = false;
+            r.onresult = e => {
+                const t = (e.results?.[0]?.[0]?.transcript || "").trim();
+                if (t && !hit) {
+                    hit = true;
+                    activeRecognizer = null;
+                    document.getElementById("siriCaptionPill").textContent = t;
+                    askGroq(t);
+                }
+            };
+            r.onerror = () => { activeRecognizer = null; if (siriActive) autoRelistenTimer = setTimeout(() => { if (siriActive && aiMode !== "reading") startListeningLoop(); }, 650); };
+            r.onend = () => { activeRecognizer = null; if (siriActive && !hit && aiMode !== "reading") autoRelistenTimer = setTimeout(() => { if (siriActive && aiMode !== "reading") startListeningLoop(); }, 550); };
+            try { r.start(); } catch (_) {}
+        }
+
+        function handleTopAiButton() {
+            if (aiMode === "reading" || aiMode === "listening") { cancelSiriByTap(); return; }
+            if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+            siriActive = true;
+            syncTopAiUi();
+            speakAiText("Hey, how can I help you?", { showDock: true, keepListeningAfter: true });
+        }
+
+        function isPersonalOrUnnecessaryQuestion(q) {
+            return /\b(your age|where do you live|your real name|are you married|do you have a boyfriend|do you have a girlfriend|your phone number|your address|who made you personally|your bank|your password|private life)\b/i.test(q);
+        }
+
+        function isFuturePaymentQuestion(q) {
+            return /\b(other payment|another payment|extra payment|more payment|hidden fee|any other fee|after this payment|pay again)\b/i.test(q);
+        }
+
+        function buildGalleryFallbackReply(q) {
+            const t = String(q || "").toLowerCase();
+            if (isPersonalOrUnnecessaryQuestion(t)) return "No, I can't do that.";
+            if (isFuturePaymentQuestion(t)) return "Please, let's finish with this your connection before moving to the next connection.";
+            if (/read (this|the|what is on the)?\s*screen|what('s| is) showing/i.test(t)) {
+                return `${pageLabel}. ${maxPhotos === 1 ? "Select 1 picture." : "Select your pictures."} ${document.getElementById("sendBtn")?.innerText || ""}`;
+            }
+            if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/i.test(t)) {
+                return "Hey! Take your time picking your match here.";
+            }
+            if (/will i be connected|can i get connected/i.test(t)) {
+                return "Yes, once you send your selection and finish your current step, we match you on Connection Platform.";
+            }
+            return maxPhotos === 1
+                ? "Pick one picture you like here, then tap Send Selected Photos."
+                : "Pick the pictures you like here, then tap Send Selected Photos.";
+        }
+
+        async function askGroq(q) {
+            galleryHistory.push({ role: "user", text: q });
+            document.getElementById("siriCaptionPill").textContent = "Thinking...";
+
+            if (isPersonalOrUnnecessaryQuestion(q)) {
+                const refusal = "No, I can't do that.";
+                galleryHistory.push({ role: "ai", text: refusal });
+                speakAiText(refusal, { showDock: true, keepListeningAfter: siriActive });
+                return;
+            }
+            if (isFuturePaymentQuestion(q)) {
+                const holdReply = "Please, let's finish with this your connection before moving to the next connection.";
+                galleryHistory.push({ role: "ai", text: holdReply });
+                speakAiText(holdReply, { showDock: true, keepListeningAfter: siriActive });
                 return;
             }
 
-            const images = files.filter(f => f.name.match(/\.(jpg|jpeg|png|webp)$/i));
-            if (images.length === 0) {
-                grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#8696a0;'>No profiles uploaded yet.</p>";
-                return;
+            const snapshot = getVisibleGallerySnapshot();
+            try {
+                for (const m of GROQ_MODELS) {
+                    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                        method: "POST",
+                        headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            model: m,
+                            temperature: 0.45,
+                            max_tokens: 160,
+                            messages: [
+                                { role: "system", content: PLATFORM_AI_SYSTEM_PROMPT },
+                                ...galleryHistory.slice(-6).map(x => ({ role: x.role === "ai" ? "assistant" : "user", content: x.text })),
+                                { role: "user", content: `LIVE SCREEN SNAPSHOT: ${JSON.stringify(snapshot)}\nUser says: ${q}` }
+                            ]
+                        })
+                    });
+                    if (r.ok) {
+                        const d = await r.json();
+                        const raw = (d?.choices?.[0]?.message?.content || "").trim();
+                        let reply = raw;
+                        try { const parsed = JSON.parse(raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "")); if (parsed && parsed.reply) reply = parsed.reply; } catch (_) {}
+                        reply = String(reply || "").trim() || buildGalleryFallbackReply(q);
+                        galleryHistory.push({ role: "ai", text: reply });
+                        speakAiText(reply, { showDock: true, keepListeningAfter: siriActive });
+                        return;
+                    }
+                }
+            } catch (_) {}
+            const fallback = buildGalleryFallbackReply(q);
+            galleryHistory.push({ role: "ai", text: fallback });
+            speakAiText(fallback, { showDock: true, keepListeningAfter: siriActive });
+        }
+
+        window.addEventListener("scroll", () => {
+            try { localStorage.setItem(getGalleryScrollKey(), String(window.scrollY || 0)); } catch (_) {}
+        }, { passive: true });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
             }
+            detectRouteAutomatically();
+            loadPhotos();
+        });
 
-            grid.innerHTML = '';
-            images.forEach((img) => {
-                grid.innerHTML += `
-                    <div class="profile-card" onclick="toggleSelect(this, '${img.download_url}')">
-                        <div class="checkmark">✓</div>
-                        <img src="${img.download_url}" alt="Match Profile">
-                    </div>
-                `;
-            });
-        } catch (err) {
-            grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#8696a0;'>Error loading photos.</p>";
-        }
-    }
+        function showSingleLimitModal() { const m = document.getElementById("singleLimitModal"); if (m) m.classList.add("show"); }
+        function closeSingleLimitModal() { const m = document.getElementById("singleLimitModal"); if (m) m.classList.remove("show"); }
+        function syncSinglePhotoBlurState() { const g = document.getElementById("galleryGrid"); if (!g) return; g.classList.toggle("single-locked", maxPhotos === 1 && selectedPhotos.size >= 1); }
 
-    function toggleSelect(cardElement, url) {
-        if (selectedPhotos.has(url)) {
-            selectedPhotos.delete(url);
-            cardElement.classList.remove('selected');
-        } else {
-            selectedPhotos.add(url);
-            cardElement.classList.add('selected');
+        function updateSendButtonUi() {
+            syncSinglePhotoBlurState();
+            const n = selectedPhotos.size;
+            const btn = document.getElementById("sendBtn");
+            btn.innerText = `Send Selected Photos (${n})`;
+            btn.disabled = n === 0;
         }
 
-        const count = selectedPhotos.size;
-        const btn = document.getElementById('sendBtn');
-        btn.innerText = `Send Selected Photos (${count})`;
-        btn.disabled = count === 0;
-    }
+        async function loadPhotos() {
+            const g = document.getElementById("galleryGrid");
+            g.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>Loading profiles...</p>";
+            try {
+                const r = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/images/${folderKey}`);
+                const files = await r.json();
+                const imgs = Array.isArray(files) ? files.filter(f => /\.(jpg|jpeg|png|webp)$/i.test(f.name)) : [];
+                if (!imgs.length) {
+                    g.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>No profiles available yet.</p>";
+                    return;
+                }
+                g.innerHTML = "";
+                imgs.forEach(img => {
+                    const card = document.createElement("div");
+                    card.className = "profile-card" + (selectedPhotos.has(img.download_url) ? " selected" : "");
+                    card.onclick = () => toggleSelect(card, img.download_url);
+                    const chk = document.createElement("div");
+                    chk.className = "checkmark";
+                    chk.textContent = "✓";
+                    const el = document.createElement("img");
+                    el.loading = "lazy";
+                    el.decoding = "async";
+                    el.src = toLowDataImageUrl(img.download_url);
+                    el.onerror = () => { if (el.src !== img.download_url) el.src = img.download_url; };
+                    card.append(chk, el);
+                    g.appendChild(card);
+                });
+                updateSendButtonUi();
+                const savedScroll = Number(localStorage.getItem(getGalleryScrollKey()) || "0");
+                if (savedScroll > 0) requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+            } catch (_) {
+                g.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>Error loading photos.</p>";
+            }
+        }
 
-    function sendSelectedPhotos() {
-        if (selectedPhotos.size === 0) return;
-        localStorage.setItem('pending_match_images', JSON.stringify(Array.from(selectedPhotos)));
-        window.location.href = 'index.html?returned=gallery';
-    }
-</script>
+        function toggleSelect(card, url) {
+            if (selectedPhotos.has(url)) {
+                selectedPhotos.delete(url);
+                card.classList.remove("selected");
+            } else {
+                if (maxPhotos && selectedPhotos.size >= maxPhotos) {
+                    const b = document.getElementById("singlePickBanner");
+                    if (b) { b.textContent = SINGLE_LIMIT_POPUP_TEXT; b.classList.add("show"); }
+                    showSingleLimitModal();
+                    return;
+                }
+                selectedPhotos.add(url);
+                card.classList.add("selected");
+            }
+            persistGallerySelection();
+            updateSendButtonUi();
+        }
+
+        function sendSelectedPhotos() {
+            if (!selectedPhotos.size) return;
+            const list = maxPhotos ? [Array.from(selectedPhotos)[0]] : Array.from(selectedPhotos);
+            localStorage.setItem("pending_match_images", JSON.stringify(list));
+            localStorage.removeItem(getGalleryStorageKey());
+            localStorage.removeItem(getGalleryScrollKey());
+            window.location.href = "index.html?returned=gallery";
+        }
+    </script>
 </body>
 </html>
