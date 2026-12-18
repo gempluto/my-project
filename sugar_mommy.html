@@ -21,17 +21,17 @@
         html, body { width: 100%; height: 100%; background: var(--bg-sand); color: var(--ink-dark); overflow: hidden; overscroll-behavior: none; }
         body { padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 136px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
-        header { display: flex; justify-content: center; align-items: flex-start; gap: 10px; padding: 6px 96px 14px 8px; border-bottom: 1.5px solid var(--border-sand); margin-bottom: 12px; text-align: center; }
+        header { display: flex; justify-content: center; align-items: flex-start; gap: 10px; padding: 6px 58px 14px 8px; border-bottom: 1.5px solid var(--border-sand); margin-bottom: 12px; text-align: center; }
         .header-left { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
         h1 { font-size: 18px; color: var(--ink-dark); font-weight: 800; line-height: 1.25; text-transform: uppercase; }
         .page-subtitle { font-size: 13.5px; color: var(--ink-muted); line-height: 1.4; }
         .rule-banner { background: var(--bg-card); border: 1.5px solid var(--ink-dark); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; display: none; text-align: center; }
         .rule-banner.show { display: block; }
 
-        .floating-ai-wrap { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 1500; display: inline-flex; align-items: center; gap: 6px; }
-        .floating-ai-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(243, 239, 230, 0.96); color: var(--ink-dark); border: 1.5px solid var(--ink-dark); border-radius: 999px; padding: 8px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(24, 24, 23, 0.16); }
+        /* Compact circular mic button only (no text overlap) */
+        .floating-ai-btn { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 1500; width: 44px; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--bg-card); color: var(--ink-dark); border: 1.5px solid var(--ink-dark); cursor: pointer; box-shadow: 0 4px 14px rgba(24, 24, 23, 0.18); }
         .floating-ai-btn.speaking { background: var(--ink-dark); color: #f7f4ed; }
-        .floating-ai-btn svg { width: 15px; height: 15px; fill: currentColor; }
+        .floating-ai-btn svg { width: 19px; height: 19px; fill: currentColor; }
 
         .siri-dock { position: fixed; left: 14px; right: 14px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 2200; display: none; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
         .siri-dock.show { display: flex; }
@@ -50,14 +50,14 @@
 
         .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 13px; }
         .grid-container.single-locked .profile-card:not(.selected) { filter: blur(4px) brightness(0.62); opacity: 0.65; transform: scale(0.98); transition: filter 0.2s ease, opacity 0.2s ease, transform 0.2s ease; }
-        .profile-card { background: var(--bg-card); border-radius: 12px; overflow: hidden; border: 2px solid var(--border-sand); cursor: pointer; position: relative; transition: border-color 0.15s, box-shadow 0.15s; }
+        .profile-card { background: var(--bg-card); border-radius: 12px; overflow: hidden; border: 2px solid var(--border-sand); cursor: pointer; position: relative; }
         .profile-card.selected { border-color: var(--accent-green); background: var(--accent-green-soft); box-shadow: 0 0 0 2px var(--accent-green-soft); }
         .profile-card img { width: 100%; height: 220px; object-fit: cover; background: var(--bg-card-alt); display: block; }
-        .checkmark { position: absolute; top: 10px; right: 10px; background: var(--accent-green); color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+        .checkmark { position: absolute; top: 10px; right: 10px; background: var(--accent-green); color: #ffffff; width: 28px; height: 28px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
         .profile-card.selected .checkmark { display: flex; }
         .status-msg { grid-column: 1 / -1; text-align: center; color: var(--ink-muted); font-weight: 600; padding: 18px 8px; }
 
-        .floating-footer { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(232, 226, 213, 0.96); backdrop-filter: blur(8px); padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border-sand); display: flex; justify-content: center; z-index: 1000; }
+        .floating-footer { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(232, 226, 213, 0.96); backdrop-filter: blur(8px); padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)) 16px; border-top: 1px solid var(--border-sand); display: flex; justify-content: center; z-index: 1000; }
         .send-btn { background: var(--ink-dark); color: #f7f4ed; border: none; width: 100%; max-width: 480px; padding: 14px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; text-transform: uppercase; }
         .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -69,14 +69,11 @@
 </head>
 <body>
 
-<div class="floating-ai-wrap">
-    <button type="button" id="floatingAiBtn" class="floating-ai-btn" onclick="handleTopAiButton()">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
-        </svg>
-        <span id="floatingAiLabel">Ask a Question</span>
-    </button>
-</div>
+<button type="button" id="floatingAiBtn" class="floating-ai-btn" aria-label="Voice Assistant" title="Voice Assistant" onclick="handleTopAiButton()">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+    </svg>
+</button>
 
 <header>
     <div class="header-left">
@@ -123,11 +120,11 @@
     };
 
     const CONNECTION_AI_INSTRUCTIONS = {
-        sugar_mommy: "You are inside the Sugar Mommy or Sugar Daddy gallery. Only 1 picture may be selected. Explain that users must pick 1 match picture before continuing, membership fee is ₦2,000, connection fee options range from ₦4,500 to ₦20,000, and WhatsApp routing uses +2349059296020 after verification.",
-        media_exchange: "You are inside the Hookup, Short Time, Sex Video Call, Fucking Mate, and Friends With Benefits gallery. Multiple pictures may be selected. Membership fee is ₦1,000, connection fee is ₦3,000, and a release/protection tier applies after approval.",
-        serious_ng: "You are inside the Serious Relationship in Nigeria gallery. Multiple pictures may be selected. Membership fee is ₦1,000, connection fee is ₦4,000, and a release/protection tier applies after approval.",
-        serious_int: "You are inside the Serious Relationship Outside Nigeria gallery. Multiple pictures may be selected. Membership fee is ₦5,000, connection fee is ₦4,000, and a release/protection tier applies after approval.",
-        paid_chat: "You are inside the Paid Chat with Rich People Abroad gallery. Only 1 picture may be selected. Membership fee is ₦5,000, client rates are $5 to $40 converted to Naira at ₦1,600 per USD, and WhatsApp routing uses +2349059296020 after verification."
+        sugar_mommy: "You are inside the Sugar Mommy or Sugar Daddy gallery. Only 1 picture may be selected. Membership fee is ₦2,000, connection fee options range from ₦4,500 to ₦20,000, and WhatsApp routing uses +2349059296020 after verification.",
+        media_exchange: "You are inside the Hookup, Short Time, Sex Video Call, Fucking Mate, and Friends With Benefits gallery. Multiple pictures may be selected. Membership fee is ₦1,000, connection fee is ₦3,000.",
+        serious_ng: "You are inside the Serious Relationship in Nigeria gallery. Multiple pictures may be selected. Membership fee is ₦1,000, connection fee is ₦4,000.",
+        serious_int: "You are inside the Serious Relationship Outside Nigeria gallery. Multiple pictures may be selected. Membership fee is ₦5,000, connection fee is ₦4,000.",
+        paid_chat: "You are inside the Paid Chat with Rich People Abroad gallery. Only 1 picture may be selected. Membership fee is ₦5,000, client rates are $5 to $40 at ₦1,600 per USD."
     };
 
     const SINGLE_LIMIT_POPUP_TEXT = "You can't select more than one connection, you can only select one picture.";
@@ -160,13 +157,7 @@
         } catch (_) {}
 
         const catParam = params.get("cat") || params.get("category") || "";
-        const detected = ROUTE_CONFIG[fileKey]
-            ? fileKey
-            : ROUTE_CONFIG[catParam]
-                ? catParam
-                : ROUTE_CONFIG[queueKey]
-                    ? queueKey
-                    : "sugar_mommy";
+        const detected = ROUTE_CONFIG[fileKey] ? fileKey : ROUTE_CONFIG[catParam] ? catParam : ROUTE_CONFIG[queueKey] ? queueKey : "sugar_mommy";
 
         folderKey = detected;
         pageLabel = localStorage.getItem("selected_category_name") || ROUTE_CONFIG[detected].label;
@@ -181,20 +172,12 @@
         }
     }
 
-    function showSingleLimitModal() {
-        const m = document.getElementById("singleLimitModal");
-        if (m) m.classList.add("show");
-    }
-
-    function closeSingleLimitModal() {
-        const m = document.getElementById("singleLimitModal");
-        if (m) m.classList.remove("show");
-    }
+    function showSingleLimitModal() { document.getElementById("singleLimitModal")?.classList.add("show"); }
+    function closeSingleLimitModal() { document.getElementById("singleLimitModal")?.classList.remove("show"); }
 
     function syncSinglePhotoBlurState() {
         const g = document.getElementById("galleryGrid");
-        if (!g) return;
-        g.classList.toggle("single-locked", maxPhotos === 1 && selectedPhotos.size >= 1);
+        if (g) g.classList.toggle("single-locked", maxPhotos === 1 && selectedPhotos.size >= 1);
     }
 
     function syncCardsUi() {
@@ -217,17 +200,13 @@
             let imgs = [];
             try {
                 const cached = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
-                if (cached && Array.isArray(cached.urls) && (Date.now() - cached.ts) < 300000) {
-                    imgs = cached.urls;
-                }
+                if (cached && Array.isArray(cached.urls) && (Date.now() - cached.ts) < 300000) imgs = cached.urls;
             } catch (_) {}
 
             if (!imgs.length) {
                 const r = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/images/${folderKey}`);
                 const files = await r.json();
-                imgs = Array.isArray(files)
-                    ? files.filter(f => f.name && /\.(jpg|jpeg|png|webp)$/i.test(f.name)).map(f => f.download_url)
-                    : [];
+                imgs = Array.isArray(files) ? files.filter(f => f.name && /\.(jpg|jpeg|png|webp)$/i.test(f.name)).map(f => f.download_url) : [];
                 try { sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), urls: imgs })); } catch (_) {}
             }
 
@@ -254,9 +233,7 @@
                 el.fetchPriority = idx < 4 ? "high" : "auto";
                 el.alt = "Match Profile";
                 el.src = toLowDataImageUrl(url);
-                el.onerror = () => {
-                    if (el.src !== url) el.src = url;
-                };
+                el.onerror = () => { if (el.src !== url) el.src = url; };
 
                 card.append(chk, el);
                 g.appendChild(card);
@@ -273,10 +250,7 @@
         } else {
             if (maxPhotos && selectedPhotos.size >= maxPhotos) {
                 const b = document.getElementById("singlePickBanner");
-                if (b) {
-                    b.textContent = SINGLE_LIMIT_POPUP_TEXT;
-                    b.classList.add("show");
-                }
+                if (b) { b.textContent = SINGLE_LIMIT_POPUP_TEXT; b.classList.add("show"); }
                 showSingleLimitModal();
                 return;
             }
@@ -298,7 +272,7 @@
         window.location.href = "index.html?returned=gallery";
     }
 
-    // On-demand AI assistant only (zero automatic narration)
+    // Fluent AI Assistant (plain-text tolerant + local fallback)
     let siriActive = false, aiMode = "idle", aiToken = 0, activeRecognizer = null, autoRelistenTimer = null;
     const voiceHistory = [];
 
@@ -306,31 +280,22 @@
         if (!("speechSynthesis" in window)) return null;
         const v = window.speechSynthesis.getVoices() || [];
         return v.find(x => /natural|neural|google|samantha|aria|jenny|libby/i.test(x.name) && /^en/i.test(x.lang))
-            || v.find(x => /^en/i.test(x.lang))
-            || null;
+            || v.find(x => /^en/i.test(x.lang)) || null;
     }
 
     function sanitizeSpeechText(text) {
-        return String(text || "")
-            .replace(/₦\s*([0-9,]+)/g, (_, n) => `${n.replace(/,/g, "")} Naira`)
-            .replace(/[*_`#]+/g, " ")
-            .replace(/\s{2,}/g, " ")
-            .trim();
+        return String(text || "").replace(/₦\s*([0-9,]+)/g, (_, n) => `${n.replace(/,/g, "")} Naira`).replace(/[*_`#]+/g, " ").replace(/\s{2,}/g, " ").trim();
     }
 
-    function clearAiTimers() {
-        if (autoRelistenTimer) { clearTimeout(autoRelistenTimer); autoRelistenTimer = null; }
-    }
+    function clearAiTimers() { if (autoRelistenTimer) { clearTimeout(autoRelistenTimer); autoRelistenTimer = null; } }
 
     function syncTopAiUi() {
         const b = document.getElementById("floatingAiBtn");
-        const l = document.getElementById("floatingAiLabel");
         const d = document.getElementById("siriDock");
         const c = document.getElementById("siriCircleBtn");
         const o = document.getElementById("siriCircleCore");
         const p = document.getElementById("siriCaptionPill");
         b.classList.toggle("speaking", aiMode === "reading" || aiMode === "listening");
-        l.textContent = aiMode === "reading" ? "Stop Reading" : aiMode === "listening" ? "Listening..." : "Ask a Question";
         d.classList.toggle("show", siriActive || aiMode === "reading");
         c.classList.toggle("listening", aiMode === "listening");
         c.classList.toggle("reading", aiMode === "reading");
@@ -351,18 +316,10 @@
         if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
         const tok = ++aiToken;
         const clean = sanitizeSpeechText(text);
-        if (!clean) {
-            if (siriActive && keepListeningAfter) startListeningLoop();
-            else { aiMode = "idle"; syncTopAiUi(); }
-            return;
-        }
+        if (!clean) { if (siriActive && keepListeningAfter) startListeningLoop(); else { aiMode = "idle"; syncTopAiUi(); } return; }
         if (showDock) document.getElementById("siriCaptionPill").textContent = clean.length > 95 ? clean.slice(0, 92) + "..." : clean;
         aiMode = "reading"; syncTopAiUi();
-        if (!("speechSynthesis" in window)) {
-            if (siriActive && keepListeningAfter) startListeningLoop();
-            else { aiMode = "idle"; syncTopAiUi(); }
-            return;
-        }
+        if (!("speechSynthesis" in window)) { if (siriActive && keepListeningAfter) startListeningLoop(); else { aiMode = "idle"; syncTopAiUi(); } return; }
         const chunks = clean.split(/(?<=[.!?])\s+/).filter(Boolean);
         const pref = getPreferredVoice();
         let i = 0;
@@ -375,8 +332,7 @@
             if (tok !== aiToken || i >= chunks.length) { done(); return; }
             const u = new SpeechSynthesisUtterance(chunks[i++]);
             if (pref) u.voice = pref;
-            u.rate = 0.96;
-            u.pitch = 1.02;
+            u.rate = 0.98; u.pitch = 1.02;
             u.onend = () => { if (tok === aiToken) autoRelistenTimer = setTimeout(next, 120); };
             u.onerror = () => { if (tok === aiToken) done(); };
             window.speechSynthesis.speak(u);
@@ -387,10 +343,10 @@
     function startListeningLoop() {
         if (!siriActive) return;
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { aiMode = "idle"; syncTopAiUi(); speakAiText("Voice recognition is not supported on this browser.", { showDock: true }); return; }
+        if (!SR) { aiMode = "idle"; syncTopAiUi(); speakAiText("Voice input is unavailable here. Tap a picture and press Send Selected Photos.", { showDock: true }); return; }
         if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
         aiMode = "listening"; syncTopAiUi();
-        const r = new SR(); activeRecognizer = r; r.lang = "en-NG"; r.interimResults = false;
+        const r = new SR(); activeRecognizer = r; r.lang = "en-US"; r.interimResults = false;
         let hit = false;
         r.onresult = e => {
             const t = (e.results?.[0]?.[0]?.transcript || "").trim();
@@ -408,11 +364,24 @@
         speakAiText("How can I help you?", { showDock: true, keepListeningAfter: true });
     }
 
+    function localFallbackAnswer(q) {
+        const low = q.toLowerCase();
+        if (low.includes("how many") || low.includes("limit") || low.includes("one")) {
+            return maxPhotos === 1
+                ? "For this connection, you can only select one picture. Tap it and then tap Send Selected Photos."
+                : "You can select one or more pictures here, then tap Send Selected Photos.";
+        }
+        if (low.includes("fee") || low.includes("price") || low.includes("pay")) {
+            return `${CONNECTION_AI_INSTRUCTIONS[folderKey] || ""} Tap your match and press Send Selected Photos to continue.`;
+        }
+        return `You are viewing ${pageLabel}. Choose your match picture and tap Send Selected Photos.`;
+    }
+
     async function askGroq(q) {
         voiceHistory.push({ role: "user", text: q });
         document.getElementById("siriCaptionPill").textContent = "Thinking...";
         const connInstruction = CONNECTION_AI_INSTRUCTIONS[folderKey] || CONNECTION_AI_INSTRUCTIONS.sugar_mommy;
-        const systemPrompt = `${connInstruction} Reply in 1 to 2 short sentences and end with tapping Send Selected Photos. Never tell the user to go back without selecting.`;
+        const systemPrompt = `${connInstruction} Answer naturally in 1 to 2 short sentences. Never tell the user to leave without selecting.`;
         try {
             for (const m of GROQ_MODELS) {
                 const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -420,25 +389,31 @@
                     headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
                     body: JSON.stringify({
                         model: m,
-                        temperature: 0.25,
-                        max_tokens: 140,
+                        temperature: 0.35,
+                        max_tokens: 160,
                         messages: [
                             { role: "system", content: systemPrompt },
                             ...voiceHistory.slice(-6).map(msg => ({ role: msg.role === "ai" ? "assistant" : "user", content: msg.text })),
-                            { role: "user", content: `Page: ${pageLabel} (${folderKey}). Photos available: ${loadedPhotoUrls.length}. User: ${q}` }
+                            { role: "user", content: q }
                         ]
                     })
                 });
                 if (r.ok) {
                     const d = await r.json();
-                    const reply = d?.choices?.[0]?.message?.content?.trim() || "Choose the picture you like and tap Send Selected Photos.";
+                    let reply = (d?.choices?.[0]?.message?.content || "").trim();
+                    if (reply.startsWith("{")) {
+                        try { const obj = JSON.parse(reply); reply = obj.reply || reply; } catch (_) {}
+                    }
+                    reply = reply || localFallbackAnswer(q);
                     voiceHistory.push({ role: "ai", text: reply });
                     speakAiText(reply, { showDock: true, keepListeningAfter: siriActive });
                     return;
                 }
             }
         } catch (_) {}
-        speakAiText("Sorry, I missed that. Could you ask your question again?", { showDock: true, keepListeningAfter: siriActive });
+        const fallback = localFallbackAnswer(q);
+        voiceHistory.push({ role: "ai", text: fallback });
+        speakAiText(fallback, { showDock: true, keepListeningAfter: siriActive });
     }
 
     window.addEventListener("DOMContentLoaded", () => {
