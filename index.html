@@ -346,15 +346,6 @@
         "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, feeText: "$5–$40 (NGN)", page: "paid_chat.html", usesWhatsappContact: true }
     };
 
-    const SCREEN_NARRATOR_SCRIPTS = {
-        screenStart: "This screen is for selecting your connections. Tap Sex Video to watch the video, choose one or more connections, or tell the assistant if you want two connections or a serious relationship inside or outside Nigeria, then tap Get Connected.",
-        screenSelectionSummary: "This screen shows the connections and pictures you selected. Tap Change Connection to switch, or tap Pay Now and Get Connected to pay the membership fee.",
-        screenPostPayProfile: "This screen is for completing your profile. Enter your name, location, and upload your picture for the 8 to 10 second connection verification, then tap Continue.",
-        screenApproval: "Your match accepted to connect with you. Scroll and pick the fee amount you want to pay on this screen, then tap Proceed with Selected Fee.",
-        screenFinalTiers: "This screen is for choosing your release and protection tier. Basic is 24 hours, Fast-Track is 5 hours with 2-year insurance, and Instant is 1 hour with lifetime insurance. Tap Pay Tier via Transfer to continue.",
-        screenMembershipCard: "This screen shows your membership card 444808. You can copy your ID, tap Save or Download Card, or use WhatsApp when shown."
-    };
-
     const SCREEN_AI_INSTRUCTIONS = {
         screenStart: "Help the user select connections, including two at once when mentioned. If they say serious relationship without inside or outside Nigeria, ask which one. End with tapping Get Connected.",
         screenSelectionSummary: "Explain the summary and end with tapping Pay Now and Get Connected.",
@@ -399,10 +390,6 @@
     let currentActiveScreenId = localStorage.getItem("cp_current_screen") || "screenStart";
     if (!VALID_SCREENS.has(currentActiveScreenId)) currentActiveScreenId = "screenStart";
 
-    let narratorSpeaking = false;
-    let narratorToken = 0;
-    const narratedScreenSet = new Set();
-
     let siriActive = false, aiMode = "idle", aiToken = 0, activeRecognizer = null, autoRelistenTimer = null;
     let pendingSeriousClarification = false;
     const voiceHistory = [];
@@ -420,48 +407,6 @@
         return String(text || "").replace(/₦\s*([0-9,]+)/g, (_, n) => `${n.replace(/,/g, "")} Naira`).replace(/[*_`#]+/g, " ").replace(/\s*,\s*,+/g, ", ").replace(/\s{2,}/g, " ").trim();
     }
 
-    function stopNarratorOnly() {
-        narratorToken++;
-        narratorSpeaking = false;
-        if (!siriActive && aiMode === "idle" && "speechSynthesis" in window) {
-            try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
-        syncTopAiUi();
-    }
-
-    function narrateScreenOnce(screenId, text) {
-        if (!screenId || SILENT_IDS.has(screenId)) return;
-        if (narratedScreenSet.has(screenId)) return;
-        if (siriActive || aiMode !== "idle" || narratorSpeaking) return;
-        if (!("speechSynthesis" in window)) return;
-        const clean = sanitizeSpeechText(text);
-        if (!clean) return;
-        narratedScreenSet.add(screenId);
-        const token = ++narratorToken;
-        narratorSpeaking = true;
-        syncTopAiUi();
-        const utter = new SpeechSynthesisUtterance(clean);
-        const voice = getPreferredVoice();
-        if (voice) utter.voice = voice;
-        utter.rate = 0.98;
-        utter.pitch = 1.02;
-        utter.volume = 1;
-        utter.onend = () => { if (token === narratorToken) { narratorSpeaking = false; syncTopAiUi(); } };
-        utter.onerror = () => { if (token === narratorToken) { narratorSpeaking = false; narratedScreenSet.delete(screenId); syncTopAiUi(); } };
-        try { window.speechSynthesis.speak(utter); } catch (_) { narratorSpeaking = false; narratedScreenSet.delete(screenId); syncTopAiUi(); }
-    }
-
-    function triggerNarratorFromGesture(e) {
-        if (e && e.target && e.target.closest("#siriDock, #floatingAiBtn")) return;
-        if (siriActive || aiMode === "reading") { cancelSiriByTap(); return; }
-        if (!currentActiveScreenId || SILENT_IDS.has(currentActiveScreenId)) return;
-        if (narratedScreenSet.has(currentActiveScreenId)) return;
-        const script = SCREEN_NARRATOR_SCRIPTS[currentActiveScreenId];
-        if (script) narrateScreenOnce(currentActiveScreenId, script);
-    }
-
-    document.addEventListener("click", triggerNarratorFromGesture, true);
-
     function clearAiTimers() { if (autoRelistenTimer) { clearTimeout(autoRelistenTimer); autoRelistenTimer = null; } }
 
     function syncTopAiUi() {
@@ -471,11 +416,10 @@
         const loadOpen = document.getElementById("approvalLoadOverlay")?.classList.contains("show");
         if (!currentActiveScreenId || SILENT_IDS.has(currentActiveScreenId) || locOpen || loadOpen) { wrap.classList.remove("visible"); dock.classList.remove("show"); return; }
         wrap.classList.add("visible");
-        const isSpeaking = aiMode === "reading" || narratorSpeaking;
+        const isSpeaking = aiMode === "reading";
         btn.classList.toggle("speaking", isSpeaking);
         if (aiMode === "reading") label.textContent = "Stop Reading";
         else if (aiMode === "listening") label.textContent = "Listening...";
-        else if (narratorSpeaking) label.textContent = "Stop Reading";
         else label.textContent = "Ask a Question";
         dock.classList.toggle("show", siriActive || aiMode === "reading");
         circle.classList.toggle("listening", aiMode === "listening");
@@ -484,8 +428,8 @@
         if (aiMode === "listening") caption.textContent = "I am listening...";
     }
 
-    function stopAiVoiceAndListen() { aiToken++; clearAiTimers(); aiMode = siriActive ? "listening" : "idle"; if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; } if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} } narratorSpeaking = false; syncTopAiUi(); }
-    function cancelSiriByTap() { siriActive = false; aiMode = "idle"; aiToken++; clearAiTimers(); if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; } if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} } narratorSpeaking = false; syncTopAiUi(); }
+    function stopAiVoiceAndListen() { aiToken++; clearAiTimers(); aiMode = siriActive ? "listening" : "idle"; if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; } if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} } syncTopAiUi(); }
+    function cancelSiriByTap() { siriActive = false; aiMode = "idle"; aiToken++; clearAiTimers(); if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; } if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} } syncTopAiUi(); }
 
     function normalizeSpokenTranscript(text) {
         let t = String(text || "").toLowerCase().trim();
@@ -499,7 +443,6 @@
     }
 
     function speakAiText(text, { showDock = false, keepListeningAfter = false } = {}) {
-        stopNarratorOnly();
         aiToken++; clearAiTimers();
         if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
         if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
@@ -539,7 +482,6 @@
 
     function handleTopAiButton() {
         if (aiMode === "reading" || aiMode === "listening") { cancelSiriByTap(); return; }
-        if (narratorSpeaking) { stopNarratorOnly(); return; }
         if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
         siriActive = true; syncTopAiUi();
         speakAiText("How can I help you?", { showDock: true, keepListeningAfter: true });
@@ -591,24 +533,24 @@
             return `Done, I updated your selection to ${names || "your chosen connection"}. Tap Get Connected when you are ready.`;
         }
         if (currentActiveScreenId === "screenStart") {
-            return "You can choose one connection like Sugar Mommy or Paid Chat, or combine Hookup with Serious Relationship inside or outside Nigeria, then tap Get Connected.";
+            return "Click on the connections you are interested in, then tap Get Connected.";
         }
         if (currentActiveScreenId === "screenSelectionSummary") {
-            return `Your membership total is ${formatNaira(getMembershipTotalNgn())}. Tap Pay Now and Get Connected to complete your bank transfer.`;
+            return `Total is ${formatNaira(getMembershipTotalNgn())}. Tap Pay Now and Get Connected.`;
         }
         if (currentActiveScreenId === "screenPostPayProfile") {
-            return "Enter your name and city, upload your picture, and tap Continue for the 8 to 10 second verification.";
+            return "Enter your name, location, and photo, then tap Continue.";
         }
         if (currentActiveScreenId === "screenApproval") {
-            return "Scroll through the fee list to pick your amount, then tap Proceed with Selected Fee.";
+            return "Pick your fee amount, then tap Proceed with Selected Fee.";
         }
         if (currentActiveScreenId === "screenFinalTiers") {
-            return "Basic is ₦2,500 for 24 hours, Fast-Track is ₦5,500 for 5 hours, and Instant is ₦10,500 for 1 hour. Tap Pay Tier via Transfer.";
+            return "Choose your tier and tap Pay Tier via Transfer.";
         }
         if (currentActiveScreenId === "screenMembershipCard") {
-            return "Your membership ID is 444808. You can copy it, save your card, or use WhatsApp +2349059296020 when shown.";
+            return "Your ID is 444808. Copy it, save your card, or use WhatsApp +2349059296020.";
         }
-        return "I am here to help with your connection. Tell me which connection or step you want to continue with.";
+        return "Tell me which connection or step you want.";
     }
 
     async function callGroqWithModelFallback(messages) {
@@ -631,14 +573,14 @@
         document.getElementById("siriCaptionPill").textContent = "Thinking...";
         const inferred = inferConnectionActionsFromText(cleanedQ);
         if (inferred.some(a => a.type === "ask_serious_location")) {
-            const askReply = "Is that serious relationship inside Nigeria or outside Nigeria?";
+            const askReply = "Inside or outside Nigeria?";
             voiceHistory.push({ role: "ai", text: askReply });
             executeAiActions(inferred.filter(a => a.type !== "ask_serious_location"));
             speakAiText(askReply, { showDock: true, keepListeningAfter: siriActive });
             return;
         }
         const screenInstruction = SCREEN_AI_INSTRUCTIONS[currentActiveScreenId] || SCREEN_AI_INSTRUCTIONS.screenStart;
-        const systemPrompt = `You are a natural, fluent voice assistant inside Connection Platform. ${screenInstruction} Support selecting two connections at once when requested. No markdown. Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connection","id":"1"},{"type":"deselect_connection","id":"1"},{"type":"open_sex_video"},{"type":"get_connected"},{"type":"change_connection"},{"type":"pay_membership"},{"type":"select_tier","tier":"Basic"},{"type":"open_whatsapp"},{"type":"download_card"}]}`;
+        const systemPrompt = `You are a concise voice assistant inside Connection Platform. ${screenInstruction} Keep replies short. No markdown. Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connection","id":"1"},{"type":"deselect_connection","id":"1"},{"type":"open_sex_video"},{"type":"get_connected"},{"type":"change_connection"},{"type":"pay_membership"},{"type":"select_tier","tier":"Basic"},{"type":"open_whatsapp"},{"type":"download_card"}]}`;
         try {
             const data = await callGroqWithModelFallback([
                 { role: "system", content: systemPrompt },
@@ -693,7 +635,6 @@
         syncTopAiUi();
     }
 
-    // Cloudflare Worker verification helpers
     function savePendingPaymentRecord(record) { localStorage.setItem("cp_pending_payment", JSON.stringify(record)); }
     function clearPendingPaymentRecord() { localStorage.removeItem("cp_pending_payment"); }
     function getPendingPaymentRecord() { try { return JSON.parse(localStorage.getItem("cp_pending_payment") || "null"); } catch (_) { return null; } }
