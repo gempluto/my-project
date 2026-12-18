@@ -52,36 +52,127 @@
             }
         }
 
-        .floating-ai-btn {
+        /* TOP-RIGHT FLOATING AI BUTTON / SIRI CIRCLE */
+        .floating-ai-wrap {
             position: absolute;
-            top: calc(12px + env(safe-area-inset-top, 0px));
-            right: 14px;
+            top: calc(10px + env(safe-area-inset-top, 0px));
+            right: 12px;
             z-index: 1200;
             display: none;
             align-items: center;
+            gap: 6px;
+        }
+        .floating-ai-wrap.visible { display: inline-flex; }
+
+        .floating-ai-btn {
+            display: inline-flex;
+            align-items: center;
             gap: 7px;
             background: rgba(243, 239, 230, 0.96);
-            backdrop-filter: blur(8px);
             color: var(--ink-dark);
             border: 1.5px solid var(--ink-dark);
             border-radius: 999px;
-            padding: 8px 14px;
-            font-size: 13px;
+            padding: 8px 13px;
+            font-size: 12.5px;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 4px 14px rgba(24, 24, 23, 0.18);
+            box-shadow: 0 4px 14px rgba(24, 24, 23, 0.16);
         }
+        .floating-ai-btn svg { width: 15px; height: 15px; fill: currentColor; }
 
-        .floating-ai-btn.visible { display: inline-flex; }
-        .floating-ai-btn.active-state { background: var(--ink-dark); color: #f7f4ed; }
-        .floating-ai-btn svg { width: 16px; height: 16px; fill: currentColor; }
+        .siri-circle-btn {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(255,255,255,0.65);
+            background: #101010;
+            overflow: hidden;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+        }
+        .siri-circle-btn.show { display: inline-flex; }
+
+        .siri-circle-glow {
+            position: absolute;
+            inset: -4px;
+            border-radius: 999px;
+            background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ec4899, #f59e0b, #38bdf8);
+            filter: blur(4px);
+            animation: siriSpin 2.4s linear infinite;
+        }
+        .siri-circle-btn.listening .siri-circle-glow { animation: siriSpin 1.1s linear infinite, siriPulseOrb 0.9s ease-in-out infinite alternate; }
+        .siri-circle-btn.reading .siri-circle-glow { animation: siriSpin 0.8s linear infinite, siriPulseOrb 0.55s ease-in-out infinite alternate; }
+
+        .siri-circle-core {
+            position: relative;
+            z-index: 2;
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #181817 65%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 900;
+        }
+        @keyframes siriSpin { to { transform: rotate(360deg); } }
+        @keyframes siriPulseOrb { 0% { transform: scale(0.95); } 100% { transform: scale(1.12); } }
+
+        .siri-cancel-chip {
+            display: none;
+            background: #181817;
+            color: #f7f4ed;
+            border: 1px solid rgba(255,255,255,0.22);
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .siri-cancel-chip.show { display: inline-flex; }
+
+        /* COMPACT TOP CHAT DRAWER (ONLY SHOWN WHEN USER TAPS THE SIRI CIRCLE) */
+        .siri-chat-drawer {
+            position: absolute;
+            top: calc(62px + env(safe-area-inset-top, 0px));
+            right: 12px;
+            left: 12px;
+            z-index: 1250;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            background: rgba(24, 24, 23, 0.96);
+            color: #f7f4ed;
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+        }
+        .siri-chat-drawer.show { display: flex; }
+        .siri-drawer-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #d6cfc2; }
+        .siri-drawer-close { background: rgba(255,255,255,0.14); color: #fff; border: none; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .siri-history { max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+        .siri-msg { padding: 8px 11px; border-radius: 10px; font-size: 13px; line-height: 1.4; }
+        .siri-msg.user { background: rgba(255,255,255,0.16); align-self: flex-end; }
+        .siri-msg.ai { background: rgba(22, 163, 74, 0.25); align-self: flex-start; }
+        .siri-input-row { display: flex; gap: 8px; }
+        .siri-input {
+            flex: 1; background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+            border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none;
+        }
+        .siri-send-btn { background: #f7f4ed; color: #181817; border: none; border-radius: 10px; padding: 0 14px; font-weight: 800; cursor: pointer; }
 
         .stage-screen {
             flex: 1; min-height: 0; display: none; flex-direction: column;
-            padding: 58px 18px 28px 18px; overflow-y: auto; background: var(--bg-sand);
+            padding: 62px 18px 28px 18px; overflow-y: auto; background: var(--bg-sand);
             -webkit-overflow-scrolling: touch;
         }
-
         .stage-screen.active { display: flex; }
         #screenWelcome { padding-top: 20px; }
 
@@ -186,63 +277,38 @@
         .load-overlay.show { display: flex; }
         .spinner { width: 48px; height: 48px; border: 4px solid rgba(24, 24, 23, 0.16); border-top-color: var(--ink-dark); border-radius: 50%; animation: spin 0.95s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-
-        .siri-overlay {
-            position: fixed; inset: 0; z-index: 2100; display: none; flex-direction: column;
-            justify-content: flex-end; padding: 18px; background: rgba(24, 24, 23, 0.24);
-            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-        }
-        .siri-overlay.show { display: flex; }
-
-        .siri-sheet {
-            width: 100%; max-width: 444px; margin: 0 auto; background: rgba(24, 24, 23, 0.95);
-            color: #f7f4ed; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
-            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
-        }
-
-        .siri-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .siri-status { font-size: 12.5px; font-weight: 700; color: #d6cfc2; }
-        .siri-close-btn { background: rgba(255,255,255,0.14); color: #fff; border: none; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
-
-        .siri-orb-wrap {
-            position: relative; min-height: 68px; border-radius: 16px; overflow: hidden;
-            background: #101010; display: flex; align-items: center; justify-content: center; padding: 10px;
-        }
-        .siri-glow {
-            position: absolute; width: 130%; height: 90%; border-radius: 50%; filter: blur(18px); opacity: 0.55;
-            background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ec4899, #f59e0b, #38bdf8);
-        }
-        .siri-overlay.animating .siri-glow { opacity: 0.95; animation: siriPulse 1.6s ease-in-out infinite alternate; }
-        @keyframes siriPulse { 0% { transform: scale(0.92) rotate(0deg); } 100% { transform: scale(1.14) rotate(25deg); } }
-        .siri-subtitle { position: relative; z-index: 2; font-size: 14px; font-weight: 700; text-align: center; }
-
-        .siri-text-toggle {
-            background: rgba(255,255,255,0.12); color: #f7f4ed; border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center;
-        }
-        .siri-chat-pad { display: none; flex-direction: column; gap: 8px; }
-        .siri-chat-pad.show { display: flex; }
-        .siri-history { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-        .siri-msg { padding: 8px 11px; border-radius: 10px; font-size: 13px; line-height: 1.4; }
-        .siri-msg.user { background: rgba(255,255,255,0.16); align-self: flex-end; }
-        .siri-msg.ai { background: rgba(22, 163, 74, 0.25); align-self: flex-start; }
-        .siri-input-row { display: flex; gap: 8px; }
-        .siri-input {
-            flex: 1; background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22);
-            border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
-        }
-        .siri-send-btn { background: #f7f4ed; color: #181817; border: none; border-radius: 10px; padding: 0 14px; font-weight: 800; cursor: pointer; }
     </style>
 </head>
 <body>
 
 <div class="app-shell">
-    <button type="button" id="floatingAiBtn" class="floating-ai-btn" onclick="handleTopAiButton()">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
-        </svg>
-        <span id="floatingAiLabel">Ask a Question</span>
-    </button>
+    <div id="floatingAiWrap" class="floating-ai-wrap">
+        <button type="button" id="floatingAiBtn" class="floating-ai-btn" onclick="activateSiriVoice()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+            </svg>
+            <span>Ask a Question</span>
+        </button>
+
+        <button type="button" id="siriCircleBtn" class="siri-circle-btn" title="Tap to open chat" onclick="toggleSiriChatDrawer()">
+            <span class="siri-circle-glow"></span>
+            <span id="siriCircleCore" class="siri-circle-core">AI</span>
+        </button>
+
+        <button type="button" id="siriCancelChip" class="siri-cancel-chip" onclick="stopSiriSession()">Cancel</button>
+    </div>
+
+    <div id="siriChatDrawer" class="siri-chat-drawer" aria-live="polite">
+        <div class="siri-drawer-top">
+            <span id="siriDrawerStatus">Chat</span>
+            <button type="button" class="siri-drawer-close" onclick="toggleSiriChatDrawer()">Hide Chat</button>
+        </div>
+        <div id="siriHistory" class="siri-history"></div>
+        <div class="siri-input-row">
+            <input type="text" id="siriTextInput" class="siri-input" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendTypedQuestion()" />
+            <button type="button" class="siri-send-btn" onclick="sendTypedQuestion()">Send</button>
+        </div>
+    </div>
 
     <div id="screenWelcome" class="stage-screen">
         <div class="screen-inner welcome-inner">
@@ -396,27 +462,6 @@
     <div id="loadOverlayTimer" style="font-size:14px;font-weight:800;color:var(--ink-muted);"></div>
 </div>
 
-<div id="siriOverlay" class="siri-overlay" role="dialog" aria-modal="true">
-    <div class="siri-sheet">
-        <div class="siri-top-row">
-            <span id="siriStatus" class="siri-status">I'm listening.</span>
-            <button type="button" class="siri-close-btn" onclick="closeSiriOverlay()">Close</button>
-        </div>
-        <div class="siri-orb-wrap">
-            <div class="siri-glow"></div>
-            <div id="siriSubtitle" class="siri-subtitle">I'm listening.</div>
-        </div>
-        <button type="button" class="siri-text-toggle" onclick="toggleSiriTextPad()">Tap here to text your question</button>
-        <div id="siriChatPad" class="siri-chat-pad">
-            <div id="siriHistory" class="siri-history"></div>
-            <div class="siri-input-row">
-                <input type="text" id="siriTextInput" class="siri-input" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendTypedQuestion()" />
-                <button type="button" class="siri-send-btn" onclick="sendTypedQuestion()">Send</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <script>
     const GROQ_API_KEY = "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";
     const GROQ_MODELS = ["llama-3.1-8b-instant", "openai/gpt-oss-20b"];
@@ -430,13 +475,7 @@
     const SINGLE_SELECTION_IDS = new Set(["1", "8"]);
     const SILENT_IDS = new Set(["screenWelcome", "locationModal", "approvalLoadOverlay"]);
 
-    const MEMBERSHIP_FEE_MAP = {
-        "1": 2000,
-        "2": 1000,
-        "6": 1000,
-        "7": 5000,
-        "8": 5000
-    };
+    const MEMBERSHIP_FEE_MAP = { "1": 2000, "2": 1000, "6": 1000, "7": 5000, "8": 5000 };
 
     const CONNECTION_OPTIONS = {
         "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 4500, feeText: "₦4,500–₦20,000", page: "sugar_mommy.html", usesWhatsappContact: true },
@@ -447,12 +486,12 @@
     };
 
     const SCREEN_AI_INSTRUCTIONS = {
-        screenStart: "You are helping a member pick their connection on the main menu. Speak naturally like a friendly human with no technical jargon, no internal tags, and no formulas. Explain any option clearly if they are confused. You can also help select connections or open the connection flow when asked.",
-        screenSelectionSummary: "You are on the review screen before the first membership payment. Explain clearly that this first payment covers membership and running the platform (ads, verification, hosting, support). Do not lower prices or mention hidden multipliers. Answer any question naturally.",
-        screenPostPayProfile: "You are helping the member enter their name and upload a clear picture. Reassure them that once they tap Continue, the match is checked for approval (which takes about 8 to 10 minutes).",
-        screenApproval: "The member's match has approved the connection. Explain the scrollable fee choices naturally: Sugar mommy/daddy lets them pick from ₦4,500 to ₦20,000; paid chatting lets them pick from $5 to $40 with the Naira amount shown underneath to pay via bank transfer; hookup/short time/sex video call/fucking mate/FWB is ₦3,000; serious relationships are ₦4,000. Never mention multipliers, formulas, or internal rules.",
-        screenFinalTiers: "You are helping the member pick their release and protection tier. Present choices clearly as a numbered list when listing them: 1. Basic (24-hour release, ₦2,500), 2. Fast-Track (5-hour release + 2-year insurance, ₦5,500), 3. Instant (1-hour release + lifetime insurance, ₦10,500), followed by a natural question.",
-        screenMembershipCard: "Congratulate the member on their membership card (ID 444808). Explain that they can copy their ID, download the card, and if they picked Sugar mommy/daddy or paid chatting, use the WhatsApp-only number +2349059296020."
+        screenStart: "You are helping a member pick their connection on the main menu. Talk like a normal human in 1 to 2 short sentences. No stray symbols, no jargon, no internal tags. You can select or clear connections or start the flow when asked.",
+        screenSelectionSummary: "You are on the review screen before the first membership payment. Keep replies brief and natural. Explain that the first payment covers membership and running the platform. Never discount prices.",
+        screenPostPayProfile: "You are helping the member enter their name and upload a clear picture. Keep replies short and reassuring. Mention that match approval takes 8 to 10 minutes after tapping Continue.",
+        screenApproval: "The match approved the connection. Keep replies short and natural. Sugar mommy or daddy ranges from ₦4,500 to ₦20,000; paid chatting ranges from $5 to $40 paid in Naira; hookup and mates are ₦3,000; serious relationships are ₦4,000.",
+        screenFinalTiers: "Keep replies brief. Options are 1. Basic ₦2,500 for 24 hours, 2. Fast-Track ₦5,500 for 5 hours with 2-year insurance, 3. Instant ₦10,500 for 1 hour with lifetime insurance.",
+        screenMembershipCard: "Congratulate the member on ID 444808 in 1 to 2 short sentences. Mention copying the ID, saving the card, and using WhatsApp +2349059296020 if applicable."
     };
 
     function buildSugarFeeOptions() {
@@ -486,19 +525,19 @@
     let userPhotoDataUrl = localStorage.getItem("cp_user_photo_data") || "";
     let currentActiveScreenId = "screenStart";
 
-    let aiState = "idle";
+    let siriActive = false;
+    let aiState = "idle"; // idle | listening | reading
     let speechToken = 0;
+    let ttsWatchdog = null;
     let recognizer = null;
+    let autoRelistenTimer = null;
     let cachedVoices = [];
     const autoReadScreensDone = new Set();
     const chatConversation = [];
-
-    let siriConversationActive = false;
-    let autoRelistenTimer = null;
-    let isRestartingMic = false;
     let approvalCountdownInterval = null;
 
-    function clearAutoRelistenTimer() {
+    function clearTimers() {
+        if (ttsWatchdog) { clearTimeout(ttsWatchdog); ttsWatchdog = null; }
         if (autoRelistenTimer) { clearTimeout(autoRelistenTimer); autoRelistenTimer = null; }
     }
 
@@ -514,59 +553,132 @@
             || cachedVoices[0] || null;
     }
 
-    function syncTopAiButton() {
+    function syncTopAiUi() {
+        const wrap = document.getElementById("floatingAiWrap");
         const btn = document.getElementById("floatingAiBtn");
-        const label = document.getElementById("floatingAiLabel");
+        const circle = document.getElementById("siriCircleBtn");
+        const core = document.getElementById("siriCircleCore");
+        const cancelChip = document.getElementById("siriCancelChip");
+        const drawer = document.getElementById("siriChatDrawer");
+
         const locOpen = document.getElementById("locationModal")?.classList.contains("show");
         const loadOpen = document.getElementById("approvalLoadOverlay")?.classList.contains("show");
 
         if (!currentActiveScreenId || SILENT_IDS.has(currentActiveScreenId) || locOpen || loadOpen) {
-            btn.classList.remove("visible", "active-state");
+            wrap.classList.remove("visible");
+            drawer.classList.remove("show");
             return;
         }
-        btn.classList.add("visible");
-        btn.classList.toggle("active-state", aiState === "reading" || aiState === "listening");
-        label.textContent = aiState === "reading" ? "Stop Reading" : "Ask a Question";
+
+        wrap.classList.add("visible");
+        btn.style.display = siriActive ? "none" : "inline-flex";
+        circle.classList.toggle("show", siriActive);
+        cancelChip.classList.toggle("show", siriActive);
+
+        circle.classList.toggle("listening", aiState === "listening");
+        circle.classList.toggle("reading", aiState === "reading");
+        core.textContent = aiState === "listening" ? "MIC" : (aiState === "reading" ? "VOX" : "AI");
     }
 
     function stopSpeechOnly() {
         speechToken++;
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        clearTimers();
+        if ("speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
     }
 
-    function startListeningOnly() {
-        if (!siriConversationActive) return;
-        const overlay = document.getElementById("siriOverlay");
-        if (!overlay || !overlay.classList.contains("show")) return;
+    function sanitizeSpeechText(text) {
+        return String(text || "")
+            .replace(/₦\s*([0-9,]+)/g, (_, n) => `${n.replace(/,/g, "")} Naira`)
+            .replace(/[*_`#]+/g, " ")
+            .replace(/\s*,\s*,+/g, ", ")
+            .replace(/\s{2,}/g, " ")
+            .trim();
+    }
 
+    function speakText(text, onDone) {
+        stopSpeechOnly();
+        const token = ++speechToken;
+        const clean = sanitizeSpeechText(text);
+        if (!clean) {
+            aiState = siriActive ? "listening" : "idle";
+            syncTopAiUi();
+            if (onDone) onDone();
+            return;
+        }
+
+        const finish = () => {
+            if (token !== speechToken) return;
+            clearTimers();
+            if (onDone) onDone();
+            if (siriActive) {
+                startListeningLoop();
+            } else {
+                aiState = "idle";
+                syncTopAiUi();
+            }
+        };
+
+        if (!("speechSynthesis" in window)) { finish(); return; }
+
+        let started = false;
+        const voice = pickBestBrowserVoice();
+        const u = new SpeechSynthesisUtterance(clean);
+        if (voice) u.voice = voice;
+        u.rate = 1.0;
+        u.pitch = 1.02;
+
+        u.onstart = () => {
+            if (token !== speechToken) return;
+            started = true;
+            if (ttsWatchdog) { clearTimeout(ttsWatchdog); ttsWatchdog = null; }
+            aiState = "reading";
+            syncTopAiUi();
+        };
+        u.onend = finish;
+        u.onerror = finish;
+
+        try {
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(u);
+            // Watchdog: if Android/WebView never fires onstart within 1400ms, recover cleanly instead of hanging
+            ttsWatchdog = setTimeout(() => {
+                if (token !== speechToken || started) return;
+                try { window.speechSynthesis.cancel(); } catch (_) {}
+                finish();
+            }, 1400);
+        } catch (_) {
+            finish();
+        }
+    }
+
+    function startListeningLoop() {
+        if (!siriActive) return;
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
             aiState = "idle";
-            syncTopAiButton();
-            document.getElementById("siriStatus").textContent = "Type your next question below";
-            document.getElementById("siriChatPad").classList.add("show");
+            syncTopAiUi();
+            document.getElementById("siriDrawerStatus").textContent = "Voice not supported here. Type below.";
+            document.getElementById("siriChatDrawer").classList.add("show");
             return;
         }
 
         if (recognizer) { try { recognizer.stop(); } catch (_) {} recognizer = null; }
         aiState = "listening";
-        syncTopAiButton();
-        setSiriAnim(true, "I'm listening.");
-        document.getElementById("siriStatus").textContent = "I'm listening.";
+        syncTopAiUi();
 
         const rec = new SpeechRec();
         recognizer = rec;
         rec.lang = "en-NG";
-        rec.interimResults = true;
+        rec.interimResults = false;
         rec.maxAlternatives = 1;
-        let handledFinal = false;
+        let handled = false;
 
         rec.onresult = (ev) => {
-            const transcript = Array.from(ev.results).map(r => r[0]?.transcript || "").join(" ").trim();
-            if (transcript) document.getElementById("siriSubtitle").textContent = transcript;
-            const last = ev.results[ev.results.length - 1];
-            if (last && last.isFinal && transcript && !handledFinal) {
-                handledFinal = true;
+            const transcript = (ev.results?.[0]?.[0]?.transcript || "").trim();
+            if (transcript && !handled) {
+                handled = true;
                 recognizer = null;
                 askGroqAssistant(transcript);
             }
@@ -574,69 +686,37 @@
 
         rec.onerror = () => {
             recognizer = null;
-            if (!siriConversationActive) return;
-            aiState = "idle";
-            syncTopAiButton();
-            setSiriAnim(false);
-            document.getElementById("siriStatus").textContent = "Waiting for next question (or type below)";
-            document.getElementById("siriChatPad").classList.add("show");
+            if (!siriActive) return;
+            autoRelistenTimer = setTimeout(() => {
+                if (siriActive && aiState !== "reading") startListeningLoop();
+            }, 600);
         };
 
         rec.onend = () => {
             recognizer = null;
-            if (!siriConversationActive || handledFinal || aiState === "reading" || isRestartingMic) return;
-            isRestartingMic = true;
-            clearAutoRelistenTimer();
+            if (!siriActive || handled || aiState === "reading") return;
             autoRelistenTimer = setTimeout(() => {
-                isRestartingMic = false;
-                if (siriConversationActive && aiState !== "reading") startListeningOnly();
-            }, 450);
+                if (siriActive && aiState !== "reading") startListeningLoop();
+            }, 500);
         };
 
-        try { rec.start(); } catch (_) {
-            document.getElementById("siriChatPad").classList.add("show");
-        }
+        try { rec.start(); } catch (_) {}
     }
 
-    function speakText(text, onDone) {
+    function activateSiriVoice() {
+        refreshVoiceCache();
+        siriActive = true;
+        syncTopAiUi();
+        startListeningLoop();
+    }
+
+    function stopSiriSession() {
+        siriActive = false;
+        aiState = "idle";
         stopSpeechOnly();
-        clearAutoRelistenTimer();
-        const token = ++speechToken;
-        aiState = "reading";
-        syncTopAiButton();
-        setSiriAnim(true, text);
-
-        const finishSpeech = () => {
-            if (token !== speechToken) return;
-            aiState = "idle";
-            syncTopAiButton();
-            setSiriAnim(false);
-            if (onDone) onDone();
-            if (siriConversationActive && document.getElementById("siriOverlay")?.classList.contains("show")) {
-                clearAutoRelistenTimer();
-                autoRelistenTimer = setTimeout(() => startListeningOnly(), 450);
-            }
-        };
-
-        if (!("speechSynthesis" in window)) { finishSpeech(); return; }
-        const cleanText = String(text || "").replace(/₦\s*([0-9,]+)/g, (_, n) => `${n.replace(/,/g, "")} Naira`).trim();
-        if (!cleanText) { finishSpeech(); return; }
-
-        const voice = pickBestBrowserVoice();
-        const u = new SpeechSynthesisUtterance(cleanText);
-        if (voice) u.voice = voice;
-        u.rate = 0.96;
-        u.pitch = 1.0;
-        u.onend = finishSpeech;
-        u.onerror = () => { document.getElementById("siriChatPad").classList.add("show"); finishSpeech(); };
-
-        try { window.speechSynthesis.resume(); window.speechSynthesis.speak(u); } catch (_) { finishSpeech(); }
-    }
-
-    function setSiriAnim(animating, subtitleText) {
-        const overlay = document.getElementById("siriOverlay");
-        overlay.classList.toggle("animating", Boolean(animating));
-        if (subtitleText) document.getElementById("siriSubtitle").textContent = subtitleText;
+        if (recognizer) { try { recognizer.stop(); } catch (_) {} recognizer = null; }
+        document.getElementById("siriChatDrawer").classList.remove("show");
+        syncTopAiUi();
     }
 
     function renderSiriHistory() {
@@ -645,32 +725,11 @@
         box.scrollTop = box.scrollHeight;
     }
 
-    function toggleSiriTextPad() { document.getElementById("siriChatPad").classList.toggle("show"); }
-
-    function closeSiriOverlay() {
-        siriConversationActive = false;
-        isRestartingMic = false;
-        clearAutoRelistenTimer();
-        stopSpeechOnly();
-        if (recognizer) { try { recognizer.stop(); } catch (_) {} recognizer = null; }
-        document.getElementById("siriOverlay").classList.remove("show", "animating");
-        aiState = "idle";
-        syncTopAiButton();
-    }
-
-    function getFullScreenReadout(screenId) {
-        const root = document.getElementById(screenId);
-        if (!root) return "";
-        if (screenId === "screenStart") {
-            const opts = Object.values(CONNECTION_OPTIONS).map((o, i) => `${i + 1}. ${o.label}`).join(". ");
-            return `Select the connections you want below. Available options: ${opts}.`;
-        }
-        if (screenId === "screenApproval") {
-            return "Your connection is approved. Scroll the list and pick the fee amount you want to pay.";
-        }
-        const title = root.querySelector(".screen-title")?.innerText?.trim() || "";
-        const sub = root.querySelector(".screen-subtitle")?.innerText?.trim() || "";
-        return [title, sub].filter(Boolean).join(". ");
+    function toggleSiriChatDrawer() {
+        const drawer = document.getElementById("siriChatDrawer");
+        const opening = !drawer.classList.contains("show");
+        drawer.classList.toggle("show", opening);
+        if (opening) renderSiriHistory();
     }
 
     function extractReplyAndActions(raw) {
@@ -695,57 +754,57 @@
                     "Authorization": `Bearer ${GROQ_API_KEY}`,
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ model, temperature: 0.35, max_tokens: 240, messages })
+                body: JSON.stringify({ model, temperature: 0.3, max_tokens: 120, messages })
             });
             if (res.ok) return res.json();
             const txt = await res.text().catch(() => "");
-            lastErr = new Error(`HTTP ${res.status} ${txt.slice(0, 90)}`);
+            lastErr = new Error(`HTTP ${res.status} ${txt.slice(0, 80)}`);
             if (res.status !== 404) break;
         }
         throw lastErr || new Error("Groq request failed");
     }
 
     async function askGroqAssistant(userQuestion) {
-        clearAutoRelistenTimer();
+        stopSpeechOnly();
         chatConversation.push({ role: "user", text: userQuestion });
-        renderSiriHistory();
-        document.getElementById("siriStatus").textContent = "Thinking...";
-        setSiriAnim(true, "Thinking...");
+        if (document.getElementById("siriChatDrawer").classList.contains("show")) renderSiriHistory();
+        document.getElementById("siriDrawerStatus").textContent = "Thinking...";
 
         const screenInstruction = SCREEN_AI_INSTRUCTIONS[currentActiveScreenId] || SCREEN_AI_INSTRUCTIONS.screenStart;
         const contextPayload = {
             currentScreen: currentActiveScreenId,
-            selectedConnections: selectedConnections.map(c => c.label),
+            selectedConnections: selectedConnections.map(c => ({ id: c.id, label: c.label })),
             membershipFeeTotalNgn: getMembershipTotalNgn(),
             chosenApprovalFees,
             selectedFinalTier
         };
 
         const systemPrompt = [
-            "You are a warm, natural human assistant inside Connection Platform.",
+            "You are a natural, friendly human assistant inside Connection Platform.",
             screenInstruction,
-            "Rules: Talk like a normal human being. Never output internal keywords, system tags, multipliers, formulas, or discount promises. If a user asks something outside the script, reason from the context and give a helpful, clear answer.",
-            "Respond ONLY with valid JSON: {\"reply\":\"...\",\"actions\":[{\"type\":\"select_connection\",\"id\":\"1\"},{\"type\":\"open_sex_video\"},{\"type\":\"get_connected\"},{\"type\":\"change_connection\"},{\"type\":\"pay_membership\"}]}"
+            "Keep replies short (1 to 2 sentences) so voice reads everything smoothly. Never use markdown, stray commas, internal tags, or formulas.",
+            "Respond ONLY with valid JSON: {\"reply\":\"...\",\"actions\":[{\"type\":\"select_connection\",\"id\":\"1\"},{\"type\":\"deselect_connection\",\"id\":\"1\"},{\"type\":\"clear_connections\"},{\"type\":\"open_sex_video\"},{\"type\":\"get_connected\"},{\"type\":\"change_connection\"},{\"type\":\"pay_membership\"},{\"type\":\"select_tier\",\"tier\":\"Basic\"},{\"type\":\"open_whatsapp\"},{\"type\":\"download_card\"}]}"
         ].join(" ");
 
         try {
             const data = await callGroqWithModelFallback([
                 { role: "system", content: systemPrompt },
-                ...chatConversation.slice(-10).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
+                ...chatConversation.slice(-8).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
                 { role: "user", content: `Context: ${JSON.stringify(contextPayload)}\nUser: ${userQuestion}` }
             ]);
             const raw = data?.choices?.[0]?.message?.content || "";
             const { reply, actions } = extractReplyAndActions(raw);
-            const finalReply = reply || "I'm here with you. What part would you like me to explain?";
+            const finalReply = sanitizeSpeechText(reply) || "Got it. What else would you like to do?";
             chatConversation.push({ role: "ai", text: finalReply });
-            renderSiriHistory();
+            if (document.getElementById("siriChatDrawer").classList.contains("show")) renderSiriHistory();
+            document.getElementById("siriDrawerStatus").textContent = "Chat";
             executeAiActions(actions);
             speakText(finalReply);
-        } catch (err) {
-            const fallback = "I hit a brief connection hiccup, so I couldn't fetch a live reply right now. You can still tap your options on screen or try asking again.";
+        } catch (_) {
+            const fallback = "I could not reach the voice reply just now. You can still tap the screen or try again.";
             chatConversation.push({ role: "ai", text: fallback });
+            document.getElementById("siriChatDrawer").classList.add("show");
             renderSiriHistory();
-            document.getElementById("siriChatPad").classList.add("show");
             speakText(fallback);
         }
     }
@@ -753,20 +812,33 @@
     function executeAiActions(actions) {
         actions.forEach(act => {
             if (!act || !act.type) return;
-            if (act.type === "select_connection" && CONNECTION_OPTIONS[String(act.id)]) {
-                const id = String(act.id);
+            const id = String(act.id || "");
+            if (act.type === "select_connection" && CONNECTION_OPTIONS[id]) {
                 if (!selectedConnections.some(c => String(c.id) === id)) toggleConnection(id);
+            } else if (act.type === "deselect_connection" && CONNECTION_OPTIONS[id]) {
+                if (selectedConnections.some(c => String(c.id) === id)) toggleConnection(id);
+            } else if (act.type === "clear_connections") {
+                selectedConnections = [];
+                localStorage.setItem("cp_selected_connections", "[]");
+                renderConnectionList();
             } else if (act.type === "open_sex_video") {
                 openSexVideoLink();
             } else if (act.type === "get_connected" && currentActiveScreenId === "screenStart") {
-                closeSiriOverlay();
+                stopSiriSession();
                 proceedFromConnectionSelection();
             } else if (act.type === "change_connection") {
-                closeSiriOverlay();
+                stopSiriSession();
                 openChangeConnectionFromFlow();
             } else if (act.type === "pay_membership" && currentActiveScreenId === "screenSelectionSummary") {
-                closeSiriOverlay();
+                stopSiriSession();
                 payMembershipFeeViaPaystack();
+            } else if (act.type === "select_tier" && currentActiveScreenId === "screenFinalTiers") {
+                const btn = document.querySelector(`.tier-option-btn[data-tier="${act.tier}"]`);
+                if (btn) selectFinalTier(btn);
+            } else if (act.type === "open_whatsapp") {
+                openWhatsAppContact();
+            } else if (act.type === "download_card") {
+                downloadMembershipCardToPhone();
             }
         });
     }
@@ -779,34 +851,9 @@
         askGroqAssistant(val);
     }
 
-    function openAskQuestionOverlay() {
-        stopSpeechOnly();
-        clearAutoRelistenTimer();
-        siriConversationActive = true;
-        document.getElementById("siriOverlay").classList.add("show", "animating");
-        renderSiriHistory();
-        startListeningOnly();
-    }
-
-    function handleTopAiButton() {
-        if (aiState === "reading") {
-            stopSpeechOnly();
-            aiState = "idle";
-            syncTopAiButton();
-            setSiriAnim(false);
-            if (siriConversationActive) {
-                clearAutoRelistenTimer();
-                autoRelistenTimer = setTimeout(() => startListeningOnly(), 300);
-            }
-            return;
-        }
-        openAskQuestionOverlay();
-    }
-
     function showScreen(screenId) {
         stopSpeechOnly();
-        clearAutoRelistenTimer();
-        aiState = "idle";
+        aiState = siriActive ? "listening" : "idle";
         currentActiveScreenId = screenId;
         document.querySelectorAll(".stage-screen").forEach(el => el.classList.remove("active"));
         const target = document.getElementById(screenId);
@@ -815,17 +862,20 @@
             target.scrollTop = 0;
             if (screenId !== "screenWelcome") localStorage.setItem("cp_current_screen", screenId);
         }
-        syncTopAiButton();
+        syncTopAiUi();
     }
 
     ["pointerdown", "touchstart"].forEach(evt => {
         document.addEventListener(evt, (e) => {
             refreshVoiceCache();
-            if (e.target.closest("#floatingAiBtn, #siriOverlay")) return;
+            if (e.target.closest("#floatingAiWrap, #siriChatDrawer")) return;
             if (!currentActiveScreenId || SILENT_IDS.has(currentActiveScreenId)) return;
             if (autoReadScreensDone.has(currentActiveScreenId)) return;
             autoReadScreensDone.add(currentActiveScreenId);
-            speakText(getFullScreenReadout(currentActiveScreenId));
+            const title = document.getElementById(currentActiveScreenId)?.querySelector(".screen-title")?.innerText?.trim() || "";
+            const sub = document.getElementById(currentActiveScreenId)?.querySelector(".screen-subtitle")?.innerText?.trim() || "";
+            const line = [title, sub].filter(Boolean).join(". ").slice(0, 180);
+            if (line) speakText(line);
         }, { passive: true });
     });
 
@@ -834,7 +884,6 @@
     function getMembershipTotalNgn() {
         return selectedConnections.reduce((sum, c) => sum + Number(MEMBERSHIP_FEE_MAP[String(c.id)] ?? 0), 0);
     }
-    function getPaidConnections() { return selectedConnections.filter(c => Number(MEMBERSHIP_FEE_MAP[String(c.id)] || c.feeAmount || 0) > 0); }
 
     function renderConnectionList() {
         const listEl = document.getElementById("connectionList");
@@ -855,11 +904,18 @@
     }
 
     function toggleConnection(id) {
-        const opt = CONNECTION_OPTIONS[String(id)];
+        const strId = String(id);
+        const opt = CONNECTION_OPTIONS[strId];
         if (!opt) return;
-        const idx = selectedConnections.findIndex(c => String(c.id) === String(id));
-        if (idx >= 0) selectedConnections.splice(idx, 1);
-        else selectedConnections.push(opt);
+        const idx = selectedConnections.findIndex(c => String(c.id) === strId);
+        if (idx >= 0) {
+            selectedConnections.splice(idx, 1);
+        } else {
+            if (SINGLE_SELECTION_IDS.has(strId)) {
+                selectedConnections = selectedConnections.filter(c => !SINGLE_SELECTION_IDS.has(String(c.id)));
+            }
+            selectedConnections.push(opt);
+        }
         localStorage.setItem("cp_selected_connections", JSON.stringify(selectedConnections));
         document.getElementById("startError").textContent = "";
         renderConnectionList();
@@ -872,7 +928,7 @@
         }
         stopSpeechOnly();
         document.getElementById("locationModal").classList.add("show");
-        syncTopAiButton();
+        syncTopAiUi();
         setTimeout(() => {
             localStorage.setItem("cp_detected_location", "Nearby Location");
             document.getElementById("locationModal").classList.remove("show");
@@ -917,14 +973,13 @@
     function payMembershipFeeViaPaystack() {
         const total = getMembershipTotalNgn();
         if (total <= 0) { showScreen("screenPostPayProfile"); return; }
-        const txRef = "CP_" + Date.now();
         PaystackPop.setup({
             key: PAYSTACK_PUBLIC_KEY,
             email: `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`,
             amount: total * 100,
             currency: "NGN",
             channels: ["bank_transfer"],
-            ref: txRef,
+            ref: "CP_" + Date.now(),
             callback: () => showScreen("screenPostPayProfile")
         }).openIframe();
     }
@@ -958,13 +1013,12 @@
         persistDraftInputs();
 
         stopSpeechOnly();
-        clearAutoRelistenTimer();
         if (approvalCountdownInterval) clearInterval(approvalCountdownInterval);
 
         const overlay = document.getElementById("approvalLoadOverlay");
         const timerEl = document.getElementById("loadOverlayTimer");
         overlay.classList.add("show");
-        syncTopAiButton();
+        syncTopAiUi();
 
         const totalSeconds = Math.floor(Math.random() * (600 - 480 + 1)) + 480;
         let remaining = totalSeconds;
@@ -1068,14 +1122,13 @@
             document.getElementById("approvalError").textContent = "Please choose an amount from the list first.";
             return;
         }
-        const txRef = "CP_" + Date.now();
         PaystackPop.setup({
             key: PAYSTACK_PUBLIC_KEY,
             email: `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`,
             amount: totalNgn * 100,
             currency: "NGN",
             channels: ["bank_transfer"],
-            ref: txRef,
+            ref: "CP_" + Date.now(),
             callback: () => {
                 if (requiresThirdTierPayment()) {
                     showScreen("screenFinalTiers");
