@@ -457,7 +457,6 @@
 
     const SINGLE_SELECTION_IDS = new Set(["1", "8"]);
     const SILENT_IDS = new Set(["screenWelcome", "locationModal", "approvalLoadOverlay"]);
-
     const MEMBERSHIP_FEE_MAP = { "1": 2000, "2": 1000, "6": 1000, "7": 5000, "8": 5000 };
 
     const CONNECTION_OPTIONS = {
@@ -469,21 +468,21 @@
     };
 
     const SCREEN_SPOKEN_EXPLANATIONS = {
-        screenStart: "You can tap Sex Video to watch the video, or click on any connection you are interested in below, then tap Get Connected.",
-        screenSelectionSummary: "Review your selected connections and photos here, then tap Change Connection or pay the membership fee to continue.",
-        screenPostPayProfile: "Enter your name and upload your picture, then tap Continue so we can check for match approval.",
-        screenApproval: "Your match accepted to connect with you. Scroll and pick the fee amount you want to pay below, then continue.",
-        screenFinalTiers: "Choose your release tier: Basic is 24 hours, Fast-Track is 5 hours with 2-year insurance, and Instant is 1 hour with lifetime insurance.",
-        screenMembershipCard: "Your membership card 444808 is ready. You can copy your ID, save the card, or open WhatsApp if your connection includes it."
+        screenStart: "This is the connection selection screen. You can tap Sex Video to watch the video, or tell me the connections you want—even two connections at once—and I will select them for you. When you are ready, tap Get Connected to proceed.",
+        screenSelectionSummary: "This screen shows your selected connections and photos so you can review them or tap Change Connection. When you are ready to proceed, tap Pay Now and Get Connected.",
+        screenPostPayProfile: "This screen is for completing your details. Enter your name and upload your picture for match verification, then tap Continue to proceed.",
+        screenApproval: "Your match has approved your connection. Scroll and pick the fee amount you want to pay below, then tap Proceed with Selected Fee to continue.",
+        screenFinalTiers: "This screen lets you choose your release and protection tier: Basic is 24 hours, Fast-Track is 5 hours with 2-year insurance, and Instant is 1 hour with lifetime insurance. Tap Pay Tier via Transfer to proceed.",
+        screenMembershipCard: "This screen shows your membership card 444808. You can copy your ID or chat on WhatsApp if available, and tap Save or Download Card to finish."
     };
 
     const SCREEN_AI_INSTRUCTIONS = {
-        screenStart: "Help the user choose a connection on the main menu in 1 to 2 natural sentences.",
-        screenSelectionSummary: "Explain the membership summary naturally in 1 to 2 short sentences without discounting prices.",
-        screenPostPayProfile: "Guide the user to enter their name and photo for the 8 to 10 minute approval check.",
-        screenApproval: "Explain the scrollable fee choices naturally: Sugar is 4,500 to 20,000 Naira, paid chat is 5 to 40 dollars converted to Naira, hookup and mates is 3,000 Naira, serious relationships are 4,000 Naira.",
-        screenFinalTiers: "Explain Basic (2,500), Fast-Track (5,500), and Instant (10,500) clearly in 1 to 2 sentences.",
-        screenMembershipCard: "Congratulate the user on card 444808 and mention copying, saving, or WhatsApp +2349059296020."
+        screenStart: "Help the user select one or multiple connections. Always end by reminding them to tap Get Connected once ready.",
+        screenSelectionSummary: "Explain the selected connections and membership fee naturally, and remind them to tap Pay Now and Get Connected.",
+        screenPostPayProfile: "Guide the user to enter their name and upload their photo, then tap Continue.",
+        screenApproval: "Explain the scrollable fee choices naturally and remind them to tap Proceed with Selected Fee.",
+        screenFinalTiers: "Explain Basic (2,500), Fast-Track (5,500), and Instant (10,500) and remind them to tap Pay Tier via Transfer.",
+        screenMembershipCard: "Congratulate the user on card 444808 and remind them to tap Save or Download Card."
     };
 
     function buildSugarFeeOptions() {
@@ -522,12 +521,17 @@
     let aiToken = 0;
     let activeRecognizer = null;
     let autoRelistenTimer = null;
+    let pendingScreenNarrationTimer = null;
+    let speechWatchdogTimer = null;
+    let pendingSeriousClarification = false;
     const voiceHistory = [];
     const narratedScreens = new Set();
     let approvalCountdownInterval = null;
 
     function clearTimers() {
         if (autoRelistenTimer) { clearTimeout(autoRelistenTimer); autoRelistenTimer = null; }
+        if (pendingScreenNarrationTimer) { clearTimeout(pendingScreenNarrationTimer); pendingScreenNarrationTimer = null; }
+        if (speechWatchdogTimer) { clearTimeout(speechWatchdogTimer); speechWatchdogTimer = null; }
     }
 
     function syncTopAiUi() {
@@ -565,13 +569,8 @@
         aiToken++;
         clearTimers();
         aiMode = siriActive ? "listening" : "idle";
-        if (activeRecognizer) {
-            try { activeRecognizer.stop(); } catch (_) {}
-            activeRecognizer = null;
-        }
-        if ("speechSynthesis" in window) {
-            try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
+        if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
         syncTopAiUi();
     }
 
@@ -580,13 +579,8 @@
         aiMode = "idle";
         aiToken++;
         clearTimers();
-        if (activeRecognizer) {
-            try { activeRecognizer.stop(); } catch (_) {}
-            activeRecognizer = null;
-        }
-        if ("speechSynthesis" in window) {
-            try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
+        if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
         syncTopAiUi();
     }
 
@@ -605,22 +599,21 @@
         t = t.replace(/\bsugar\s*(mummy|mommy|daddy|mammy)\b/g, "sugar mommy");
         t = t.replace(/\b(hook\s*up|fwb|friends with benefits|sex video)\b/g, "hookup");
         t = t.replace(/\b(paid\s*chat|chatting|rich\s*people)\b/g, "paid chat");
-        t = t.replace(/\b(serious\s*relationship\s*outside|abroad|international)\b/g, "serious relationship outside nigeria");
-        t = t.replace(/\b(serious\s*relationship|in\s*nigeria)\b/g, "serious relationship in nigeria");
-        t = t.replace(/\s{2,}/g, " ").trim();
-        return t;
+        t = t.replace(/\b(inside\s*nigeria|within\s*nigeria|local|nigeria\s*only)\b/g, "inside nigeria");
+        t = t.replace(/\b(outside\s*nigeria|abroad|international|foreign)\b/g, "outside nigeria");
+        return t.replace(/\s{2,}/g, " ").trim();
     }
 
     function speakPoliteText(text, options = {}) {
         const { showDock = false, onDone = null, keepListeningAfter = false } = options;
         aiToken++;
         clearTimers();
-        if (activeRecognizer) {
-            try { activeRecognizer.stop(); } catch (_) {}
-            activeRecognizer = null;
-        }
+        if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
         if ("speechSynthesis" in window) {
-            try { window.speechSynthesis.cancel(); } catch (_) {}
+            try {
+                if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                window.speechSynthesis.cancel();
+            } catch (_) {}
         }
 
         const token = ++aiToken;
@@ -666,10 +659,7 @@
         };
 
         const next = () => {
-            if (token !== aiToken || i >= chunks.length) {
-                finish();
-                return;
-            }
+            if (token !== aiToken || i >= chunks.length) { finish(); return; }
             const u = new SpeechSynthesisUtterance(chunks[i++]);
             if (preferred) u.voice = preferred;
             u.rate = 0.96;
@@ -678,12 +668,16 @@
                 if (token !== aiToken) return;
                 autoRelistenTimer = setTimeout(next, 120);
             };
-            u.onerror = () => {
-                if (token === aiToken) finish();
-            };
+            u.onerror = () => { if (token === aiToken) finish(); };
             window.speechSynthesis.speak(u);
         };
         next();
+
+        speechWatchdogTimer = setTimeout(() => {
+            if (token === aiToken && aiMode === "reading" && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+                finish();
+            }
+        }, 2000);
     }
 
     function startListeningLoop() {
@@ -696,10 +690,7 @@
             return;
         }
 
-        if (activeRecognizer) {
-            try { activeRecognizer.stop(); } catch (_) {}
-            activeRecognizer = null;
-        }
+        if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
         aiMode = "listening";
         syncTopAiUi();
 
@@ -720,31 +711,21 @@
                 askGroqAssistant(cleanedTranscript);
             }
         };
-
         rec.onerror = () => {
             activeRecognizer = null;
             if (!siriActive) return;
-            autoRelistenTimer = setTimeout(() => {
-                if (siriActive && aiMode !== "reading") startListeningLoop();
-            }, 650);
+            autoRelistenTimer = setTimeout(() => { if (siriActive && aiMode !== "reading") startListeningLoop(); }, 650);
         };
-
         rec.onend = () => {
             activeRecognizer = null;
             if (!siriActive || handled || aiMode === "reading") return;
-            autoRelistenTimer = setTimeout(() => {
-                if (siriActive && aiMode !== "reading") startListeningLoop();
-            }, 550);
+            autoRelistenTimer = setTimeout(() => { if (siriActive && aiMode !== "reading") startListeningLoop(); }, 550);
         };
-
         try { rec.start(); } catch (_) {}
     }
 
     function handleTopAiButton() {
-        if (aiMode === "reading" || aiMode === "listening") {
-            cancelSiriByTap();
-            return;
-        }
+        if (aiMode === "reading" || aiMode === "listening") { cancelSiriByTap(); return; }
         if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
         siriActive = true;
         syncTopAiUi();
@@ -752,23 +733,18 @@
     }
 
     function stripJsonWrapper(raw) {
-        return String(raw || "")
-            .replace(/^```(?:json)?\s*/i, "")
-            .replace(/\s*```$/i, "")
-            .trim();
+        return String(raw || "").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
     }
 
     function extractReplyAndActions(raw) {
         const cleaned = stripJsonWrapper(raw);
         if (!cleaned) return { reply: "", actions: [] };
-
         try {
             const parsed = JSON.parse(cleaned);
             if (parsed && typeof parsed.reply === "string") {
                 return { reply: parsed.reply.trim(), actions: Array.isArray(parsed.actions) ? parsed.actions : [] };
             }
         } catch (_) {}
-
         const match = cleaned.match(/\{[\s\S]*\}/);
         if (match) {
             try {
@@ -777,57 +753,54 @@
                     return { reply: parsed.reply.trim(), actions: Array.isArray(parsed.actions) ? parsed.actions : [] };
                 }
             } catch (_) {}
-
             const replyMatch = match[0].match(/"reply"\s*:\s*"((?:\\.|[^"\\])*)"/);
             if (replyMatch) {
-                try {
-                    return { reply: JSON.parse(`"${replyMatch[1]}"`).trim(), actions: [] };
-                } catch (_) {
-                    return { reply: replyMatch[1].trim(), actions: [] };
-                }
+                try { return { reply: JSON.parse(`"${replyMatch[1]}"`).trim(), actions: [] }; }
+                catch (_) { return { reply: replyMatch[1].trim(), actions: [] }; }
             }
         }
-
-        if (/^\s*[\{\[]/.test(cleaned) || /"actions"\s*:/.test(cleaned)) {
-            return { reply: "", actions: [] };
-        }
+        if (/^\s*[\{\[]/.test(cleaned) || /"actions"\s*:/.test(cleaned)) return { reply: "", actions: [] };
         return { reply: cleaned, actions: [] };
     }
 
-    function inferConnectionActionsFromText(text) {
+    function parseCompoundConnectionRequest(text) {
         const q = normalizeSpokenTranscript(text);
         const actions = [];
-        const wantsRemove = /\b(remove|unselect|deselect|cancel|drop)\b/.test(q);
+        let needsSeriousClarification = false;
 
-        const rules = [
-            { id: "1", re: /\b(sugar\s*mommy|sugar\s*daddy|sugar)\b/ },
-            { id: "2", re: /\b(hookup|hook\s*up|short\s*time|sex\s*video|fwb|friends\s*with\s*benefits|fucking\s*mate)\b/ },
-            { id: "8", re: /\b(paid\s*chat|chatting|get\s*paid|rich\s*people)\b/ },
-            { id: "7", re: /\b(outside\s*nigeria|abroad|international)\b/ },
-            { id: "6", re: /\b(serious\s*relationship|in\s*nigeria|relationship)\b/ }
-        ];
-
-        for (const rule of rules) {
-            if (rule.re.test(q)) {
-                actions.push({ type: wantsRemove ? "deselect_connection" : "select_connection", id: rule.id });
-                if (SINGLE_SELECTION_IDS.has(rule.id)) break;
+        if (pendingSeriousClarification) {
+            if (/\binside nigeria\b/.test(q)) {
+                actions.push({ type: "select_connection", id: "6" });
+                pendingSeriousClarification = false;
+            } else if (/\boutside nigeria\b/.test(q)) {
+                actions.push({ type: "select_connection", id: "7" });
+                pendingSeriousClarification = false;
             }
         }
-        return actions;
-    }
 
-    function buildLocalDirectAnswer(userQuestion) {
-        const q = normalizeSpokenTranscript(userQuestion);
-        if (/\b(legit|scam|real|trust|safe)\b/.test(q)) {
-            return "You can check the fee breakdown on screen before paying and only continue if comfortable.";
+        const hasSugar = /\b(sugar\s*mommy|sugar\s*daddy|sugar)\b/.test(q);
+        const hasHookup = /\b(hookup|hook\s*up|short\s*time|fwb|friends\s*with\s*benefits|fucking\s*mate)\b/.test(q);
+        const hasPaidChat = /\b(paid\s*chat|chatting|get\s*paid|rich\s*people)\b/.test(q);
+        const hasOutside = /\boutside nigeria\b/.test(q);
+        const hasInside = /\binside nigeria\b/.test(q);
+        const hasSerious = /\bserious\s*relationship\b/.test(q) || hasOutside || hasInside;
+
+        if (hasSugar) actions.push({ type: "select_connection", id: "1" });
+        if (hasPaidChat && !hasSugar) actions.push({ type: "select_connection", id: "8" });
+        if (hasHookup && !hasSugar && !hasPaidChat) actions.push({ type: "select_connection", id: "2" });
+
+        if (hasOutside) {
+            actions.push({ type: "select_connection", id: "7" });
+            pendingSeriousClarification = false;
+        } else if (hasInside) {
+            actions.push({ type: "select_connection", id: "6" });
+            pendingSeriousClarification = false;
+        } else if (hasSerious) {
+            needsSeriousClarification = true;
+            pendingSeriousClarification = true;
         }
-        if (/\b(sugar\s*mommy|sugar\s*daddy|sugar)\b/.test(q)) {
-            return "I selected Sugar mommy or Sugar daddy for you.";
-        }
-        if (/\b(price|fee|cost|how\s*much|pay)\b/.test(q)) {
-            return "Membership fees are shown on the summary screen, and connection fees are picked after approval.";
-        }
-        return "Sorry, I missed that. Could you say your question again?";
+
+        return { actions, needsSeriousClarification };
     }
 
     async function callGroqWithModelFallback(messages) {
@@ -835,15 +808,11 @@
         for (const model of GROQ_MODELS) {
             const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
                 method: "POST",
-                headers: {
-                    "Authorization": `Bearer ${GROQ_API_KEY}`,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ model, temperature: 0.3, max_tokens: 130, messages })
+                headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
+                body: JSON.stringify({ model, temperature: 0.3, max_tokens: 140, messages })
             });
             if (res.ok) return res.json();
-            const txt = await res.text().catch(() => "");
-            lastErr = new Error(`HTTP ${res.status} ${txt.slice(0, 80)}`);
+            lastErr = new Error(`HTTP ${res.status}`);
             if (res.status !== 404) break;
         }
         throw lastErr || new Error("Groq request failed");
@@ -851,54 +820,52 @@
 
     async function askGroqAssistant(userQuestion) {
         const cleanedQ = normalizeSpokenTranscript(userQuestion);
+        const localParsed = parseCompoundConnectionRequest(cleanedQ);
         voiceHistory.push({ role: "user", text: cleanedQ });
         document.getElementById("siriCaptionPill").textContent = "Thinking...";
 
         const screenInstruction = SCREEN_AI_INSTRUCTIONS[currentActiveScreenId] || SCREEN_AI_INSTRUCTIONS.screenStart;
-        const contextPayload = {
-            currentScreen: currentActiveScreenId,
-            selectedConnections: selectedConnections.map(c => ({ id: c.id, label: c.label })),
-            membershipFeeTotalNgn: getMembershipTotalNgn(),
-            chosenApprovalFees,
-            selectedFinalTier
-        };
-
         const systemPrompt = [
-            "You are a natural, fluent voice assistant inside Connection Platform.",
+            "You are a fluent voice assistant inside Connection Platform.",
             screenInstruction,
-            "Interpret the user's speech even if words are missing or slightly misheard, answer directly in 1 to 2 short sentences, and include select_connection actions for every matching connection requested.",
-            "No markdown, no stray commas, no internal tags.",
-            'Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connection","id":"1"},{"type":"deselect_connection","id":"1"},{"type":"clear_connections"},{"type":"open_sex_video"},{"type":"get_connected"},{"type":"change_connection"},{"type":"pay_membership"},{"type":"select_tier","tier":"Basic"},{"type":"open_whatsapp"},{"type":"download_card"}]}'
+            "If the user asks for multiple connections, include a select_connection action for each.",
+            "If they ask for serious relationship without specifying inside or outside Nigeria, ask whether it is inside Nigeria or outside Nigeria.",
+            'Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connection","id":"1"},{"type":"get_connected"}]}'
         ].join(" ");
 
         try {
             const data = await callGroqWithModelFallback([
                 { role: "system", content: systemPrompt },
-                ...voiceHistory.slice(-8).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
-                { role: "user", content: `Context: ${JSON.stringify(contextPayload)}\nUser: ${cleanedQ}` }
+                ...voiceHistory.slice(-6).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
+                { role: "user", content: `Screen: ${currentActiveScreenId}. User: ${cleanedQ}` }
             ]);
             const raw = data?.choices?.[0]?.message?.content || "";
             const extracted = extractReplyAndActions(raw);
-            const actions = extracted.actions.length ? extracted.actions : inferConnectionActionsFromText(cleanedQ);
+            const actions = localParsed.actions.length ? localParsed.actions : extracted.actions;
+            executeAiActions(actions);
 
-            let finalReply = sanitizeSpeechText(extracted.reply);
-            if (!finalReply) {
-                finalReply = actions.length
-                    ? "Done, I updated your selection."
-                    : buildLocalDirectAnswer(cleanedQ);
+            let reply = sanitizeSpeechText(extracted.reply);
+            if (localParsed.needsSeriousClarification) {
+                reply = actions.length
+                    ? "I selected your other connection. Is the serious relationship inside Nigeria or outside Nigeria? When you are ready, tap Get Connected."
+                    : "Is the serious relationship inside Nigeria or outside Nigeria?";
+            } else if (!reply) {
+                reply = actions.length
+                    ? "I have updated your connection selection. When you are ready, tap Get Connected to proceed."
+                    : "Could you repeat your question or tell me which connection you want? When you are ready, tap Get Connected.";
             }
 
-            voiceHistory.push({ role: "ai", text: finalReply });
-            executeAiActions(actions);
-            speakPoliteText(finalReply, { showDock: true, keepListeningAfter: siriActive });
+            voiceHistory.push({ role: "ai", text: reply });
+            speakPoliteText(reply, { showDock: true, keepListeningAfter: siriActive });
         } catch (_) {
-            const inferred = inferConnectionActionsFromText(cleanedQ);
-            executeAiActions(inferred);
-            const retryPrompt = inferred.length
-                ? "I updated your selection. Could you repeat your question?"
-                : "Sorry, I didn't catch that clearly. Could you ask your question again?";
-            voiceHistory.push({ role: "ai", text: retryPrompt });
-            speakPoliteText(retryPrompt, { showDock: true, keepListeningAfter: siriActive });
+            executeAiActions(localParsed.actions);
+            const fallbackReply = localParsed.needsSeriousClarification
+                ? "Is the serious relationship inside Nigeria or outside Nigeria?"
+                : (localParsed.actions.length
+                    ? "I updated your selection. Could you repeat your question? When you are ready, tap Get Connected."
+                    : "Sorry, I didn't catch that. Could you ask your question again?");
+            voiceHistory.push({ role: "ai", text: fallbackReply });
+            speakPoliteText(fallbackReply, { showDock: true, keepListeningAfter: siriActive });
         }
     }
 
@@ -911,10 +878,6 @@
                 if (!selectedConnections.some(c => String(c.id) === id)) toggleConnection(id);
             } else if (act.type === "deselect_connection" && CONNECTION_OPTIONS[id]) {
                 if (selectedConnections.some(c => String(c.id) === id)) toggleConnection(id);
-            } else if (act.type === "clear_connections") {
-                selectedConnections = [];
-                localStorage.setItem("cp_selected_connections", "[]");
-                renderConnectionList();
             } else if (act.type === "open_sex_video") {
                 openSexVideoLink();
             } else if (act.type === "get_connected" && currentActiveScreenId === "screenStart") {
@@ -937,13 +900,13 @@
         });
     }
 
-    function narrateCurrentScreenIfNeeded() {
-        if (siriActive || aiMode !== "idle") return;
-        if (!currentActiveScreenId || SILENT_IDS.has(currentActiveScreenId)) return;
-        if (narratedScreens.has(currentActiveScreenId)) return;
-        const text = SCREEN_SPOKEN_EXPLANATIONS[currentActiveScreenId];
+    function unlockAndNarrateScreen(screenId) {
+        const targetId = screenId || currentActiveScreenId;
+        if (!targetId || SILENT_IDS.has(targetId) || siriActive || aiMode !== "idle") return;
+        if (narratedScreens.has(targetId)) return;
+        const text = SCREEN_SPOKEN_EXPLANATIONS[targetId];
         if (!text) return;
-        narratedScreens.add(currentActiveScreenId);
+        narratedScreens.add(targetId);
         speakPoliteText(text, { showDock: false, keepListeningAfter: false });
     }
 
@@ -956,9 +919,18 @@
             target.classList.add("active");
             target.scrollTop = 0;
             if (screenId !== "screenWelcome") localStorage.setItem("cp_current_screen", screenId);
-            target.addEventListener("scroll", narrateCurrentScreenIfNeeded, { passive: true, once: true });
+            target.addEventListener("scroll", () => unlockAndNarrateScreen(screenId), { passive: true, once: true });
         }
         syncTopAiUi();
+        if (!SILENT_IDS.has(screenId)) {
+            pendingScreenNarrationTimer = setTimeout(() => {
+                if (currentActiveScreenId === screenId) unlockAndNarrateScreen(screenId);
+            }, 300);
+        }
+    }
+
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
+        window.speechSynthesis.addEventListener("voiceschanged", () => window.speechSynthesis.getVoices());
     }
 
     ["pointerdown", "touchstart"].forEach(evt => {
@@ -969,7 +941,7 @@
                 return;
             }
             if (!e.target.closest("#siriDock, #floatingAiBtn")) {
-                narrateCurrentScreenIfNeeded();
+                unlockAndNarrateScreen(currentActiveScreenId);
             }
         }, { passive: true });
     });
@@ -1179,10 +1151,7 @@
                 const isSelected = chosenApprovalFees[id]?.id === opt.id;
                 btn.className = "fee-choice-btn" + (isSelected ? " selected" : "");
                 btn.innerHTML = `<span class="fee-choice-main">${opt.label}</span><span class="fee-choice-sub">${opt.sub}</span>`;
-                btn.onclick = () => {
-                    chosenApprovalFees[id] = opt;
-                    renderApprovalFeePickers();
-                };
+                btn.onclick = () => { chosenApprovalFees[id] = opt; renderApprovalFeePickers(); };
                 scrollList.appendChild(btn);
             });
 
@@ -1225,12 +1194,8 @@
             channels: ["bank_transfer"],
             ref: "CP_" + Date.now(),
             callback: () => {
-                if (requiresThirdTierPayment()) {
-                    showScreen("screenFinalTiers");
-                } else {
-                    renderMembershipCard(true);
-                    showScreen("screenMembershipCard");
-                }
+                if (requiresThirdTierPayment()) showScreen("screenFinalTiers");
+                else { renderMembershipCard(true); showScreen("screenMembershipCard"); }
             }
         }).openIframe();
     }
