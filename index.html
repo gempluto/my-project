@@ -336,6 +336,7 @@
     const SINGLE_SELECTION_IDS = new Set(["1", "8"]);
     const SILENT_IDS = new Set(["screenWelcome", "locationModal", "approvalLoadOverlay"]);
     const MEMBERSHIP_FEE_MAP = { "1": 2000, "2": 1000, "6": 1000, "7": 5000, "8": 5000 };
+    const VALID_SCREENS = new Set(["screenStart", "screenSelectionSummary", "screenPostPayProfile", "screenApproval", "screenFinalTiers", "screenMembershipCard"]);
 
     const CONNECTION_OPTIONS = {
         "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 4500, feeText: "₦4,500–₦20,000", page: "sugar_mommy.html", usesWhatsappContact: true },
@@ -386,16 +387,22 @@
     } catch (_) {}
 
     let chosenApprovalFees = {};
-    let selectedFinalTier = { name: "Basic", amount: 2500 };
-    let userPhotoDataUrl = localStorage.getItem("cp_user_photo_data") || "";
-    let currentActiveScreenId = "screenStart";
+    try { chosenApprovalFees = JSON.parse(localStorage.getItem("cp_chosen_approval_fees") || "{}"); } catch (_) {}
 
-    // Standalone Narrator state (one-shot per screen in this session, no looping, no re-reading past screens)
+    let selectedFinalTier = { name: "Basic", amount: 2500 };
+    try {
+        const t = JSON.parse(localStorage.getItem("cp_selected_final_tier") || "null");
+        if (t && t.name && t.amount) selectedFinalTier = t;
+    } catch (_) {}
+
+    let userPhotoDataUrl = localStorage.getItem("cp_user_photo_data") || "";
+    let currentActiveScreenId = localStorage.getItem("cp_current_screen") || "screenStart";
+    if (!VALID_SCREENS.has(currentActiveScreenId)) currentActiveScreenId = "screenStart";
+
     let narratorSpeaking = false;
     let narratorToken = 0;
     const narratedScreenSet = new Set();
 
-    // AI / Siri state
     let siriActive = false, aiMode = "idle", aiToken = 0, activeRecognizer = null, autoRelistenTimer = null;
     let pendingSeriousClarification = false;
     const voiceHistory = [];
@@ -671,13 +678,17 @@
 
     function showScreen(screenId) {
         stopAiVoiceAndListen();
-        currentActiveScreenId = screenId;
+        const targetId = VALID_SCREENS.has(screenId) ? screenId : "screenStart";
+        currentActiveScreenId = targetId;
         document.querySelectorAll(".stage-screen").forEach(el => el.classList.remove("active"));
         const target = document.getElementById(screenId);
         if (target) {
             target.classList.add("active");
             target.scrollTop = 0;
-            if (screenId !== "screenWelcome") localStorage.setItem("cp_current_screen", screenId);
+            if (screenId !== "screenWelcome") {
+                localStorage.setItem("cp_welcome_seen", "true");
+                localStorage.setItem("cp_current_screen", targetId);
+            }
         }
         syncTopAiUi();
     }
@@ -961,9 +972,20 @@
             const section = document.createElement("div"); section.className = "fee-picker-section";
             section.innerHTML = `<div class="info-panel-title">${id === "1" ? `${conn.label} — Choose from ₦4,500 to ₦20,000` : `${conn.label} — Choose from $5 to $40 (Naira shown below)`}</div>`;
             const scrollList = document.createElement("div"); scrollList.className = "fee-scroll-list";
-            options.forEach(opt => { const btn = document.createElement("button"); btn.type = "button"; btn.className = "fee-choice-btn" + (chosenApprovalFees[id]?.id === opt.id ? " selected" : ""); btn.innerHTML = `<span class="fee-choice-main">${opt.label}</span><span class="fee-choice-sub">${opt.sub}</span>`; btn.onclick = () => { chosenApprovalFees[id] = opt; renderApprovalFeePickers(); }; scrollList.appendChild(btn); });
+            options.forEach(opt => {
+                const btn = document.createElement("button"); btn.type = "button";
+                btn.className = "fee-choice-btn" + (chosenApprovalFees[id]?.id === opt.id ? " selected" : "");
+                btn.innerHTML = `<span class="fee-choice-main">${opt.label}</span><span class="fee-choice-sub">${opt.sub}</span>`;
+                btn.onclick = () => {
+                    chosenApprovalFees[id] = opt;
+                    localStorage.setItem("cp_chosen_approval_fees", JSON.stringify(chosenApprovalFees));
+                    renderApprovalFeePickers();
+                };
+                scrollList.appendChild(btn);
+            });
             section.appendChild(scrollList); container.appendChild(section);
         });
+        localStorage.setItem("cp_chosen_approval_fees", JSON.stringify(chosenApprovalFees));
         const totalNgn = activeList.reduce((sum, conn) => { const id = String(conn.id); return sum + (id === "1" || id === "8" ? Number(chosenApprovalFees[id]?.ngn || 0) : Number(conn.feeAmount || 0)); }, 0);
         document.getElementById("approvalSelectedTotalText").textContent = formatNaira(totalNgn);
     }
@@ -983,7 +1005,18 @@
         }, "connection_fee", "approvalError");
     }
 
-    function selectFinalTier(btn) { document.querySelectorAll(".tier-option-btn").forEach(b => b.classList.remove("selected")); btn.classList.add("selected"); selectedFinalTier = { name: btn.dataset.tier, amount: Number(btn.dataset.amount) }; }
+    function selectFinalTier(btn) {
+        document.querySelectorAll(".tier-option-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedFinalTier = { name: btn.dataset.tier, amount: Number(btn.dataset.amount) };
+        localStorage.setItem("cp_selected_final_tier", JSON.stringify(selectedFinalTier));
+    }
+
+    function syncFinalTierUiFromState() {
+        document.querySelectorAll(".tier-option-btn").forEach(b => {
+            b.classList.toggle("selected", b.dataset.tier === selectedFinalTier.name);
+        });
+    }
 
     function payFinalTierTransfer() {
         const tierAmount = Number(selectedFinalTier?.amount || 2500);
@@ -995,7 +1028,16 @@
         }, "final_tier", "finalTierError");
     }
 
-    function renderMembershipCard(showWa) { let profile = { name: "Member", location: "Nigeria" }; try { profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}"); } catch (_) {} document.getElementById("cardHolderName").textContent = profile.name || "Member"; document.getElementById("cardHolderLocation").textContent = profile.location || "Nigeria"; document.getElementById("cardConnectionClass").textContent = selectedConnections.map(c => c.label).join(" & ") || "Connection"; document.getElementById("whatsappRoutingBox").style.display = showWa ? "flex" : "none"; }
+    function renderMembershipCard(showWa) {
+        localStorage.setItem("cp_show_whatsapp_card", showWa ? "true" : "false");
+        let profile = { name: "Member", location: "Nigeria" };
+        try { profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}"); } catch (_) {}
+        document.getElementById("cardHolderName").textContent = profile.name || "Member";
+        document.getElementById("cardHolderLocation").textContent = profile.location || "Nigeria";
+        document.getElementById("cardConnectionClass").textContent = selectedConnections.map(c => c.label).join(" & ") || "Connection";
+        document.getElementById("whatsappRoutingBox").style.display = showWa ? "flex" : "none";
+    }
+
     function openWhatsAppContact() { let profile = { name: "Member" }; try { profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}"); } catch (_) {} window.open(`https://wa.me/${WHATSAPP_ONLY_NUMBER}?text=${encodeURIComponent(`Hello, I am ${profile.name || "a member"} from Connection Platform. Connection Platform brought me here to this phone number. My Membership ID is ${MEMBERSHIP_ID}.`)}`, "_blank", "noopener,noreferrer"); }
     function copyTextValue(val, el) { navigator.clipboard.writeText(val).then(() => { const prev = el.textContent; el.textContent = "Copied ✓"; setTimeout(() => { el.textContent = prev; }, 1800); }); }
 
@@ -1035,6 +1077,7 @@
             preview.src = userPhotoDataUrl; preview.classList.add("visible");
             document.getElementById("regPhotoPlaceholder").style.display = "none";
         }
+        syncFinalTierUiFromState();
 
         const params = new URLSearchParams(window.location.search);
         if (params.get("returned") === "gallery") {
@@ -1071,11 +1114,16 @@
             }
         }
 
-        if (localStorage.getItem("cp_welcome_seen") !== "true") {
+        if (currentActiveScreenId === "screenSelectionSummary") renderSelectionSummaryStage();
+        else if (currentActiveScreenId === "screenApproval") renderApprovalFeePickers();
+        else if (currentActiveScreenId === "screenMembershipCard") renderMembershipCard(localStorage.getItem("cp_show_whatsapp_card") === "true");
+
+        if (localStorage.getItem("cp_welcome_seen") !== "true" && currentActiveScreenId === "screenStart" && !selectedConnections.length) {
             showScreen("screenWelcome");
             setTimeout(() => { localStorage.setItem("cp_welcome_seen", "true"); showScreen("screenStart"); }, 2000);
         } else {
-            showScreen("screenStart");
+            localStorage.setItem("cp_welcome_seen", "true");
+            showScreen(currentActiveScreenId);
         }
     }
 
