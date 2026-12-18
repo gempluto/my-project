@@ -1003,8 +1003,7 @@
 
     const CONNECTION_OPTIONS = {
         "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 2000, feeText: "₦2,000", page: "sugar_mommy.html", usesWhatsappContact: true },
-        "2": { id: "2", label: "Hookup or short time girls group", feeAmount: 1000, feeText: "₦1,000", page: "media_exchange.html", usesWhatsappContact: false },
-        "3": { id: "3", label: "Sex video call and friends with benefits", feeAmount: 1000, feeText: "₦1,000", page: "media_exchange.html", usesWhatsappContact: false },
+        "2": { id: "2", label: "Hookup, short time girls, Sex video call and friends with benefits", feeAmount: 1000, feeText: "₦1,000", page: "media_exchange.html", usesWhatsappContact: false },
         "6": { id: "6", label: "Serious relationship in Nigeria", feeAmount: 1000, feeText: "₦1,000", page: "serious_ng.html", usesWhatsappContact: false },
         "7": { id: "7", label: "Serious relationship outside Nigeria", feeAmount: 5000, feeText: "₦5,000", page: "serious_int.html", usesWhatsappContact: false },
         "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 5000, feeText: "₦5,000", page: "paid_chat.html", usesWhatsappContact: true }
@@ -1014,8 +1013,11 @@
     try {
         const saved = JSON.parse(localStorage.getItem("cp_selected_connections") || "[]");
         selectedConnections = saved
-            .map(c => CONNECTION_OPTIONS[String(c.id)] || null)
-            .filter(Boolean);
+            .map(c => {
+                const key = String(c.id) === "3" ? "2" : String(c.id);
+                return CONNECTION_OPTIONS[key] || null;
+            })
+            .filter((item, idx, arr) => item && arr.findIndex(x => x.id === item.id) === idx);
     } catch (_) {
         selectedConnections = [];
     }
