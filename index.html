@@ -77,9 +77,9 @@
             cursor: pointer;
             box-shadow: 0 4px 14px rgba(24, 24, 23, 0.16);
         }
+        .floating-ai-btn.speaking { background: var(--ink-dark); color: #f7f4ed; }
         .floating-ai-btn svg { width: 15px; height: 15px; fill: currentColor; }
 
-        /* BOTTOM SIRI ORB + CAPTION (TAP ANYWHERE ELSE TO CANCEL) */
         .siri-dock {
             position: absolute;
             left: 14px;
@@ -298,11 +298,11 @@
 
 <div class="app-shell">
     <div id="floatingAiWrap" class="floating-ai-wrap">
-        <button type="button" id="floatingAiBtn" class="floating-ai-btn" onclick="activateSiriVoice()">
+        <button type="button" id="floatingAiBtn" class="floating-ai-btn" onclick="handleTopAiButton()">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
             </svg>
-            <span>Ask a Question</span>
+            <span id="floatingAiLabel">Ask a Question</span>
         </button>
     </div>
 
@@ -480,7 +480,7 @@
 
 <script>
     const GROQ_API_KEY = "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";
-    const GROQ_MODELS = ["llama-3.1-8b-instant", "openai/gpt-oss-20b"];
+    const GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-20b"];
     const USD_TO_NGN_RATE = 1600;
 
     const PAYSTACK_PUBLIC_KEY = "pk_live_ac4e9511512fcb4d749683e115fdc947f62e5dca";
@@ -514,7 +514,7 @@
         screenStart: "Help the user choose a connection on the main menu in 1 to 2 natural sentences.",
         screenSelectionSummary: "Explain the membership summary naturally in 1 to 2 short sentences without discounting prices.",
         screenPostPayProfile: "Guide the user to enter their name and photo for the 8 to 10 minute approval check.",
-        screenApproval: "Explain the scrollable fee choices naturally: Sugar is 4,500 to 20,000 Naira, paid chat is 5 to 40 dollars converted to Naira, hookup/mates is 3,000 Naira, serious relationships are 4,000 Naira.",
+        screenApproval: "Explain the scrollable fee choices naturally: Sugar is 4,500 to 20,000 Naira, paid chat is 5 to 40 dollars converted to Naira, hookup and mates is 3,000 Naira, serious relationships are 4,000 Naira.",
         screenFinalTiers: "Explain Basic (2,500), Fast-Track (5,500), and Instant (10,500) clearly in 1 to 2 sentences.",
         screenMembershipCard: "Congratulate the user on card 444808 and mention copying, saving, or WhatsApp +2349059296020."
     };
@@ -551,54 +551,22 @@
     let currentActiveScreenId = "screenStart";
 
     let siriActive = false;
-    let aiState = "idle";
-    let speechToken = 0;
-    let recognizer = null;
+    let aiMode = "idle"; // idle | reading | listening
+    let aiToken = 0;
+    let activeRecognizer = null;
     let autoRelistenTimer = null;
-    let cachedVoices = [];
-    const speechQueueGuard = [];
     const autoReadScreensDone = new Set();
     const chatConversation = [];
     let approvalCountdownInterval = null;
-    let iosAudioUnlocked = false;
 
     function clearTimers() {
         if (autoRelistenTimer) { clearTimeout(autoRelistenTimer); autoRelistenTimer = null; }
     }
 
-    function refreshVoiceCache() {
-        if (!("speechSynthesis" in window)) return;
-        cachedVoices = window.speechSynthesis.getVoices() || [];
-    }
-
-    function unlockIosSpeechOnce() {
-        if (iosAudioUnlocked || !("speechSynthesis" in window)) return;
-        iosAudioUnlocked = true;
-        try {
-            const ping = new SpeechSynthesisUtterance(" ");
-            ping.volume = 0.01;
-            ping.lang = "en-US";
-            speechQueueGuard.push(ping);
-            window.speechSynthesis.speak(ping);
-        } catch (_) {}
-    }
-
-    function pickBestBrowserVoice() {
-        if (!cachedVoices.length) refreshVoiceCache();
-        const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
-        if (isIos) {
-            return cachedVoices.find(v => /samantha|ava|allison|serena|daniel/i.test(v.name) && /^en/i.test(v.lang))
-                || cachedVoices.find(v => /^en-US|^en-GB/i.test(v.lang))
-                || cachedVoices.find(v => /^en/i.test(v.lang))
-                || null;
-        }
-        return cachedVoices.find(v => /natural|neural|google|samantha|aria|jenny|libby|ava/i.test(v.name) && /^en/i.test(v.lang))
-            || cachedVoices.find(v => /^en(-|_|$)/i.test(v.lang))
-            || cachedVoices[0] || null;
-    }
-
     function syncTopAiUi() {
         const wrap = document.getElementById("floatingAiWrap");
+        const btn = document.getElementById("floatingAiBtn");
+        const label = document.getElementById("floatingAiLabel");
         const dock = document.getElementById("siriDock");
         const circle = document.getElementById("siriCircleBtn");
         const core = document.getElementById("siriCircleCore");
@@ -616,23 +584,44 @@
         }
 
         wrap.classList.add("visible");
-        dock.classList.toggle("show", siriActive || aiState === "reading");
-        circle.classList.toggle("listening", aiState === "listening");
-        circle.classList.toggle("reading", aiState === "reading");
-        core.textContent = aiState === "reading" ? "VOX" : "MIC";
-        if (aiState === "listening") caption.textContent = "Listening...";
+        btn.classList.toggle("speaking", aiMode === "reading");
+        if (aiMode === "reading") label.textContent = "Stop Reading";
+        else if (aiMode === "listening") label.textContent = "Listening...";
+        else label.textContent = "Ask a Question";
+
+        dock.classList.toggle("show", siriActive || aiMode === "reading");
+        circle.classList.toggle("listening", aiMode === "listening");
+        circle.classList.toggle("reading", aiMode === "reading");
+        core.textContent = aiMode === "reading" ? "VOX" : "MIC";
+        if (aiMode === "listening") caption.textContent = "Listening...";
+    }
+
+    function stopAiVoiceAndListen() {
+        aiToken++;
+        clearTimers();
+        aiMode = siriActive ? "listening" : "idle";
+        if (activeRecognizer) {
+            try { activeRecognizer.stop(); } catch (_) {}
+            activeRecognizer = null;
+        }
+        if ("speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        syncTopAiUi();
     }
 
     function cancelSiriByTap() {
         siriActive = false;
-        aiState = "idle";
-        speechToken++;
+        aiMode = "idle";
+        aiToken++;
         clearTimers();
-        if (recognizer) { try { recognizer.stop(); } catch (_) {} recognizer = null; }
+        if (activeRecognizer) {
+            try { activeRecognizer.stop(); } catch (_) {}
+            activeRecognizer = null;
+        }
         if ("speechSynthesis" in window) {
             try { window.speechSynthesis.cancel(); } catch (_) {}
         }
-        speechQueueGuard.length = 0;
         document.getElementById("siriChatDrawer").classList.remove("show");
         syncTopAiUi();
     }
@@ -646,78 +635,97 @@
             .trim();
     }
 
-    function speakText(text, onDone, keepListeningAfter) {
+    // Matches the gallery's working speechSynthesis loop (no pre-speak cancel/resume wedge)
+    function speakPoliteText(text, options = {}) {
+        const { showDock = false, onDone = null, keepListeningAfter = false } = options;
+        aiToken++;
+        clearTimers();
+        if ("speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+
+        const token = ++aiToken;
         const clean = sanitizeSpeechText(text);
         if (!clean) {
+            aiMode = siriActive && keepListeningAfter ? "listening" : "idle";
+            syncTopAiUi();
             if (onDone) onDone();
             return;
         }
 
-        const token = ++speechToken;
-        const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
-        document.getElementById("siriCaptionPill").textContent = clean.length > 95 ? clean.slice(0, 92) + "..." : clean;
-        aiState = "reading";
+        if (showDock) {
+            document.getElementById("siriCaptionPill").textContent = clean.length > 95 ? clean.slice(0, 92) + "..." : clean;
+        }
+        aiMode = "reading";
         syncTopAiUi();
 
+        if (!("speechSynthesis" in window)) {
+            aiMode = siriActive && keepListeningAfter ? "listening" : "idle";
+            syncTopAiUi();
+            if (onDone) onDone();
+            return;
+        }
+
+        const chunks = clean.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+        const voices = window.speechSynthesis.getVoices() || [];
+        const preferred = voices.find(v => /natural|neural|google|samantha|aria|jenny|libby/i.test(v.name) && /^en/i.test(v.lang))
+            || voices.find(v => /^en/i.test(v.lang))
+            || null;
+
+        let i = 0;
         const finish = () => {
-            if (token !== speechToken) return;
+            if (token !== aiToken) return;
             if (onDone) onDone();
             if (siriActive && keepListeningAfter) {
                 startListeningLoop();
             } else {
-                aiState = "idle";
+                aiMode = "idle";
                 syncTopAiUi();
             }
         };
 
-        if (!("speechSynthesis" in window)) { finish(); return; }
-
-        const voice = pickBestBrowserVoice();
-        const u = new SpeechSynthesisUtterance(clean);
-        if (voice) u.voice = voice;
-        u.lang = voice?.lang || (isIos ? "en-US" : "en-NG");
-        u.rate = 1.0;
-        u.pitch = 1.02;
-        u.volume = 1.0;
-        speechQueueGuard.push(u);
-
-        u.onstart = () => {
-            if (token !== speechToken) return;
-            aiState = "reading";
-            syncTopAiUi();
-        };
-        u.onend = finish;
-        u.onerror = finish;
-
-        try {
-            if (!isIos && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
-                window.speechSynthesis.cancel();
+        const next = () => {
+            if (token !== aiToken || i >= chunks.length) {
+                finish();
+                return;
             }
-            window.speechSynthesis.resume();
+            const u = new SpeechSynthesisUtterance(chunks[i++]);
+            if (preferred) u.voice = preferred;
+            u.rate = 0.96;
+            u.pitch = 1.02;
+            u.onend = () => {
+                if (token !== aiToken) return;
+                autoRelistenTimer = setTimeout(next, 120);
+            };
+            u.onerror = () => {
+                if (token === aiToken) finish();
+            };
             window.speechSynthesis.speak(u);
-        } catch (_) {
-            finish();
-        }
+        };
+        next();
     }
 
     function startListeningLoop() {
         if (!siriActive) return;
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
-            aiState = "idle";
+            aiMode = "idle";
             syncTopAiUi();
             document.getElementById("siriDrawerStatus").textContent = "Voice not supported here. Type below.";
             document.getElementById("siriChatDrawer").classList.add("show");
             return;
         }
 
-        if (recognizer) { try { recognizer.stop(); } catch (_) {} recognizer = null; }
-        aiState = "listening";
+        if (activeRecognizer) {
+            try { activeRecognizer.stop(); } catch (_) {}
+            activeRecognizer = null;
+        }
+        aiMode = "listening";
         syncTopAiUi();
 
         const rec = new SpeechRec();
-        recognizer = rec;
-        rec.lang = "en-US";
+        activeRecognizer = rec;
+        rec.lang = "en-NG";
         rec.interimResults = false;
         rec.maxAlternatives = 1;
         let handled = false;
@@ -726,34 +734,37 @@
             const transcript = (ev.results?.[0]?.[0]?.transcript || "").trim();
             if (transcript && !handled) {
                 handled = true;
-                recognizer = null;
+                activeRecognizer = null;
                 document.getElementById("siriCaptionPill").textContent = transcript;
                 askGroqAssistant(transcript);
             }
         };
 
         rec.onerror = () => {
-            recognizer = null;
+            activeRecognizer = null;
             if (!siriActive) return;
             autoRelistenTimer = setTimeout(() => {
-                if (siriActive && aiState !== "reading") startListeningLoop();
+                if (siriActive && aiMode !== "reading") startListeningLoop();
             }, 650);
         };
 
         rec.onend = () => {
-            recognizer = null;
-            if (!siriActive || handled || aiState === "reading") return;
+            activeRecognizer = null;
+            if (!siriActive || handled || aiMode === "reading") return;
             autoRelistenTimer = setTimeout(() => {
-                if (siriActive && aiState !== "reading") startListeningLoop();
+                if (siriActive && aiMode !== "reading") startListeningLoop();
             }, 550);
         };
 
         try { rec.start(); } catch (_) {}
     }
 
-    function activateSiriVoice() {
-        refreshVoiceCache();
-        unlockIosSpeechOnce();
+    function handleTopAiButton() {
+        if (aiMode === "reading" || aiMode === "listening") {
+            cancelSiriByTap();
+            return;
+        }
+        if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
         siriActive = true;
         syncTopAiUi();
         startListeningLoop();
@@ -805,7 +816,6 @@
     }
 
     async function askGroqAssistant(userQuestion) {
-        unlockIosSpeechOnce();
         chatConversation.push({ role: "user", text: userQuestion });
         if (document.getElementById("siriChatDrawer").classList.contains("show")) renderSiriHistory();
         document.getElementById("siriDrawerStatus").textContent = "Thinking...";
@@ -840,13 +850,13 @@
             if (document.getElementById("siriChatDrawer").classList.contains("show")) renderSiriHistory();
             document.getElementById("siriDrawerStatus").textContent = "Chat";
             executeAiActions(actions);
-            speakText(finalReply, null, siriActive);
+            speakPoliteText(finalReply, { showDock: true, keepListeningAfter: siriActive });
         } catch (_) {
             const fallback = "I could not reach the assistant right now. You can still tap your options on screen.";
             chatConversation.push({ role: "ai", text: fallback });
             document.getElementById("siriChatDrawer").classList.add("show");
             renderSiriHistory();
-            speakText(fallback, null, false);
+            speakPoliteText(fallback, { showDock: true, keepListeningAfter: false });
         }
     }
 
@@ -893,12 +903,7 @@
     }
 
     function showScreen(screenId) {
-        speechToken++;
-        clearTimers();
-        if ("speechSynthesis" in window) {
-            try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
-        aiState = siriActive ? "listening" : "idle";
+        stopAiVoiceAndListen();
         currentActiveScreenId = screenId;
         document.querySelectorAll(".stage-screen").forEach(el => el.classList.remove("active"));
         const target = document.getElementById(screenId);
@@ -912,21 +917,19 @@
 
     ["pointerdown", "touchstart"].forEach(evt => {
         document.addEventListener(evt, (e) => {
-            refreshVoiceCache();
-            unlockIosSpeechOnce();
+            if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
 
-            // Tap anywhere outside the Siri orb/drawer cancels Siri & stops talking
-            if ((siriActive || aiState === "reading") && !e.target.closest("#siriDock, #siriChatDrawer, #floatingAiBtn")) {
+            if ((siriActive || aiMode === "reading") && !e.target.closest("#siriDock, #siriChatDrawer, #floatingAiBtn")) {
                 cancelSiriByTap();
                 return;
             }
 
             if (e.target.closest("#floatingAiWrap, #siriDock, #siriChatDrawer")) return;
             if (!currentActiveScreenId || SILENT_IDS.has(currentActiveScreenId)) return;
-            if (autoReadScreensDone.has(currentActiveScreenId)) return;
+            if (autoReadScreensDone.has(currentActiveScreenId) || aiMode !== "idle") return;
             autoReadScreensDone.add(currentActiveScreenId);
             const explain = SCREEN_SPOKEN_EXPLANATIONS[currentActiveScreenId] || "";
-            if (explain) speakText(explain, null, false);
+            if (explain) speakPoliteText(explain, { showDock: false, keepListeningAfter: false });
         }, { passive: true });
     });
 
@@ -1260,12 +1263,8 @@
         }, "image/png");
     }
 
-    if ("speechSynthesis" in window) {
-        refreshVoiceCache();
-        window.speechSynthesis.onvoiceschanged = refreshVoiceCache;
-    }
-
     window.addEventListener("DOMContentLoaded", () => {
+        if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
         renderConnectionList();
         const params = new URLSearchParams(window.location.search);
         if (params.get("returned") === "gallery") {
