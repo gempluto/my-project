@@ -550,17 +550,17 @@
             background: var(--bg-card);
             border: 1.5px solid var(--border-sand);
             border-radius: 16px;
-            padding: 24px 20px;
+            padding: 26px 20px;
             box-shadow: 0 18px 40px rgba(24, 24, 23, 0.25);
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 14px;
+            gap: 16px;
             text-align: center;
         }
 
         .modal-title {
-            font-size: 19px;
+            font-size: 20px;
             font-weight: 800;
             color: var(--ink-dark);
         }
@@ -568,7 +568,7 @@
         .modal-body {
             font-size: 14px;
             color: #3f3b34;
-            line-height: 1.5;
+            line-height: 1.55;
         }
 
         .load-overlay {
@@ -839,7 +839,7 @@
         </div>
     </div>
 
-    <!-- SCREEN 4: AFTER PAYMENT — ASK FOR NAME & PICTURE ONLY -->
+    <!-- SCREEN 4: AFTER PAYMENT — ASK FOR NAME & PICTURE ONLY (LOCATION ALREADY ALLOWED) -->
     <div id="screenPostPayProfile" class="stage-screen">
         <div class="screen-inner">
             <div class="screen-title">Complete Your Details</div>
@@ -974,14 +974,14 @@
 
 </div>
 
-<!-- 4-SECOND PHONE LOCATION LOADING SCREEN (TEXT AT TOP, SPINNER AT BOTTOM, NO BUTTONS) -->
+<!-- 4-SECOND SHARE PHONE LOCATION LOADING SCREEN (NO BUTTON, NO GEOLOCATION) -->
 <div id="locationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle">
     <div class="modal-card">
-        <div id="locationModalTitle" class="modal-title">Share Phone Location</div>
+        <div id="locationModalTitle" class="modal-title">Sharing phone location</div>
         <div class="modal-body">
-            Share phone location so we can connect you with people near you.
+            Sharing phone location so we can connect you with people around you and near your location.
         </div>
-        <div class="spinner" style="margin-top:6px;"></div>
+        <div class="spinner"></div>
     </div>
 </div>
 
@@ -1120,12 +1120,12 @@
             : "None";
     }
 
-    function saveDetectedLocation(coordsText) {
+    function saveDetectedLocation(labelText) {
         localStorage.setItem("cp_location_shared", "true");
-        localStorage.setItem("cp_detected_location", coordsText);
+        localStorage.setItem("cp_detected_location", labelText);
         try {
             const profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-            profile.location = coordsText;
+            profile.location = labelText;
             localStorage.setItem("cp_user_profile", JSON.stringify(profile));
         } catch (_) {}
     }
