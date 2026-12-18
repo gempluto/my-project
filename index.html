@@ -773,7 +773,7 @@
 
 <div class="app-shell">
 
-    <!-- ONE-TIME AUTO-ADVANCING WELCOME SCREEN (2 SECONDS, NO BUTTON) -->
+    <!-- ONE-TIME AUTO-ADVANCING WELCOME SCREEN (2 SECONDS, NO BUTTON, SILENT) -->
     <div id="screenWelcome" class="stage-screen">
         <div class="screen-inner welcome-inner">
             <div class="welcome-title">Welcome</div>
@@ -974,7 +974,7 @@
 
 </div>
 
-<!-- 4-SECOND SHARE PHONE LOCATION LOADING SCREEN (NO BUTTON, NO GEOLOCATION) -->
+<!-- 4-SECOND SHARE PHONE LOCATION LOADING SCREEN (NO BUTTON, NO GEOLOCATION, SILENT) -->
 <div id="locationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle">
     <div class="modal-card">
         <div id="locationModalTitle" class="modal-title">Sharing phone location</div>
@@ -985,7 +985,7 @@
     </div>
 </div>
 
-<!-- 5 TO 8 SECOND LOADING SCREEN AFTER PICTURE UPLOAD -->
+<!-- 5 TO 8 SECOND LOADING SCREEN AFTER PICTURE UPLOAD (SILENT) -->
 <div id="approvalLoadOverlay" class="load-overlay">
     <div class="spinner"></div>
     <div id="loadOverlayTitle" class="screen-title">Processing Your Selected Connection...</div>
@@ -1000,6 +1000,7 @@
     const SEX_VIDEO_URL = "https://www.pornhub.com/video/search?search=big+ass+ebony";
 
     const SINGLE_SELECTION_IDS = new Set(["1", "8"]);
+    const SILENT_SPEECH_IDS = new Set(["screenWelcome", "locationModal", "approvalLoadOverlay"]);
 
     const CONNECTION_OPTIONS = {
         "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 2000, feeText: "₦2,000", page: "sugar_mommy.html", usesWhatsappContact: true },
@@ -1026,6 +1027,82 @@
     let selectedFinalTier = { name: "Basic", amount: 2500 };
     let welcomeTimerId = null;
     let locationTimerId = null;
+
+    let voiceReadEnabled = localStorage.getItem("cp_voice_read") !== "false";
+    let speechUnlocked = false;
+    let lastSpokenScreen = "";
+
+    function stopScreenSpeech() {
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+    }
+
+    function getSpeechTextForScreen(screenId) {
+        const root = document.getElementById(screenId);
+        if (!root) return "";
+
+        if (screenId === "screenStart") {
+            const subtitle = root.querySelector(".screen-subtitle")?.innerText?.trim() || "Select the connections you want below.";
+            const options = Array.from(root.querySelectorAll(".connection-item-btn .conn-left span:last-child"))
+                .map(el => el.innerText.trim())
+                .filter(Boolean);
+            return `${subtitle} Available connections: ${options.join(". ")}.`;
+        }
+
+        if (screenId === "screenSelectionSummary") {
+            const reason = root.querySelector(".fee-reason-box")?.innerText?.trim() || "";
+            const rows = Array.from(root.querySelectorAll("#membershipFeePanel .kv-row"));
+            const totalRow = rows[rows.length - 1];
+            const totalText = totalRow ? totalRow.innerText.replace(/\s+/g, " ").trim() : "";
+            return `${reason} ${totalText}`.trim();
+        }
+
+        const title = root.querySelector(".screen-title")?.innerText?.trim() || "";
+        const subtitle = root.querySelector(".screen-subtitle")?.innerText?.trim() || "";
+        const panelText = root.querySelector(".info-panel-body")?.innerText?.trim() || "";
+        return [title, subtitle, panelText].filter(Boolean).join(". ");
+    }
+
+    function speakCurrentView(screenId, force = false) {
+        if (!voiceReadEnabled || SILENT_SPEECH_IDS.has(screenId) || !("speechSynthesis" in window)) {
+            stopScreenSpeech();
+            return;
+        }
+
+        if (!speechUnlocked) return;
+        if (!force && lastSpokenScreen === screenId) return;
+
+        const text = getSpeechTextForScreen(screenId).trim();
+        if (!text) return;
+
+        lastSpokenScreen = screenId;
+        stopScreenSpeech();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-NG";
+        utterance.rate = 1.0;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function unlockSpeechOnFirstGesture() {
+        if (speechUnlocked) return;
+        speechUnlocked = true;
+
+        const locationModal = document.getElementById("locationModal");
+        const approvalOverlay = document.getElementById("approvalLoadOverlay");
+        if (locationModal?.classList.contains("show") || approvalOverlay?.classList.contains("show")) {
+            return;
+        }
+
+        const activeScreen = document.querySelector(".stage-screen.active");
+        if (activeScreen && !SILENT_SPEECH_IDS.has(activeScreen.id)) {
+            speakCurrentView(activeScreen.id, true);
+        }
+    }
+
+    window.addEventListener("pointerdown", unlockSpeechOnFirstGesture, { passive: true, once: true });
+    window.addEventListener("touchstart", unlockSpeechOnFirstGesture, { passive: true, once: true });
 
     function openSexVideoLink() {
         window.open(SEX_VIDEO_URL, "_blank", "noopener,noreferrer");
@@ -1056,6 +1133,8 @@
             if (screenId !== "screenWelcome") {
                 localStorage.setItem("cp_current_screen", screenId);
             }
+            lastSpokenScreen = "";
+            speakCurrentView(screenId);
         }
     }
 
@@ -1133,6 +1212,7 @@
     }
 
     function startLocationLoadingAndQueue() {
+        stopScreenSpeech();
         if (locationTimerId) clearTimeout(locationTimerId);
         document.getElementById("locationModal").classList.add("show");
 
@@ -1540,6 +1620,7 @@
 
         localStorage.setItem("cp_user_profile", JSON.stringify({ name: nameVal, location: locVal }));
 
+        stopScreenSpeech();
         document.getElementById("loadOverlayTitle").textContent = "Processing Your Selected Connection...";
         document.getElementById("loadOverlaySubtitle").textContent = "Verifying your name, picture, and chosen match before approval. Please wait.";
 
