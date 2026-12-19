@@ -122,7 +122,6 @@
         .verify-subtitle { font-size: 13.5px; color: var(--wa-text-secondary); line-height: 1.45; max-width: 330px; margin-bottom: 8px; }
         .verify-timer { font-size: 13px; font-weight: 700; color: var(--wa-green); }
 
-        /* Toast / Status Banner for auto-cancel & card */
         .vn-toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #1f2c34; color: #e9edef; border: 1px solid rgba(255,255,255,0.12); padding: 7px 14px; border-radius: 18px; font-size: 12.5px; font-weight: 600; z-index: 3000; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; white-space: nowrap; }
         .vn-toast.show { opacity: 1; }
 
@@ -146,7 +145,7 @@
         .wa-ticks { display: inline-flex; align-items: center; color: var(--wa-blue-tick); }
         .message img.chat-photo { width: 100%; max-height: 260px; object-fit: cover; border-radius: 9px; margin-bottom: 5px; display: block; cursor: pointer; }
 
-        /* Aligned WhatsApp Voice Note Bubble */
+        /* Voice Note Bubble */
         .message.voice-msg { width: 292px; max-width: 88%; padding: 8px 10px 7px 10px; }
         .vn-bubble-row { display: flex; align-items: center; gap: 8px; width: 100%; }
         .vn-play-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: rgba(233,237,239,0.92); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
@@ -162,14 +161,13 @@
         .vn-mic-tag { position: absolute; bottom: -1px; left: -3px; width: 17px; height: 17px; border-radius: 50%; background: var(--wa-sender-bubble); color: var(--wa-green); display: flex; align-items: center; justify-content: center; }
         .vn-transcript-note { margin-top: 5px; font-size: 11.5px; color: rgba(233,237,239,0.78); font-style: italic; }
 
-        /* Membership Card Action inside Chat */
         .card-download-btn { margin-top: 8px; width: 100%; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: #0b141a; border: none; border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
 
         /* Persistent Gallery Button Area */
         .persistent-btn-area { display: none; padding: 11px 14px; background: var(--wa-input-bar); border-top: 1px solid #D4AF37; text-align: center; flex-shrink: 0; z-index: 25; }
         .persistent-btn-hint { font-size: 12px; color: #e9edef; margin-bottom: 8px; opacity: 0.9; }
         .persistent-btn-list { display: flex; flex-direction: column; gap: 8px; }
-        .match-gallery-btn { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); color: #000000; padding: 12px 14px; border-radius: 10px; font-weight: 800; display: block; width: 100%; font-size: 13.5px; text-transform: uppercase; border: none; cursor: pointer; }
+        .match-gallery-btn { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); color: #000000; padding: 12px 14px; border-radius: 10px; font-weight: 800; display: block; width: 100%; font-size: 13px; text-transform: uppercase; border: none; cursor: pointer; line-height: 1.3; }
 
         .copy-btn { background: rgba(37,211,102,0.16); color: var(--wa-green); padding: 2px 8px; border-radius: 6px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(37,211,102,0.38); margin: 2px 0; font-size: 13.5px; }
         .fee-warn-inline { color: #ff6b6b; font-size: 12px; font-weight: 700; margin-top: 4px; display: block; }
@@ -188,17 +186,20 @@
 
         .mic-send-btn { background: transparent; color: var(--wa-text-primary); border: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: transform 0.15s ease, background 0.15s ease; touch-action: none; user-select: none; -webkit-user-select: none; }
         .mic-send-btn.send-mode { background: var(--wa-green); color: #0b141a; }
-        .mic-send-btn.holding { transform: scale(1.42); background: var(--wa-green); color: #0b141a; box-shadow: 0 4px 16px rgba(37,211,102,0.45); }
+        .mic-send-btn.holding { transform: scale(1.22); background: var(--wa-green); color: #0b141a; box-shadow: 0 4px 16px rgba(37,211,102,0.45); }
 
-        .vn-hold-bar { position: absolute; inset: 0; background: var(--wa-input-bar); padding: 7px 54px calc(7px + env(safe-area-inset-bottom)) 14px; display: none; align-items: center; justify-content: space-between; z-index: 22; }
+        .vn-hold-bar { position: absolute; inset: 0; background: var(--wa-input-bar); padding: 7px 10px calc(7px + env(safe-area-inset-bottom)) 14px; display: none; align-items: center; justify-content: space-between; gap: 8px; z-index: 24; }
         .vn-hold-bar.show { display: flex; }
-        .vn-rec-left { display: flex; align-items: center; gap: 10px; }
+        .vn-rec-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
         .vn-red-mic { color: var(--wa-red); display: flex; align-items: center; animation: micBlink 1s infinite; }
         @keyframes micBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.28; } }
-        .vn-timer { font-size: 16px; font-variant-numeric: tabular-nums; color: var(--wa-text-primary); font-weight: 500; }
-        .vn-slide-hint { font-size: 14px; color: var(--wa-text-secondary); display: flex; align-items: center; gap: 4px; }
+        .vn-timer { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--wa-text-primary); font-weight: 600; }
+        .vn-slide-hint { font-size: 13px; color: var(--wa-text-secondary); display: flex; align-items: center; gap: 4px; flex: 1; justify-content: center; overflow: hidden; white-space: nowrap; }
+        .vn-hold-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .vn-cancel-mini-btn { background: rgba(255,255,255,0.08); color: var(--wa-text-secondary); border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; font-weight: 700; }
+        .vn-send-hold-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--wa-green); color: #0b141a; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 10px rgba(37,211,102,0.38); }
 
-        .vn-lock-pill { position: absolute; right: 10px; bottom: calc(64px + env(safe-area-inset-bottom)); width: 38px; height: 82px; border-radius: 20px; background: #202c33; border: 0.5px solid rgba(255,255,255,0.08); display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0 8px; color: var(--wa-text-primary); z-index: 25; }
+        .vn-lock-pill { position: absolute; right: 56px; bottom: calc(64px + env(safe-area-inset-bottom)); width: 38px; height: 74px; border-radius: 20px; background: #202c33; border: 0.5px solid rgba(255,255,255,0.08); display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0 8px; color: var(--wa-text-primary); z-index: 25; }
         .vn-lock-pill.show { display: flex; }
 
         .vn-locked-dock { display: none; flex-direction: column; background: var(--wa-input-bar); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); gap: 12px; z-index: 26; }
@@ -277,6 +278,12 @@
                 <span>Slide to cancel</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
             </div>
+            <div class="vn-hold-actions">
+                <button type="button" class="vn-cancel-mini-btn" onclick="cancelVoiceNote(true)" title="Cancel">✕</button>
+                <button type="button" id="vnHoldSendBtn" class="vn-send-hold-btn" onclick="manualSendVoiceNote()" title="Send Voice Note">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+                </button>
+            </div>
         </div>
 
         <div id="vnLockedDock" class="vn-locked-dock">
@@ -291,7 +298,7 @@
                 <button type="button" id="vnPauseBtn" class="vn-pause-btn" onclick="togglePauseVoiceNote()" title="Pause / Resume">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
                 </button>
-                <button type="button" class="vn-send-locked-btn" onclick="finishAndSendVoiceNote()" title="Send Voice Note">
+                <button type="button" class="vn-send-locked-btn" onclick="manualSendVoiceNote()" title="Send Voice Note">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
                 </button>
             </div>
@@ -333,8 +340,6 @@
 </div>
 
 <script>
-    const API_KEY = "";
-    const DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions";
     const BACKEND_CHAT_URL = "/api/chat";
     const SUPABASE_URL = "https://eupaqmrilobhvmbpvpuw.supabase.co";
     const SUPABASE_KEY = "sb_publishable_PjtLrDn-bHNoz9hm5FM_yQ_LI8NUxrU";
@@ -342,6 +347,11 @@
     const WELCOME_SPLASH_MS = 2500;
     const MEMBERSHIP_CARD_ID = "444808";
     const WHATSAPP_ONLY_NUMBER = "+2349059296020";
+
+    // Private QA codes (never exposed to users or system prompt)
+    const PRIVATE_POP_BYPASS_CODE = "88421";
+    const PRIVATE_RESET_CODE = "3334";
+    const FUNNEL_STATE_KEY = "cp_funnel_state_v1";
 
     const SINGLE_MATCH_ONLY_PAGES = new Set(["sugar_mommy.html", "paid_chat.html"]);
 
@@ -371,43 +381,60 @@
 • Get paid for chatting with rich people abroad (₦8000)`;
 
     const SYSTEM_INSTRUCTIONS = `HUMAN PERSONA & AI DENIAL POLICY:
-You are Mercy, a human representative for Connection Platform. NEVER admit to being an AI or bot. Keep replies plain English with no asterisks (*).
-
-INITIAL GATE RULE (STRICT):
-Before sending any payment amount or Moniepoint account details (6765911129 / Akono Mercy Uka), verify the user has provided ALL THREE:
-1. Their name
-2. Their city/location
-3. Which connection(s) they want
-If ANY of the three is missing, ask ONLY for the missing item(s) and repeat any unanswered question from those three before sending account details.
-
-INITIAL WELCOME FORMAT:
-Number only the main questions (1, 2), and use bullet dots (•) — never numbers — for the connections list.
+You are Mercy, a human representative for Connection Platform. NEVER admit to being an AI or bot. Keep replies plain English with no asterisks (*). Never print internal tags like [PAYMENT_VERIFIED_UNLOCK] or [SHOW_CHANGE_MATCH_BUTTON] unless strictly instructed by the system.
 
 PAYMENT ACCOUNT:
 Account Name: Akono Mercy Uka
 Account Number: 6765911129
 Bank Name: Moniepoint MFB
 
-STAGE 1 (Membership Fee):
-Use the normal membership fee(s) for their chosen connection(s). Once paid, instruct them to open the gallery button(s) and append [PAYMENT_VERIFIED_UNLOCK].
-
-STAGE 2 (Connection Fee — After Personal Photo & 8–10s Verification):
-- NEVER reveal payout multipliers or formulas to the user.
-- For Sugar Mommy / Sugar Daddy: ask for an amount between ₦4,500 and ₦20,000 (background 45x payout calculation hidden). State that this payment includes getting the person's phone number and send account details once chosen.
-- For Get Paid for Chatting with Rich People Abroad: ask for an amount in Naira between ₦5,000 and ₦50,000 (no dollar currency; background 48x payout calculation hidden). State that this payment includes getting the person's phone number and send account details once chosen.
-- For all other connections: state the connection fee, note that this payment includes getting the person's phone number, and provide the Moniepoint account details.
-
-STAGE 3 (Release & Protection Tier):
-1. Basic (₦2,500): 24hr release.
-2. Fast-Track (₦5,500): 5hr release + 2yr Insurance.
-3. Instant (₦10,500): 1hr release + Lifetime Insurance.
-After final tier payment proof, issue Membership ID 444808 and WhatsApp routing +2349059296020.`;
+STEP LOCK RULES:
+- Always stay on the current locked step.
+- Step 1: Collect user's name and city.
+- Step 2: Collect connection choice(s) 1-8.
+- Step 3: State the exact membership fee total for their chosen connection(s) and Moniepoint details. Do NOT say payment is verified until a valid receipt is checked.
+- Step 4: After membership payment is verified, user picks match(es) from the gallery.
+- Step 5: Ask for a personal photo of the user.
+- Step 6: After verification, state connection fee / negotiation rules (never reveal payout multipliers or internal formulas).
+- Step 7-11: WhatsApp number, occupation, insurance/speed tier, final Moniepoint step, then Membership ID 444808 and WhatsApp +2349059296020.`;
 
     const BLUE_TICKS_SVG = `<span class="wa-ticks"><svg width="16" height="11" viewBox="0 0 18 12" fill="none"><path d="M1.5 6.3L4.8 9.6L11.8 2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 6.3L9.5 9.6L16.5 2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
     const PLAY_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
     const PAUSE_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
     const SMALL_MIC_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>`;
     const USER_AVATAR_FALLBACK = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%232a3942'/><circle cx='20' cy='15' r='7' fill='%238696a0'/><path d='M7 36c1.5-7 7-11 13-11s11.5 4 13 11' fill='%238696a0'/></svg>`;
+
+    function defaultFunnelState() {
+        return {
+            step: "ASK_NAME_CITY",
+            name: "",
+            city: "",
+            connections: [],
+            membershipTotal: 0,
+            membershipPaid: false,
+            galleryQueue: [],
+            currentIndex: 0,
+            collectedMatches: [],
+            autoChainPending: false,
+            connectionFeeTotal: 0,
+            connectionFeePaid: false,
+            whatsapp: "",
+            occupation: "",
+            tier: "",
+            completed: false
+        };
+    }
+
+    function loadFunnelState() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(FUNNEL_STATE_KEY) || "null");
+            if (raw && typeof raw === "object") return { ...defaultFunnelState(), ...raw };
+        } catch (_) {}
+        return defaultFunnelState();
+    }
+
+    let funnelState = loadFunnelState();
+    function saveFunnelState() { try { localStorage.setItem(FUNNEL_STATE_KEY, JSON.stringify(funnelState)); } catch (_) {} }
 
     let chatHistory = [];
     let hasUserChatted = false;
@@ -419,13 +446,12 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         }
     } catch (_) { chatHistory = []; }
 
-    let selectedConnections = [];
-    try { selectedConnections = JSON.parse(localStorage.getItem('selected_connections') || '[]'); } catch (_) { selectedConnections = []; }
+    let selectedConnections = Array.isArray(funnelState.connections) ? [...funnelState.connections] : [];
     let pendingCategoryPage = localStorage.getItem('pending_category_page') || '';
     let pendingCategoryName = localStorage.getItem('pending_category_name') || '';
     let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
     let isSending = false;
-    let awaitingConnectionFeeAmount = null; // 'sugar' | 'paid_chat' | null
+    let awaitingConnectionFeeAmount = null;
 
     function showToast(msg) {
         const el = document.getElementById('vnToast');
@@ -464,17 +490,17 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         });
     }
 
-    function formatClockTime(d = new Date()) {
-        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-    }
-    function formatDuration(sec) {
-        const t = Math.max(0, Math.floor(sec || 0));
-        return `${Math.floor(t / 60)}:${t % 60 < 10 ? '0' : ''}${t % 60}`;
-    }
+    function formatClockTime(d = new Date()) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); }
+    function formatDuration(sec) { const t = Math.max(0, Math.floor(sec || 0)); return `${Math.floor(t / 60)}:${t % 60 < 10 ? '0' : ''}${t % 60}`; }
     function stripAsterisks(s) { return s ? s.replace(/\*/g, '') : ''; }
     function sanitizeAssistantReply(s) {
         if (!s) return '';
-        return stripAsterisks(s).replace(/[^.!?\n]*\b(?:45[\s-]*times|45x|46[\s-]*times|46x|48[\s-]*times|48x|payout\s*multiplier)\b[^.!?\n]*[.!?]?/gi, '').replace(/\n{3,}/g, '\n\n').trim();
+        return stripAsterisks(s)
+            .replace(/\[PAYMENT_VERIFIED_UNLOCK\]/gi, '')
+            .replace(/\[SHOW_CHANGE_MATCH_BUTTON\]/gi, '')
+            .replace(/[^.!?\n]*\b(?:45[\s-]*times|45x|46[\s-]*times|46x|48[\s-]*times|48x|payout\s*multiplier)\b[^.!?\n]*[.!?]?/gi, '')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
     }
 
     function saveChatHistory() {
@@ -494,6 +520,9 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
 
     function saveSelectedConnections() {
         try {
+            funnelState.connections = selectedConnections;
+            funnelState.membershipTotal = selectedConnections.reduce((sum, c) => sum + (Number(c.feeAmount) || 0), 0);
+            saveFunnelState();
             localStorage.setItem('selected_connections', JSON.stringify(selectedConnections));
             if (selectedConnections.length > 0) {
                 pendingCategoryPage = selectedConnections[0].page;
@@ -513,7 +542,7 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         try {
             let visitorId = localStorage.getItem('cp_visitor_id') || ('visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
             localStorage.setItem('cp_visitor_id', visitorId);
-            let visitorName = localStorage.getItem('cp_visitor_name') || ('Visitor #' + visitorId.slice(-4).toUpperCase());
+            let visitorName = funnelState.name || localStorage.getItem('cp_visitor_name') || ('Visitor #' + visitorId.slice(-4).toUpperCase());
             localStorage.setItem('cp_visitor_name', visitorName);
             const nowIso = new Date().toISOString();
             const nowClock = formatClockTime();
@@ -532,7 +561,95 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         } catch (_) {}
     }
 
-    // Downloadable Membership Card (Paystack style + 444808 + WhatsApp routing)
+    // Private Reset Code (3334)
+    function executePrivateReset() {
+        stopAnyPlayingVoiceNote();
+        [
+            'deepseek_chat_history', 'selected_connections', 'gallery_queue',
+            'queued_match_images', 'pending_match_images', 'membership_fee_paid',
+            'gallery_selection_completed', 'pending_category_page', 'pending_category_name',
+            'selected_category_name', 'unlocked_gallery_url', 'unlocked_gallery_name',
+            'active_gallery_queue_id', 'active_gallery_page', 'active_gallery_label',
+            'cp_hidden_sugar_payout', 'cp_hidden_paidchat_payout', 'cp_visitor_id', 'cp_visitor_name',
+            FUNNEL_STATE_KEY
+        ].forEach(k => localStorage.removeItem(k));
+        funnelState = defaultFunnelState();
+        chatHistory = [];
+        selectedConnections = [];
+        pendingCategoryPage = '';
+        pendingCategoryName = '';
+        hasUserChatted = false;
+        awaitingConnectionFeeAmount = null;
+        isSending = false;
+        document.getElementById('messageInput').value = '';
+        clearFile();
+        checkPersistentButtonState();
+        renderChatMessages();
+        showToast('Session reset (new customer)');
+    }
+
+    function verifyProofOfPayment(ocrText, userText, expectedAmount) {
+        const combined = `${ocrText || ""} ${userText || ""}`.toLowerCase();
+        const hasAccount = /6765911129/.test(combined.replace(/\s+/g, "")) || /akono\s*mercy\s*uka/.test(combined);
+        const hasStatus = /(successful|completed|approved|settled|confirmed|paid|credited|received)/.test(combined);
+        const amounts = [...combined.matchAll(/(?:₦|ngn|n)?\s*(\d{1,3}(?:,\d{3})+|\d{4,6})(?:\.\d{2})?/g)]
+            .map(m => Number(m[1].replace(/,/g, "")))
+            .filter(n => n >= 500 && n <= 500000);
+        const maxAmt = amounts.length ? Math.max(...amounts) : 0;
+        const amountOk = expectedAmount > 0 ? maxAmt >= expectedAmount : maxAmt > 0;
+        return { valid: hasAccount && hasStatus && amountOk, hasAccount, hasStatus, amountOk, maxAmt };
+    }
+
+    function unlockMembershipGalleries() {
+        const src = funnelState.connections.length ? funnelState.connections : [{ id: 'default', label: pendingCategoryName || 'Match', page: pendingCategoryPage || 'serious_ng.html', feeAmount: 0 }];
+        const queue = src.map((item, idx) => ({
+            queueId: `${item.id || idx}_${item.page}_${idx}`,
+            optionId: item.id || String(idx + 1),
+            label: item.label,
+            page: item.page,
+            completed: false
+        }));
+        funnelState.membershipPaid = true;
+        funnelState.step = "GALLERY_CHAIN";
+        funnelState.galleryQueue = queue;
+        funnelState.currentIndex = 0;
+        funnelState.collectedMatches = [];
+        funnelState.autoChainPending = false;
+        saveFunnelState();
+        localStorage.setItem('membership_fee_paid', 'true');
+        localStorage.setItem('gallery_selection_completed', 'false');
+        saveGalleryQueue(queue);
+        checkPersistentButtonState();
+    }
+
+    // Private Proof-of-Payment Bypass Code (88421)
+    function handlePrivatePopBypass() {
+        let botReply = '';
+        if (funnelState.step === "AWAIT_MEMBERSHIP_POP" || !funnelState.membershipPaid) {
+            if (!funnelState.connections.length) {
+                selectedConnections = [CONNECTION_OPTIONS["6"]];
+                saveSelectedConnections();
+            }
+            unlockMembershipGalleries();
+            const names = funnelState.galleryQueue.map(q => q.label).join(", ");
+            botReply = `Payment verified. Click the button below to open your galleries (${names}) and select your match(es).`;
+        } else if (funnelState.step === "AWAIT_CONNECTION_FEE") {
+            funnelState.connectionFeePaid = true;
+            funnelState.step = "AWAIT_WHATSAPP";
+            saveFunnelState();
+            botReply = 'Final Key Verified. What is your active WhatsApp number for Group Integration?';
+        } else if (funnelState.step === "AWAIT_TIER_PAYMENT") {
+            funnelState.completed = true;
+            funnelState.step = "DONE";
+            saveFunnelState();
+            botReply = `Payment verified. Your Membership ID is ${MEMBERSHIP_CARD_ID}. WhatsApp Only: ${WHATSAPP_ONLY_NUMBER}.`;
+        } else {
+            botReply = 'Payment verified for current stage.';
+        }
+        const botMsg = { role: 'assistant', content: botReply, time: formatClockTime() };
+        chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
+    }
+
     function downloadMembershipCardPng() {
         const canvas = document.createElement('canvas');
         canvas.width = 1080; canvas.height = 675;
@@ -540,15 +657,11 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
         grad.addColorStop(0, '#181817'); grad.addColorStop(0.5, '#2a2824'); grad.addColorStop(1, '#181817');
         ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#f3efe6'; ctx.font = '900 32px sans-serif';
-        ctx.fillText('CONNECTION PLATFORM', 56, 86);
-        ctx.fillStyle = '#d8d0c0'; ctx.font = '700 22px sans-serif';
-        ctx.fillText('WhatsApp Only: ' + WHATSAPP_ONLY_NUMBER, 56, 568);
+        ctx.fillStyle = '#f3efe6'; ctx.font = '900 32px sans-serif'; ctx.fillText('CONNECTION PLATFORM', 56, 86);
+        ctx.fillStyle = '#d8d0c0'; ctx.font = '700 22px sans-serif'; ctx.fillText('WhatsApp Only: ' + WHATSAPP_ONLY_NUMBER, 56, 568);
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#ffffff'; ctx.font = '900 76px sans-serif';
-        ctx.fillText(MEMBERSHIP_CARD_ID, canvas.width - 56, 335);
-        ctx.fillStyle = '#f3efe6'; ctx.font = 'italic 700 28px sans-serif';
-        ctx.fillText((pendingCategoryName || 'Connection').slice(0, 34), canvas.width - 56, 545);
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 76px sans-serif'; ctx.fillText(MEMBERSHIP_CARD_ID, canvas.width - 56, 335);
+        ctx.fillStyle = '#f3efe6'; ctx.font = 'italic 700 28px sans-serif'; ctx.fillText((pendingCategoryName || 'Connection').slice(0, 34), canvas.width - 56, 545);
         canvas.toBlob(async (blob) => {
             if (!blob) return;
             const fileName = `Connection-Platform-${MEMBERSHIP_CARD_ID}.png`;
@@ -644,7 +757,7 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         scrollToBottom(false);
     }
 
-    // Audio Chimes
+    // Audio Chimes & Replay
     let audioCtx = null;
     function getAudioCtx() {
         if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
@@ -664,7 +777,6 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         } catch (_) {}
     }
 
-    // Replay Controller
     let activeAudioPlayer = null, activeAudioCleanup = null;
     function stopAnyPlayingVoiceNote() {
         if (activeAudioPlayer) { try { activeAudioPlayer.pause(); } catch (_) {} activeAudioPlayer = null; }
@@ -697,65 +809,31 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
             if (simTimer) { clearInterval(simTimer); simTimer = null; }
             simElapsed = 0;
         }
-
         speedPill.addEventListener('click', (e) => {
-            e.stopPropagation();
-            speedIdx = (speedIdx + 1) % speeds.length;
+            e.stopPropagation(); speedIdx = (speedIdx + 1) % speeds.length;
             speedPill.textContent = `${speeds[speedIdx]}x`;
             if (audioObj) audioObj.playbackRate = speeds[speedIdx];
         });
-
         waveBarsWrap.addEventListener('click', (e) => {
             const r = waveBarsWrap.getBoundingClientRect();
             const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-            if (audioObj && isFinite(audioObj.duration) && audioObj.duration > 0) {
-                audioObj.currentTime = ratio * audioObj.duration;
-                updateProgressUI(ratio, audioObj.currentTime);
-            } else {
-                simElapsed = ratio * totalDur;
-                updateProgressUI(ratio, simElapsed);
-            }
+            if (audioObj && isFinite(audioObj.duration) && audioObj.duration > 0) { audioObj.currentTime = ratio * audioObj.duration; updateProgressUI(ratio, audioObj.currentTime); }
+            else { simElapsed = ratio * totalDur; updateProgressUI(ratio, simElapsed); }
         });
-
         playBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             const audioSrc = msg.audioUrl || msg.audioDataUrl;
-            if (audioObj && !audioObj.paused) {
-                audioObj.pause(); playBtn.innerHTML = PLAY_SVG; speedPill.style.display = 'none'; return;
-            }
-            if (simTimer) {
-                clearInterval(simTimer); simTimer = null; playBtn.innerHTML = PLAY_SVG; speedPill.style.display = 'none'; return;
-            }
+            if (audioObj && !audioObj.paused) { audioObj.pause(); playBtn.innerHTML = PLAY_SVG; speedPill.style.display = 'none'; return; }
+            if (simTimer) { clearInterval(simTimer); simTimer = null; playBtn.innerHTML = PLAY_SVG; speedPill.style.display = 'none'; return; }
             stopAnyPlayingVoiceNote();
-            playBtn.innerHTML = PAUSE_SVG;
-            speedPill.style.display = 'inline-block';
-
+            playBtn.innerHTML = PAUSE_SVG; speedPill.style.display = 'inline-block';
             if (audioSrc) {
-                audioObj = new Audio(audioSrc);
-                audioObj.playbackRate = speeds[speedIdx];
-                audioObj.addEventListener('timeupdate', () => {
-                    const d = (isFinite(audioObj.duration) && audioObj.duration > 0) ? audioObj.duration : totalDur;
-                    updateProgressUI(audioObj.currentTime / d, audioObj.currentTime);
-                });
+                audioObj = new Audio(audioSrc); audioObj.playbackRate = speeds[speedIdx];
+                audioObj.addEventListener('timeupdate', () => { const d = (isFinite(audioObj.duration) && audioObj.duration > 0) ? audioObj.duration : totalDur; updateProgressUI(audioObj.currentTime / d, audioObj.currentTime); });
                 audioObj.addEventListener('ended', () => { resetToIdle(); audioObj = null; activeAudioPlayer = null; activeAudioCleanup = null; });
-                activeAudioPlayer = audioObj;
-                activeAudioCleanup = () => { resetToIdle(); audioObj = null; };
-                audioObj.play().catch(() => {
-                    if (msg.transcript && 'speechSynthesis' in window) {
-                        const u = new SpeechSynthesisUtterance(msg.transcript);
-                        u.rate = speeds[speedIdx];
-                        u.onend = () => { resetToIdle(); activeAudioCleanup = null; };
-                        window.speechSynthesis.speak(u);
-                    } else resetToIdle();
-                });
+                activeAudioPlayer = audioObj; activeAudioCleanup = () => { resetToIdle(); audioObj = null; };
+                audioObj.play().catch(() => resetToIdle());
                 return;
-            }
-
-            if (msg.transcript && 'speechSynthesis' in window) {
-                const u = new SpeechSynthesisUtterance(msg.transcript);
-                u.rate = speeds[speedIdx];
-                u.onend = () => { resetToIdle(); activeAudioCleanup = null; };
-                window.speechSynthesis.speak(u);
             }
             activeAudioCleanup = () => resetToIdle();
             simTimer = setInterval(() => {
@@ -766,7 +844,7 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         });
     }
 
-    // Voice Note Recorder with 2-second auto-cancel / auto-send rule
+    // Voice Note Recorder
     let mediaRecorder = null, mediaStream = null, audioChunks = [], vnSpeechRec = null, vnTranscript = '';
     let vnIsRecording = false, vnIsPaused = false, vnIsLocked = false, vnStartTime = 0, vnAccumulatedMs = 0;
     let vnTimerInterval = null, vnAnalyser = null, vnAnimFrame = null, vnPeaks = [], vnStartX = 0, vnStartY = 0, vnActivePointerId = null;
@@ -774,36 +852,20 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
 
     function initWhatsAppVoiceNote() {
         const liveBars = document.getElementById('vnLiveBars');
-        if (liveBars && liveBars.children.length === 0) {
-            for (let i = 0; i < 34; i++) liveBars.appendChild(document.createElement('span'));
-        }
+        if (liveBars && liveBars.children.length === 0) { for (let i = 0; i < 34; i++) liveBars.appendChild(document.createElement('span')); }
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SR) {
-            vnSpeechRec = new SR();
-            vnSpeechRec.lang = 'en-NG';
-            vnSpeechRec.continuous = true;
-            vnSpeechRec.interimResults = true;
+            vnSpeechRec = new SR(); vnSpeechRec.lang = 'en-NG'; vnSpeechRec.continuous = true; vnSpeechRec.interimResults = true;
             vnSpeechRec.onresult = (ev) => {
-                let finalPart = '', interimPart = '';
-                for (let i = 0; i < ev.results.length; i++) {
-                    if (ev.results[i].isFinal) finalPart += ev.results[i][0].transcript + ' ';
-                    else interimPart += ev.results[i][0].transcript;
-                }
-                vnTranscript = (finalPart + interimPart).trim();
+                let f = '', i = '';
+                for (let k = 0; k < ev.results.length; k++) { if (ev.results[k].isFinal) f += ev.results[k][0].transcript + ' '; else i += ev.results[k][0].transcript; }
+                vnTranscript = (f + i).trim();
             };
             vnSpeechRec.onerror = () => {};
         }
     }
-
-    function getCurrentRecordingSeconds() {
-        return (vnAccumulatedMs + ((vnIsRecording && !vnIsPaused) ? (Date.now() - vnStartTime) : 0)) / 1000;
-    }
-    function updateRecordTimers() {
-        const f = formatDuration(getCurrentRecordingSeconds());
-        document.getElementById('vnHoldTimer').textContent = f;
-        document.getElementById('vnLockedTimer').textContent = f;
-    }
-
+    function getCurrentRecordingSeconds() { return (vnAccumulatedMs + ((vnIsRecording && !vnIsPaused) ? (Date.now() - vnStartTime) : 0)) / 1000; }
+    function updateRecordTimers() { const f = formatDuration(getCurrentRecordingSeconds()); document.getElementById('vnHoldTimer').textContent = f; document.getElementById('vnLockedTimer').textContent = f; }
     function startLiveWaveformLoop() {
         const liveBars = Array.from(document.querySelectorAll('#vnLiveBars span'));
         const dataArray = vnAnalyser ? new Uint8Array(vnAnalyser.frequencyBinCount) : null;
@@ -811,49 +873,31 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
             if (!vnIsRecording) return;
             let level = 18;
             if (!vnIsPaused) {
-                if (vnAnalyser && dataArray) {
-                    vnAnalyser.getByteFrequencyData(dataArray);
-                    let sum = 0; for (let i = 0; i < 24; i++) sum += dataArray[i] || 0;
-                    level = Math.max(15, Math.min(100, Math.round((sum / 24 / 180) * 100)));
-                } else {
-                    level = Math.floor(22 + Math.random() * 68);
-                }
+                if (vnAnalyser && dataArray) { vnAnalyser.getByteFrequencyData(dataArray); let s = 0; for (let i = 0; i < 24; i++) s += dataArray[i] || 0; level = Math.max(15, Math.min(100, Math.round((s / 24 / 180) * 100))); }
+                else level = Math.floor(22 + Math.random() * 68);
                 vnPeaks.push(level);
-                if (liveBars.length > 0) {
-                    const first = liveBars[0];
-                    first.style.height = `${Math.max(4, Math.round((level / 100) * 24))}px`;
-                    document.getElementById('vnLiveBars').appendChild(first);
-                }
+                if (liveBars.length > 0) { const first = liveBars[0]; first.style.height = `${Math.max(4, Math.round((level / 100) * 24))}px`; document.getElementById('vnLiveBars').appendChild(first); }
             }
             vnAnimFrame = requestAnimationFrame(tick);
         }
         vnAnimFrame = requestAnimationFrame(tick);
     }
-
     async function beginVoiceNoteRecording(e) {
         if (vnIsRecording || isSending || document.getElementById('inputAreaBox').classList.contains('disabled')) return;
         stopAnyPlayingVoiceNote();
-        vnIsRecording = true; vnIsPaused = false; vnIsLocked = false;
-        vnTranscript = ''; vnPeaks = []; audioChunks = []; vnAccumulatedMs = 0;
+        vnIsRecording = true; vnIsPaused = false; vnIsLocked = false; vnTranscript = ''; vnPeaks = []; audioChunks = []; vnAccumulatedMs = 0;
         vnStartTime = Date.now(); vnStartX = e.clientX || 0; vnStartY = e.clientY || 0;
-        playWhatsAppTone('start');
-        actionBtn.classList.add('holding');
-        document.getElementById('vnHoldBar').classList.add('show');
-        document.getElementById('vnLockPill').classList.add('show');
-        document.getElementById('vnSlideHint').style.transform = 'translateX(0px)';
-        document.getElementById('vnSlideHint').style.opacity = '1';
-        updateRecordTimers();
-        vnTimerInterval = setInterval(updateRecordTimers, 150);
+        playWhatsAppTone('start'); actionBtn.classList.add('holding');
+        document.getElementById('vnHoldBar').classList.add('show'); document.getElementById('vnLockPill').classList.add('show');
+        document.getElementById('vnSlideHint').style.transform = 'translateX(0px)'; document.getElementById('vnSlideHint').style.opacity = '1';
+        updateRecordTimers(); vnTimerInterval = setInterval(updateRecordTimers, 150);
         if (vnSpeechRec) { try { vnSpeechRec.start(); } catch (_) {} }
         try {
             if (navigator.mediaDevices?.getUserMedia) {
                 mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 if (!vnIsRecording) { mediaStream.getTracks().forEach(t => t.stop()); return; }
                 const ctx = getAudioCtx();
-                if (ctx) {
-                    const src = ctx.createMediaStreamSource(mediaStream);
-                    vnAnalyser = ctx.createAnalyser(); vnAnalyser.fftSize = 64; src.connect(vnAnalyser);
-                }
+                if (ctx) { const src = ctx.createMediaStreamSource(mediaStream); vnAnalyser = ctx.createAnalyser(); vnAnalyser.fftSize = 64; src.connect(vnAnalyser); }
                 mediaRecorder = new MediaRecorder(mediaStream);
                 mediaRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) audioChunks.push(ev.data); };
                 mediaRecorder.start(150);
@@ -861,16 +905,12 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         } catch (_) {}
         startLiveWaveformLoop();
     }
-
     function lockVoiceNoteRecording() {
         if (!vnIsRecording || vnIsLocked) return;
-        vnIsLocked = true;
-        actionBtn.classList.remove('holding');
-        document.getElementById('vnHoldBar').classList.remove('show');
-        document.getElementById('vnLockPill').classList.remove('show');
+        vnIsLocked = true; actionBtn.classList.remove('holding');
+        document.getElementById('vnHoldBar').classList.remove('show'); document.getElementById('vnLockPill').classList.remove('show');
         document.getElementById('vnLockedDock').classList.add('show');
     }
-
     function togglePauseVoiceNote() {
         if (!vnIsRecording || !vnIsLocked) return;
         const pauseBtn = document.getElementById('vnPauseBtn');
@@ -886,7 +926,6 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
             pauseBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;
         }
     }
-
     function cleanupRecorderUI() {
         vnIsRecording = false; vnIsPaused = false; vnIsLocked = false; vnActivePointerId = null;
         if (vnTimerInterval) { clearInterval(vnTimerInterval); vnTimerInterval = null; }
@@ -898,111 +937,62 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         document.getElementById('vnLockedDock').classList.remove('show');
         toggleInputButton();
     }
-
     function cancelVoiceNote(playTone = true) {
         if (!vnIsRecording) return;
         if (playTone) playWhatsAppTone('cancel');
         if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch (_) {} }
         if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
         mediaRecorder = null; vnAnalyser = null; audioChunks = [];
-        cleanupRecorderUI();
-        showToast('Voice note canceled');
+        cleanupRecorderUI(); showToast('Voice note canceled');
     }
-
-    async function finishAndSendVoiceNote() {
+    async function manualSendVoiceNote() { if (vnIsRecording) await finishAndSendVoiceNote(true); }
+    async function finishAndSendVoiceNote(forceManual = false) {
         if (!vnIsRecording) return;
         const sec = getCurrentRecordingSeconds();
-        // Strict 2-second rule: < 2s auto-cancels; >= 2s auto-sends
-        if (sec < 2.0) {
-            cancelVoiceNote(true);
-            return;
-        }
-        const durationSec = Math.max(2, Math.round(sec));
+        if (!forceManual && sec < 2.0) { cancelVoiceNote(true); return; }
+        if (forceManual && sec < 0.6) { cancelVoiceNote(true); return; }
+        const durationSec = Math.max(1, Math.round(sec));
         const capturedTranscript = vnTranscript.trim();
-        const peaks = Array.from({ length: 28 }, (_, i) => {
-            if (!vnPeaks.length) return 22 + ((i * 19) % 68);
-            return Math.max(16, Math.min(100, vnPeaks[Math.floor((i / 28) * vnPeaks.length)] || 30));
-        });
+        const peaks = Array.from({ length: 28 }, (_, i) => !vnPeaks.length ? (22 + ((i * 19) % 68)) : Math.max(16, Math.min(100, vnPeaks[Math.floor((i / 28) * vnPeaks.length)] || 30)));
         playWhatsAppTone('send');
         const activeRec = mediaRecorder, activeStream = mediaStream;
         mediaRecorder = null; mediaStream = null; vnAnalyser = null;
         cleanupRecorderUI();
-
-        if (activeRec && activeRec.state !== 'inactive') {
-            await new Promise(r => { activeRec.onstop = r; try { activeRec.stop(); } catch (_) { r(); } });
-        }
+        if (activeRec && activeRec.state !== 'inactive') await new Promise(r => { activeRec.onstop = r; try { activeRec.stop(); } catch (_) { r(); } });
         if (activeStream) activeStream.getTracks().forEach(t => t.stop());
-
         let audioUrl = '', audioDataUrl = '';
         if (audioChunks.length > 0) {
             const blob = new Blob(audioChunks, { type: activeRec?.mimeType || 'audio/webm' });
             audioUrl = URL.createObjectURL(blob);
-            try {
-                audioDataUrl = await new Promise(res => {
-                    const fr = new FileReader();
-                    fr.onloadend = () => res(typeof fr.result === 'string' ? fr.result : '');
-                    fr.onerror = () => res('');
-                    fr.readAsDataURL(blob);
-                });
-            } catch (_) {}
+            try { audioDataUrl = await new Promise(res => { const fr = new FileReader(); fr.onloadend = () => res(typeof fr.result === 'string' ? fr.result : ''); fr.onerror = () => res(''); fr.readAsDataURL(blob); }); } catch (_) {}
         }
         audioChunks = [];
-
-        if (isSending) return;
-        isSending = true;
+        if (isSending) return; isSending = true;
         const wasFreshInitial = !hasUserChatted && chatHistory.length === 0;
-        if (!hasUserChatted) {
-            hasUserChatted = true;
-            if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() });
-        }
-        const apiText = capturedTranscript
-            ? `[User sent a ${formatDuration(durationSec)} voice note saying]: "${capturedTranscript}"`
-            : `[User sent a ${formatDuration(durationSec)} voice note]`;
-        const voiceMsgObj = {
-            role: 'user', isVoiceNote: true, duration: durationSec, peaks, audioUrl, audioDataUrl,
-            transcript: capturedTranscript, content: apiText,
-            displayCaption: capturedTranscript ? `🎤 Voice note (${formatDuration(durationSec)}): ${capturedTranscript}` : `🎤 Voice note (${formatDuration(durationSec)})`,
-            time: formatClockTime()
-        };
+        if (!hasUserChatted) { hasUserChatted = true; if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() }); }
+        const apiText = capturedTranscript ? `[User sent a ${formatDuration(durationSec)} voice note saying]: "${capturedTranscript}"` : `[User sent a ${formatDuration(durationSec)} voice note]`;
+        const voiceMsgObj = { role: 'user', isVoiceNote: true, duration: durationSec, peaks, audioUrl, audioDataUrl, transcript: capturedTranscript, content: apiText, displayCaption: capturedTranscript ? `🎤 Voice note (${formatDuration(durationSec)}): ${capturedTranscript}` : `🎤 Voice note (${formatDuration(durationSec)})`, time: formatClockTime() };
         chatHistory.push(voiceMsgObj);
         if (wasFreshInitial) renderChatMessages(); else appendSingleMessageToDOM(voiceMsgObj);
-        saveChatHistory();
-        syncConversationToSupabase(voiceMsgObj.displayCaption);
+        saveChatHistory(); syncConversationToSupabase(voiceMsgObj.displayCaption);
         appendLoadingMessage('Typing...');
         triggerDeepSeekResponse({ lastUserText: capturedTranscript || apiText });
     }
 
-    actionBtn.addEventListener('pointerdown', (e) => {
-        if (!document.getElementById('messageInput').value.trim() && !document.getElementById('fileInput').files[0]) {
-            e.preventDefault(); vnActivePointerId = e.pointerId;
-            try { actionBtn.setPointerCapture(e.pointerId); } catch (_) {}
-            beginVoiceNoteRecording(e);
-        }
-    });
+    actionBtn.addEventListener('pointerdown', (e) => { if (!document.getElementById('messageInput').value.trim() && !document.getElementById('fileInput').files[0]) { e.preventDefault(); vnActivePointerId = e.pointerId; try { actionBtn.setPointerCapture(e.pointerId); } catch (_) {} beginVoiceNoteRecording(e); } });
     actionBtn.addEventListener('pointermove', (e) => {
         if (!vnIsRecording || vnIsLocked || (vnActivePointerId !== null && e.pointerId !== vnActivePointerId)) return;
         const dx = (e.clientX || 0) - vnStartX, dy = (e.clientY || 0) - vnStartY;
-        if (dx < -10) {
-            document.getElementById('vnSlideHint').style.transform = `translateX(${Math.max(-95, dx)}px)`;
-            document.getElementById('vnSlideHint').style.opacity = `${Math.max(0.15, 1 + dx / 110)}`;
-        }
+        if (dx < -10) { document.getElementById('vnSlideHint').style.transform = `translateX(${Math.max(-95, dx)}px)`; document.getElementById('vnSlideHint').style.opacity = `${Math.max(0.15, 1 + dx / 110)}`; }
         if (dx <= -95) { cancelVoiceNote(true); return; }
         if (dy < -10) document.getElementById('vnLockPill').style.transform = `translateY(${Math.max(-28, dy * 0.45)}px)`;
         if (dy <= -55) { document.getElementById('vnLockPill').style.transform = ''; lockVoiceNoteRecording(); }
     });
-    actionBtn.addEventListener('pointerup', (e) => { if (vnIsRecording && !vnIsLocked) { e.preventDefault(); finishAndSendVoiceNote(); } });
+    actionBtn.addEventListener('pointerup', (e) => { if (vnIsRecording && !vnIsLocked) { e.preventDefault(); finishAndSendVoiceNote(false); } });
     actionBtn.addEventListener('pointercancel', () => { if (vnIsRecording && !vnIsLocked) cancelVoiceNote(true); });
-    actionBtn.addEventListener('click', () => {
-        if (document.getElementById('messageInput').value.trim() || document.getElementById('fileInput').files[0]) sendMessage();
-    });
+    actionBtn.addEventListener('click', () => { if (document.getElementById('messageInput').value.trim() || document.getElementById('fileInput').files[0]) sendMessage(); });
 
-    function handleFileSelect(input) {
-        if (input.files?.[0]) {
-            document.getElementById('file-name').textContent = input.files[0].name;
-            document.getElementById('file-preview').style.display = 'flex';
-            toggleInputButton();
-        }
-    }
+    function handleFileSelect(input) { if (input.files?.[0]) { document.getElementById('file-name').textContent = input.files[0].name; document.getElementById('file-preview').style.display = 'flex'; toggleInputButton(); } }
     function clearFile() { document.getElementById('fileInput').value = ''; document.getElementById('file-preview').style.display = 'none'; toggleInputButton(); }
     function toggleInputButton() {
         const hasInput = Boolean(document.getElementById('messageInput').value.trim() || document.getElementById('fileInput').files[0]);
@@ -1011,42 +1001,29 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         else if (!vnIsRecording) actionBtn.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
     }
 
-    // Gallery Queue & First-Picture Return
-    function getGalleryQueue() { try { return JSON.parse(localStorage.getItem('gallery_queue') || '[]'); } catch (_) { return []; } }
     function saveGalleryQueue(q) { try { localStorage.setItem('gallery_queue', JSON.stringify(q)); } catch (_) {} }
-    function buildGalleryQueueFromSelections(forceReset = false) {
-        let q = getGalleryQueue();
-        if (q.length > 0 && !forceReset) return q;
-        const src = selectedConnections.length > 0 ? selectedConnections : [{ id: 'default', label: pendingCategoryName || 'Match', page: pendingCategoryPage || 'serious_ng.html' }];
-        q = src.map((item, idx) => ({ queueId: `${item.id || idx}_${item.page}_${idx}`, optionId: item.id || String(idx + 1), label: item.label, page: item.page, completed: false }));
-        saveGalleryQueue(q);
-        return q;
-    }
 
     function checkPersistentButtonState() {
-        const isPaid = localStorage.getItem('membership_fee_paid') === 'true';
         const area = document.getElementById('persistentButtonArea'), hint = document.getElementById('persistentButtonHint'), list = document.getElementById('persistentButtonList'), inputArea = document.getElementById('inputAreaBox');
-        if (!isPaid) { area.style.display = 'none'; inputArea.classList.remove('disabled'); return; }
-        const remaining = buildGalleryQueueFromSelections(false).filter(i => !i.completed);
-        if (remaining.length === 0) { localStorage.setItem('gallery_selection_completed', 'true'); area.style.display = 'none'; inputArea.classList.remove('disabled'); return; }
-        localStorage.setItem('gallery_selection_completed', 'false');
+        if (!funnelState.membershipPaid || funnelState.step !== "GALLERY_CHAIN") { area.style.display = 'none'; inputArea.classList.remove('disabled'); return; }
+        const queue = funnelState.galleryQueue || [];
+        const nextIdx = queue.findIndex(item => !item.completed);
+        if (nextIdx === -1) { localStorage.setItem('gallery_selection_completed', 'true'); area.style.display = 'none'; inputArea.classList.remove('disabled'); return; }
+        const combinedNames = queue.map(q => q.label).join(', ');
+        hint.style.display = 'block';
+        hint.textContent = `Paid connections (${nextIdx + 1}/${queue.length}): ${combinedNames}`;
         list.innerHTML = '';
-        hint.style.display = remaining.length > 1 ? 'block' : 'none';
-        hint.textContent = remaining.length > 1 ? `You have ${remaining.length} galleries to pick from. Choose one after the other:` : '';
-        remaining.forEach(item => {
-            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'match-gallery-btn';
-            btn.textContent = `Click Here to Open ${item.label} Gallery`;
-            btn.onclick = () => {
-                localStorage.setItem('active_gallery_queue_id', item.queueId);
-                localStorage.setItem('active_gallery_page', item.page);
-                localStorage.setItem('active_gallery_label', item.label);
-                localStorage.setItem('unlocked_gallery_url', item.page);
-                localStorage.setItem('unlocked_gallery_name', item.label);
-                localStorage.setItem('selected_category_name', item.label);
-                window.location.href = item.page;
-            };
-            list.appendChild(btn);
-        });
+        const nextItem = queue[nextIdx];
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'match-gallery-btn';
+        btn.textContent = `Open Galleries (${combinedNames}) — Next: ${nextItem.label}`;
+        btn.onclick = () => {
+            funnelState.currentIndex = nextIdx; funnelState.autoChainPending = true; saveFunnelState();
+            localStorage.setItem('active_gallery_queue_id', nextItem.queueId); localStorage.setItem('active_gallery_page', nextItem.page);
+            localStorage.setItem('active_gallery_label', nextItem.label); localStorage.setItem('unlocked_gallery_url', nextItem.page);
+            localStorage.setItem('unlocked_gallery_name', nextItem.label);
+            window.location.href = nextItem.page;
+        };
+        list.appendChild(btn);
         area.style.display = 'block'; inputArea.classList.add('disabled');
     }
 
@@ -1056,49 +1033,63 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         hasUserChatted = true;
         if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() });
         let savedImages = []; try { savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]'); } catch (_) {}
-        const activeQueueId = localStorage.getItem('active_gallery_queue_id') || '';
-        const activePage = localStorage.getItem('active_gallery_page') || pendingCategoryPage || 'serious_ng.html';
-        const activeCat = localStorage.getItem('active_gallery_label') || pendingCategoryName || 'Match';
-
-        if (SINGLE_MATCH_ONLY_PAGES.has(activePage) && savedImages.length > 1) {
+        const queue = funnelState.galleryQueue || [];
+        const idx = queue.findIndex(item => !item.completed);
+        const activeItem = idx >= 0 ? queue[idx] : { label: pendingCategoryName || 'Match', page: pendingCategoryPage || 'serious_ng.html' };
+        if (SINGLE_MATCH_ONLY_PAGES.has(activeItem.page) && savedImages.length > 1) {
             localStorage.removeItem('pending_match_images');
-            chatHistory.push({ role: 'assistant', content: `You selected more than one person for ${activeCat}. Please choose only one person.`, time: formatClockTime() });
+            chatHistory.push({ role: 'assistant', content: `Please select only one person for ${activeItem.label}.`, time: formatClockTime() });
             saveChatHistory(); window.history.replaceState({}, document.title, window.location.pathname);
             renderChatMessages(); checkPersistentButtonState(); return;
         }
-
-        // First picture from the gallery for multi-connection queue handling
-        const primaryImage = savedImages.length > 0 ? savedImages[0] : '';
-        let queue = buildGalleryQueueFromSelections(false), marked = false;
-        queue = queue.map(item => {
-            if (!marked && ((activeQueueId && item.queueId === activeQueueId) || (!activeQueueId && !item.completed && item.page === activePage))) {
-                marked = true; return { ...item, completed: true };
-            }
-            return item;
-        });
-        saveGalleryQueue(queue); localStorage.removeItem('active_gallery_queue_id'); localStorage.removeItem('pending_match_images');
-
-        let queuedImages = []; try { queuedImages = JSON.parse(localStorage.getItem('queued_match_images') || '[]'); } catch (_) {}
-        if (primaryImage) queuedImages.push({ imgUrl: primaryImage, categoryLabel: activeCat, page: activePage });
-        localStorage.setItem('queued_match_images', JSON.stringify(queuedImages));
+        if (idx >= 0) {
+            queue[idx].completed = true;
+            funnelState.collectedMatches.push({ label: activeItem.label, page: activeItem.page, photos: savedImages });
+        }
+        localStorage.removeItem('pending_match_images');
+        saveFunnelState();
         window.history.replaceState({}, document.title, window.location.pathname);
 
-        if (queue.filter(i => !i.completed).length > 0) { saveChatHistory(); renderChatMessages(); checkPersistentButtonState(); return; }
+        const nextIdx = queue.findIndex(item => !item.completed);
+        if (nextIdx >= 0 && funnelState.autoChainPending) {
+            const nextItem = queue[nextIdx];
+            showToast(`Opening next gallery: ${nextItem.label}`);
+            localStorage.setItem('active_gallery_queue_id', nextItem.queueId); localStorage.setItem('active_gallery_page', nextItem.page);
+            localStorage.setItem('active_gallery_label', nextItem.label);
+            setTimeout(() => { window.location.href = nextItem.page; }, 650);
+            return;
+        }
 
+        funnelState.autoChainPending = false;
+        funnelState.step = "AWAIT_SELFIE";
+        saveFunnelState();
         localStorage.setItem('gallery_selection_completed', 'true');
-        queuedImages.forEach(entry => {
-            chatHistory.push({
-                role: 'user',
-                content: `Here is the picture of the person I am interested in (${entry.categoryLabel}). [Image Type: Connection's Picture]`,
-                imageUrl: entry.imgUrl,
-                displayCaption: `Here is the picture of the person I am interested in (${entry.categoryLabel}).`,
-                time: formatClockTime()
-            });
+
+        let totalFee = 0;
+        const lines = funnelState.collectedMatches.map(entry => {
+            const count = Math.max(1, entry.photos.length);
+            const isSerious = /serious_ng|serious_int/.test(entry.page);
+            const isSugarOrChat = /sugar_mommy|paid_chat/.test(entry.page);
+            let sub = 0;
+            if (!isSugarOrChat) {
+                sub = count * (isSerious ? 4000 : 3000);
+                if (count >= 2) sub = Math.round(sub * 0.75);
+                totalFee += sub;
+            }
+            if (entry.photos[0]) {
+                chatHistory.push({ role: 'user', content: `Selected match (${entry.label}, ${count} photo${count > 1 ? 's' : ''})`, imageUrl: entry.photos[0], displayCaption: `Selected match (${entry.label})`, time: formatClockTime() });
+            }
+            return `• ${entry.label}: ${count} selected${sub ? ` (₦${sub.toLocaleString('en-NG')})` : ' (custom range after photo)'}`;
         });
-        localStorage.removeItem('queued_match_images');
-        const askSelfie = { role: 'assistant', content: 'please send a picture of yourself so we can submit it to your match.', time: formatClockTime() };
-        chatHistory.push(askSelfie);
-        saveChatHistory(); syncConversationToSupabase('Selected match(es) from gallery');
+        funnelState.connectionFeeTotal = totalFee;
+        saveFunnelState();
+
+        const summaryText =
+            `All paid galleries completed.\n${lines.join('\n')}\n` +
+            (totalFee > 0 ? `Calculated connection fee total: ₦${totalFee.toLocaleString('en-NG')} (includes phone number).\n` : '') +
+            `Please send a picture of yourself so we can submit it to your match(es).`;
+        chatHistory.push({ role: 'assistant', content: summaryText, time: formatClockTime() });
+        saveChatHistory(); syncConversationToSupabase('Completed all paid galleries');
         checkPersistentButtonState(); renderChatMessages();
     }
 
@@ -1127,22 +1118,18 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
         return null;
     }
 
-    function parseNumericAmount(text) {
-        const m = String(text || '').replace(/,/g, '').match(/\b(\d{4,6})\b/);
-        return m ? Number(m[1]) : null;
-    }
+    function parseNumericAmount(text) { const m = String(text || '').replace(/,/g, '').match(/\b(\d{4,6})\b/); return m ? Number(m[1]) : null; }
 
-    function run8to10SecVerification(activeCat, lastUserText) {
-        const overlay = document.getElementById('verifyOverlay');
-        const timerEl = document.getElementById('verifyTimerText');
+    function run8to10SecVerification(activeCat) {
+        const overlay = document.getElementById('verifyOverlay'), timerEl = document.getElementById('verifyTimerText');
         overlay.classList.add('show');
         let sec = Math.floor(Math.random() * (10 - 8 + 1)) + 8;
         timerEl.textContent = `${sec}s`;
         const iv = setInterval(() => {
             sec -= 1;
             if (sec <= 0) {
-                clearInterval(iv);
-                overlay.classList.remove('show');
+                clearInterval(iv); overlay.classList.remove('show');
+                funnelState.step = "AWAIT_CONNECTION_FEE"; saveFunnelState();
                 const hasSugar = selectedConnections.some(c => c.id === '1') || /sugar/i.test(activeCat);
                 const hasPaidChat = selectedConnections.some(c => c.id === '8') || /paid\s*for\s*chat/i.test(activeCat);
                 let reply = '';
@@ -1154,49 +1141,68 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
                     reply = `Approved. Your match accepted to connect with you. Please type the connection fee amount you can pay in Naira between ₦5,000 and ₦50,000. This payment includes getting the person's phone number.`;
                 } else {
                     awaitingConnectionFeeAmount = null;
-                    const feeLabel = selectedConnections.length ? selectedConnections.map(c => c.fee).join(' + ') : '₦4,000';
+                    const feeLabel = funnelState.connectionFeeTotal ? `₦${funnelState.connectionFeeTotal.toLocaleString('en-NG')}` : (selectedConnections.length ? selectedConnections.map(c => c.fee).join(' + ') : '₦4,000');
                     reply = `Approved. Your match accepted to connect with you. Your connection fee is ${feeLabel}, which includes getting the person's phone number. Use Moniepoint MFB (6765911129), Akono Mercy Uka.`;
                 }
                 const botMsg = { role: 'assistant', content: reply, time: formatClockTime() };
                 chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
-            } else {
-                timerEl.textContent = `${sec}s`;
-            }
+            } else { timerEl.textContent = `${sec}s`; }
         }, 1000);
     }
 
     async function sendMessage() {
         if (isSending) return;
-        const textInput = document.getElementById('messageInput');
-        const fileInput = document.getElementById('fileInput');
-        const text = textInput.value.trim();
-        const file = fileInput.files[0];
+        const textInput = document.getElementById('messageInput'), fileInput = document.getElementById('fileInput');
+        const text = textInput.value.trim(), file = fileInput.files[0];
         if (!text && !file) return;
-        isSending = true;
 
+        if (!file && text === PRIVATE_RESET_CODE) { executePrivateReset(); return; }
+
+        if (!file && text === PRIVATE_POP_BYPASS_CODE) {
+            textInput.value = ''; toggleInputButton();
+            const userBypassMsg = { role: 'user', content: text, time: formatClockTime() };
+            chatHistory.push(userBypassMsg); appendSingleMessageToDOM(userBypassMsg); saveChatHistory();
+            handlePrivatePopBypass();
+            return;
+        }
+
+        isSending = true;
         const wasFreshInitial = !hasUserChatted && chatHistory.length === 0;
-        if (!hasUserChatted) {
-            hasUserChatted = true;
-            if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() });
+        if (!hasUserChatted) { hasUserChatted = true; if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() }); }
+
+        // Lock name/city/connections into state machine
+        if (!funnelState.name && !file && text && !detectMultipleConnectionChoices(text).length) {
+            const parts = text.split(/,| in | from /i).map(s => s.trim()).filter(Boolean);
+            funnelState.name = parts[0] || text;
+            if (parts[1]) funnelState.city = parts[1];
+            funnelState.step = funnelState.city ? "ASK_CONNECTION" : "ASK_NAME_CITY";
+            saveFunnelState();
+        } else if (!funnelState.city && !file && text && !detectMultipleConnectionChoices(text).length) {
+            funnelState.city = text;
+            funnelState.step = "ASK_CONNECTION";
+            saveFunnelState();
         }
-        if (localStorage.getItem('membership_fee_paid') !== 'true') {
+
+        if (!funnelState.membershipPaid) {
             const choices = detectMultipleConnectionChoices(text);
-            if (choices.length > 0) { selectedConnections = choices; saveSelectedConnections(); }
+            if (choices.length > 0) {
+                selectedConnections = choices;
+                saveSelectedConnections();
+                funnelState.step = "AWAIT_MEMBERSHIP_POP";
+                saveFunnelState();
+            }
         }
+
         if (typeof fbq === 'function') fbq('track', 'Contact');
 
         let apiUserPayload = text || 'Uploaded image/receipt';
         const displayObj = { role: 'user', content: apiUserPayload, time: formatClockTime() };
-        if (file && file.type.startsWith('image/')) {
-            displayObj.imageUrl = URL.createObjectURL(file);
-            displayObj.displayCaption = text || 'Sent a photo';
-        }
+        if (file && file.type.startsWith('image/')) { displayObj.imageUrl = URL.createObjectURL(file); displayObj.displayCaption = text || 'Sent a photo'; }
         chatHistory.push(displayObj);
         textInput.value = ''; clearFile(); toggleInputButton();
         if (wasFreshInitial) renderChatMessages(); else appendSingleMessageToDOM(displayObj);
         saveChatHistory(); syncConversationToSupabase(text || 'Uploaded image');
 
-        // Background multiplier validation for Sugar (45x) and Paid Chat (48x) — payouts never shown on front end
         if (!file && awaitingConnectionFeeAmount) {
             const amt = parseNumericAmount(text);
             if (awaitingConnectionFeeAmount === 'sugar' && amt !== null) {
@@ -1204,9 +1210,7 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
                     const warn = { role: 'assistant', content: '[WARN] Amount must be between ₦4,500 and ₦20,000. Please enter a valid amount in that range.', time: formatClockTime() };
                     chatHistory.push(warn); appendSingleMessageToDOM(warn); saveChatHistory(); isSending = false; return;
                 }
-                const hiddenPayout = amt * 45; // kept in background only
-                localStorage.setItem('cp_hidden_sugar_payout', String(hiddenPayout));
-                awaitingConnectionFeeAmount = null;
+                localStorage.setItem('cp_hidden_sugar_payout', String(amt * 45)); awaitingConnectionFeeAmount = null;
                 const ok = { role: 'assistant', content: `Confirmed. Pay ₦${amt.toLocaleString('en-NG')} (includes getting the person's phone number) to Moniepoint MFB (6765911129), Akono Mercy Uka, then send your receipt.`, time: formatClockTime() };
                 chatHistory.push(ok); appendSingleMessageToDOM(ok); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
             }
@@ -1215,30 +1219,28 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
                     const warn = { role: 'assistant', content: '[WARN] Amount must be between ₦5,000 and ₦50,000. Please enter a valid Naira amount in that range.', time: formatClockTime() };
                     chatHistory.push(warn); appendSingleMessageToDOM(warn); saveChatHistory(); isSending = false; return;
                 }
-                const hiddenPayout = amt * 48; // kept in background only
-                localStorage.setItem('cp_hidden_paidchat_payout', String(hiddenPayout));
-                awaitingConnectionFeeAmount = null;
+                localStorage.setItem('cp_hidden_paidchat_payout', String(amt * 48)); awaitingConnectionFeeAmount = null;
                 const ok = { role: 'assistant', content: `Confirmed. Pay ₦${amt.toLocaleString('en-NG')} (includes getting the person's phone number) to Moniepoint MFB (6765911129), Akono Mercy Uka, then send your receipt.`, time: formatClockTime() };
                 chatHistory.push(ok); appendSingleMessageToDOM(ok); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
             }
         }
 
         const lastBotMsg = chatHistory.length >= 2 ? (chatHistory[chatHistory.length - 2].content || '').toLowerCase() : '';
-        if (file && (lastBotMsg.includes('picture of yourself') || lastBotMsg.includes('photo of yourself'))) {
+        if (file && (funnelState.step === "AWAIT_SELFIE" || lastBotMsg.includes('picture of yourself') || lastBotMsg.includes('photo of yourself'))) {
             chatHistory[chatHistory.length - 1].content = (text ? text + ' ' : '') + "[Image Type: User's Picture — uploaded]";
             saveChatHistory(); isSending = false;
-            const activeCat = selectedConnections.length ? selectedConnections.map(c => c.label).join(', ') : (pendingCategoryName || 'Connection');
-            run8to10SecVerification(activeCat, text);
+            run8to10SecVerification(selectedConnections.length ? selectedConnections.map(c => c.label).join(', ') : (pendingCategoryName || 'Connection'));
             return;
         }
 
         appendLoadingMessage('Typing...');
+        let extractedOcr = '';
         if (file && file.type.startsWith('image/') && typeof Tesseract !== 'undefined') {
             try {
                 const ocr = await Tesseract.recognize(file, 'eng');
-                const extracted = ocr.data.text || '';
-                apiUserPayload += ` [OCR: ${extracted}]`;
-                const recNo = extractReceiptNumber(extracted);
+                extractedOcr = ocr.data.text || '';
+                apiUserPayload += ` [OCR: ${extractedOcr}]`;
+                const recNo = extractReceiptNumber(extractedOcr);
                 if (recNo && usedReceiptNumbers.includes(recNo)) {
                     removeLoadingMessage();
                     const dup = { role: 'assistant', content: 'This receipt has already been used by a different user. Please make your payment and send a valid receipt.', time: formatClockTime() };
@@ -1249,34 +1251,71 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
                 saveChatHistory();
             } catch (_) {}
         }
+
+        // Strict PoP check before unlocking galleries
+        if (file && !funnelState.membershipPaid && funnelState.membershipTotal > 0) {
+            const check = verifyProofOfPayment(extractedOcr, text, funnelState.membershipTotal);
+            if (check.valid) {
+                removeLoadingMessage();
+                unlockMembershipGalleries();
+                const names = funnelState.galleryQueue.map(q => q.label).join(', ');
+                const ok = { role: 'assistant', content: `Payment verified. Click the button below to open your galleries (${names}) and choose your match(es).`, time: formatClockTime() };
+                chatHistory.push(ok); appendSingleMessageToDOM(ok); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
+            }
+        }
+
         triggerDeepSeekResponse({ lastUserText: text });
+    }
+
+    function looksTruncated(text, finishReason) {
+        if (finishReason === 'length') return true;
+        const t = (text || '').trim();
+        if (!t) return true;
+        if (/(6765911129|moniepoint)/i.test(t) && !/akono\s+mercy\s+uka/i.test(t)) return true;
+        if (/[•\-–—:(/\\]$/.test(t)) return true;
+        return false;
+    }
+
+    async function callChatEndpoint(body) {
+        const res = await fetch(BACKEND_CHAT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json();
+        const choice = data?.choices?.[0];
+        return { text: (choice?.message?.content || '').trim(), finishReason: choice?.finish_reason || '' };
     }
 
     async function triggerDeepSeekResponse(meta = {}) {
         const cleanPayload = chatHistory.filter(m => m.role === 'user' || m.role === 'assistant').map(m => ({ role: m.role, content: stripAsterisks(m.content || 'Image attached') }));
+        const statePrompt = `${SYSTEM_INSTRUCTIONS}\nCURRENT_LOCKED_STATE: step=${funnelState.step}, name=${funnelState.name || 'unknown'}, city=${funnelState.city || 'unknown'}, connections=${(funnelState.connections || []).map(c => c.label).join(' + ') || 'none'}, membership_total=₦${funnelState.membershipTotal || 0}, membership_paid=${funnelState.membershipPaid}`;
+        const buildBody = (msgs) => ({ systemPrompt: statePrompt, max_tokens: 2048, messages: msgs, eventType: meta.eventType || 'chat' });
+
         try {
-            const useDirect = Boolean(API_KEY && API_KEY.trim() !== '');
-            const endpoint = useDirect ? DEEPSEEK_API_URL : BACKEND_CHAT_URL;
-            const headers = { 'Content-Type': 'application/json' };
-            if (useDirect) headers['Authorization'] = `Bearer ${API_KEY}`;
-            const body = useDirect
-                ? { model: 'deepseek-chat', max_tokens: 1500, messages: [{ role: 'system', content: SYSTEM_INSTRUCTIONS }, ...cleanPayload] }
-                : { systemPrompt: SYSTEM_INSTRUCTIONS, max_tokens: 1500, messages: cleanPayload, eventType: meta.eventType || 'chat' };
-            const res = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(body) });
-            const data = await res.json();
-            let reply = (data?.choices?.[0]?.message?.content || '').trim() || 'Are you ready now? Should we begin the connection?';
+            let { text: reply, finishReason } = await callChatEndpoint(buildBody(cleanPayload));
+            if (!reply) reply = 'Are you ready now? Should we begin the connection?';
+
+            let continuations = 0;
+            while (continuations < 2 && looksTruncated(reply, finishReason)) {
+                continuations += 1;
+                const tail = reply.slice(-120);
+                const next = await callChatEndpoint(buildBody([
+                    ...cleanPayload,
+                    { role: 'assistant', content: reply },
+                    { role: 'user', content: `Continue seamlessly from "${tail}" without repeating earlier lines or shortening account details.` }
+                ]));
+                if (!next.text) break;
+                const needsSpace = !/[\s\n-]$/.test(reply) && !/^[,.;:!?)\n]/.test(next.text);
+                reply = reply + (needsSpace ? ' ' : '') + next.text;
+                finishReason = next.finishReason;
+            }
+
             removeLoadingMessage();
-            let unlock = false;
-            if (reply.includes('[PAYMENT_VERIFIED_UNLOCK]')) { unlock = true; reply = reply.replace(/\[PAYMENT_VERIFIED_UNLOCK\]/g, ''); }
             reply = sanitizeAssistantReply(reply);
+            if (/(6765911129|account\s*number|moniepoint)/i.test(reply) && !/akono\s+mercy\s+uka/i.test(reply)) {
+                reply = reply.replace(/Account Name:\s*[^\n<]*/i, 'Account Name: Akono Mercy Uka');
+                if (!/akono\s+mercy\s+uka/i.test(reply)) reply += '\nAccount Name: Akono Mercy Uka\nAccount Number: 6765911129\nBank Name: Moniepoint MFB';
+            }
+
             const botMsg = { role: 'assistant', content: reply, time: formatClockTime() };
             chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
-            if (unlock || /\b(payment\s*(has\s*been\s*)?verified|membership\s*activated)\b/i.test(reply)) {
-                localStorage.setItem('membership_fee_paid', 'true');
-                localStorage.setItem('gallery_selection_completed', 'false');
-                buildGalleryQueueFromSelections(true);
-                checkPersistentButtonState();
-            }
         } catch (_) {
             removeLoadingMessage();
             const botMsg = { role: 'assistant', content: 'Are you ready now? Should we begin the connection?', time: formatClockTime() };
@@ -1303,7 +1342,6 @@ After final tier payment proof, issue Membership ID 444808 and WhatsApp routing 
     }
     function removeLoadingMessage() { document.getElementById('loading-msg')?.remove(); }
 
-    // PWA Install
     let deferredPrompt;
     const installBtn = document.getElementById('install-btn');
     const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
