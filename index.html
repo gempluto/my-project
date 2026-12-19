@@ -7,10 +7,10 @@
     <title>Connection Platform</title>
 
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#202c33">
+    <meta name="theme-color" content="#0b141a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Connection Platform">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
@@ -106,128 +106,658 @@
         }
 
         :root {
-            --bg-body: #0b141a;
-            --bg-container: #0b141a;
-            --border-container: #222d34;
-            --bg-header: #202c33;
-            --text-header: #e9edef;
-            --text-status: #8696a0;
-            --bg-chat: #0b141a;
-            --pattern-opacity: 0.02;
-            --bg-user-msg: #005c4b;
-            --text-user-msg: #e9edef;
-            --bg-bot-msg: #202c33;
-            --text-bot-msg: #e9edef;
-            --text-time: rgba(233, 237, 239, 0.62);
-            --text-loading: #8696a0;
-            --bg-input-area: #202c33;
-            --bg-input-wrapper: #2a3942;
-            --text-input: #e9edef;
-            --placeholder-input: #8696a0;
-            --icon-color: #8696a0;
-            --btn-install: #00a884;
-            --btn-install-text: #ffffff;
-            --file-preview-bg: #1f2c34;
-            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --wa-bg: #0b141a;
+            --wa-header: #161d22;
+            --wa-header-border: rgba(255, 255, 255, 0.07);
+            --wa-sender-bubble: #144d37;
+            --wa-receiver-bubble: #202c33;
+            --wa-text-primary: #e9edef;
+            --wa-text-secondary: #8696a0;
+            --wa-time-sender: rgba(233, 237, 239, 0.68);
+            --wa-time-receiver: rgba(233, 237, 239, 0.55);
+            --wa-green: #25d366;
+            --wa-teal: #00a884;
+            --wa-blue-tick: #53bdeb;
+            --wa-input-bar: #161d22;
+            --wa-input-pill: #242f36;
+            --wa-system-pill: #182229;
+            --wa-system-gold: #ffd279;
+            --wa-red: #ff3b30;
+            --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
-
-        body.platform-ios { --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif; }
-        body.platform-ios .message { border-radius: 14px; }
-        body.platform-android { --font-family: Roboto, "Segoe UI", sans-serif; }
-        body.platform-android .message { border-radius: 6px; }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
 
-        html, body { width: 100%; height: 100%; background: var(--bg-body); color: var(--text-bot-msg); overflow: hidden; position: fixed; inset: 0; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: var(--wa-bg);
+            color: var(--wa-text-primary);
+            overflow: hidden;
+            position: fixed;
+            inset: 0;
+        }
         body { display: flex; justify-content: center; align-items: center; }
 
-        .chat-container { width: 100%; max-width: 480px; height: 100%; background: var(--bg-container); display: flex; flex-direction: column; position: fixed; top: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
-        @media (min-width: 500px) { .chat-container { position: relative; top: auto; left: auto; transform: none; height: 92vh; border-radius: 12px; border: 1px solid var(--border-container); box-shadow: 0 4px 20px rgba(0,0,0,0.15); } }
+        .chat-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100%;
+            background: var(--wa-bg);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            overflow: hidden;
+        }
+        @media (min-width: 500px) {
+            .chat-container {
+                position: relative;
+                top: auto;
+                left: auto;
+                transform: none;
+                height: 92vh;
+                border-radius: 16px;
+                border: 1px solid rgba(255,255,255,0.08);
+                box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+            }
+        }
 
-        .chat-header { background: var(--bg-header); color: var(--text-header); padding: 10px 16px; display: flex; align-items: center; gap: 12px; min-height: 60px; flex-shrink: 0; border-bottom: 1px solid var(--border-container); z-index: 20; }
-        .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        /* 2.5s Welcome Splash Screen */
+        .welcome-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            background: radial-gradient(circle at 50% 35%, #132520 0%, #0b141a 72%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .welcome-splash.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .welcome-logo {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: #202c33;
+            border: 2px solid var(--wa-green);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 28px rgba(37, 211, 102, 0.22);
+        }
+        .welcome-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .welcome-title { font-size: 21px; font-weight: 700; color: #e9edef; letter-spacing: 0.2px; margin-bottom: 6px; }
+        .welcome-sub { font-size: 13.5px; color: #8696a0; max-width: 290px; line-height: 1.45; margin-bottom: 22px; }
+        .welcome-dots { display: flex; gap: 7px; }
+        .welcome-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--wa-green);
+            animation: welcomeBounce 1.1s infinite ease-in-out;
+        }
+        .welcome-dots span:nth-child(2) { animation-delay: 0.18s; }
+        .welcome-dots span:nth-child(3) { animation-delay: 0.36s; }
+        @keyframes welcomeBounce {
+            0%, 80%, 100% { transform: scale(0.65); opacity: 0.4; }
+            40% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* WhatsApp iOS Dark Header */
+        .chat-header {
+            background: rgba(22, 29, 34, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--wa-text-primary);
+            padding: calc(8px + env(safe-area-inset-top)) 14px 9px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 58px;
+            flex-shrink: 0;
+            border-bottom: 0.5px solid var(--wa-header-border);
+            z-index: 20;
+        }
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #2a3942;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .header-info { flex: 1; display: flex; flex-direction: column; }
-        .header-name { font-size: 16px; font-weight: 500; color: var(--text-header); }
-        .header-status { font-size: 12px; color: var(--text-status); }
-        .header-actions { display: flex; gap: 8px; align-items: center; }
+        .header-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .header-name { font-size: 16px; font-weight: 600; color: var(--wa-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .header-status { font-size: 12px; color: var(--wa-text-secondary); }
+        .header-actions { display: flex; gap: 14px; align-items: center; color: var(--wa-text-primary); }
 
         #install-btn {
-            background: var(--btn-install);
+            background: var(--wa-green);
             border: none;
-            color: var(--btn-install-text);
-            padding: 6px 12px;
+            color: #0b141a;
+            padding: 5px 11px;
             border-radius: 14px;
             cursor: pointer;
             font-size: 12px;
-            font-weight: bold;
+            font-weight: 700;
             display: none;
             white-space: nowrap;
         }
 
         /* iOS / PWA Install Guide Sheet */
-        .install-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: flex-end; justify-content: center; z-index: 10000; }
+        .install-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; justify-content: center; z-index: 10000; }
         .install-overlay.show { display: flex; }
-        .install-sheet { background: var(--bg-header); color: var(--text-header); width: 100%; max-width: 480px; border-radius: 16px 16px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); box-sizing: border-box; font-size: 14px; line-height: 1.5; border-top: 1.5px solid #00a884; }
-        .install-sheet h3 { margin: 0 0 12px; font-size: 17px; display: flex; align-items: center; gap: 10px; color: #00a884; }
+        .install-sheet { background: #1f2c34; color: var(--wa-text-primary); width: 100%; max-width: 480px; border-radius: 16px 16px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); box-sizing: border-box; font-size: 14px; line-height: 1.5; border-top: 1.5px solid var(--wa-green); }
+        .install-sheet h3 { margin: 0 0 12px; font-size: 17px; display: flex; align-items: center; gap: 10px; color: var(--wa-green); }
         .install-sheet ol { margin: 0 0 16px; padding-left: 20px; }
         .install-sheet li { margin-bottom: 8px; }
-        .install-sheet button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 6px; }
-        .install-sheet .primary { background: #00a884; color: #ffffff; }
-        .install-sheet .secondary { background: transparent; color: var(--text-status); }
+        .install-sheet button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 6px; }
+        .install-sheet .secondary { background: transparent; color: var(--wa-text-secondary); }
 
-        .verify-overlay { position: fixed; inset: 0; background: var(--bg-container); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+        .verify-overlay { position: fixed; inset: 0; background: var(--wa-bg); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
         .verify-overlay.show { display: flex; }
-        .spinner { width: 50px; height: 50px; border: 4px solid rgba(0, 168, 132, 0.2); border-top-color: #00a884; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        .spinner { width: 48px; height: 48px; border: 3.5px solid rgba(37, 211, 102, 0.2); border-top-color: var(--wa-green); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .verify-title { font-size: 18px; font-weight: 600; color: var(--text-header); margin-bottom: 8px; }
-        .verify-subtitle { font-size: 13px; color: var(--text-status); line-height: 1.4; max-width: 320px; }
+        .verify-title { font-size: 18px; font-weight: 600; color: var(--wa-text-primary); margin-bottom: 8px; }
+        .verify-subtitle { font-size: 13px; color: var(--wa-text-secondary); line-height: 1.4; max-width: 320px; }
 
-        .chat-box { flex: 1; min-height: 0; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background-color: var(--bg-chat); background-image: radial-gradient(circle, rgba(255,255,255,var(--pattern-opacity)) 1px, transparent 1px); background-size: 24px 24px; -webkit-overflow-scrolling: touch; overflow-anchor: auto; }
-
-        .message { max-width: 85%; padding: 8px 10px; font-size: 14.5px; line-height: 1.4; word-break: break-word; position: relative; box-shadow: 0 1px 0.5px rgba(0,0,0,0.13); -webkit-user-select: text; user-select: text; animation: msgPop 0.16s ease-out; }
-        @keyframes msgPop { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-        .message.user { background: var(--bg-user-msg); color: var(--text-user-msg); align-self: flex-end; border-top-right-radius: 0; }
-        .message.bot { background: var(--bg-bot-msg); color: var(--text-bot-msg); align-self: flex-start; border-top-left-radius: 0; }
-        .message.loading { color: var(--text-loading); font-style: italic; background: var(--bg-bot-msg); }
-
-        .msg-body { display: inline; }
-        .msg-time {
-            float: right;
-            margin-left: 10px;
-            margin-top: 4px;
-            font-size: 11px;
-            line-height: 1;
-            color: var(--text-time);
-            white-space: nowrap;
+        /* WhatsApp Dark Wallpaper Chat Area */
+        .chat-box {
+            flex: 1;
+            min-height: 0;
+            padding: 12px 12px 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background-color: var(--wa-bg);
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+                radial-gradient(rgba(37, 211, 102, 0.018) 1px, transparent 1px);
+            background-size: 26px 26px, 38px 38px;
+            background-position: 0 0, 13px 13px;
+            -webkit-overflow-scrolling: touch;
+            overflow-anchor: auto;
         }
 
-        .message img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 6px; margin-bottom: 4px; display: block; cursor: pointer; }
+        /* WhatsApp Date Pill & Encryption Banner */
+        .wa-date-pill {
+            align-self: center;
+            background: var(--wa-system-pill);
+            color: var(--wa-text-secondary);
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 8px;
+            margin: 6px 0 4px;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.25);
+        }
+        .wa-encrypt-banner {
+            align-self: center;
+            background: var(--wa-system-pill);
+            color: var(--wa-system-gold);
+            font-size: 11.5px;
+            line-height: 1.38;
+            text-align: center;
+            padding: 7px 13px;
+            border-radius: 10px;
+            max-width: 90%;
+            margin: 2px 0 8px;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.25);
+        }
 
-        .persistent-btn-area { display: none; padding: 12px 16px; background: var(--bg-input-area); border-top: 1.5px solid #D4AF37; text-align: center; flex-shrink: 0; z-index: 25; }
+        /* WhatsApp Message Bubbles */
+        .message {
+            max-width: 84%;
+            padding: 7px 10px 7px 11px;
+            font-size: 15px;
+            line-height: 1.38;
+            word-break: break-word;
+            position: relative;
+            border-radius: 14px;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.24);
+            -webkit-user-select: text;
+            user-select: text;
+            animation: msgPop 0.16s ease-out;
+        }
+        @keyframes msgPop { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        .message.user {
+            background: var(--wa-sender-bubble);
+            color: var(--wa-text-primary);
+            align-self: flex-end;
+            border-top-right-radius: 4px;
+        }
+        .message.user::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -6px;
+            width: 10px;
+            height: 12px;
+            background: var(--wa-sender-bubble);
+            clip-path: polygon(0 0, 100% 0, 0 100%);
+        }
+
+        .message.bot {
+            background: var(--wa-receiver-bubble);
+            color: var(--wa-text-primary);
+            align-self: flex-start;
+            border-top-left-radius: 4px;
+        }
+        .message.bot::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -6px;
+            width: 10px;
+            height: 12px;
+            background: var(--wa-receiver-bubble);
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+        }
+
+        .message.loading {
+            color: var(--wa-text-secondary);
+            font-style: italic;
+            background: var(--wa-receiver-bubble);
+        }
+
+        .msg-body { display: inline; }
+        .msg-meta {
+            float: right;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-left: 8px;
+            margin-top: 5px;
+            font-size: 11px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        .message.user .msg-meta { color: var(--wa-time-sender); }
+        .message.bot .msg-meta { color: var(--wa-time-receiver); }
+        .wa-ticks {
+            display: inline-flex;
+            align-items: center;
+            color: var(--wa-blue-tick);
+        }
+
+        .message img.chat-photo {
+            width: 100%;
+            max-height: 260px;
+            object-fit: cover;
+            border-radius: 9px;
+            margin-bottom: 5px;
+            display: block;
+            cursor: pointer;
+        }
+
+        /* WhatsApp Voice Note Bubble (Exact Match to Video) */
+        .message.voice-msg {
+            width: 278px;
+            max-width: 86%;
+            padding: 8px 10px 7px 10px;
+        }
+        .vn-bubble-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .vn-play-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: rgba(233, 237, 239, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            padding: 0;
+        }
+        .vn-speed-pill {
+            background: rgba(0, 0, 0, 0.34);
+            color: #e9edef;
+            border: none;
+            border-radius: 12px;
+            padding: 3px 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            min-width: 34px;
+            text-align: center;
+        }
+        .vn-wave-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .vn-wave-bars {
+            position: relative;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+        }
+        .vn-bar {
+            flex: 1;
+            min-width: 2px;
+            border-radius: 2px;
+            background: rgba(233, 237, 239, 0.34);
+            transition: background 0.12s ease;
+        }
+        .vn-bar.played {
+            background: #e9edef;
+        }
+        .vn-scrubber-dot {
+            position: absolute;
+            top: 50%;
+            left: 0%;
+            transform: translate(-50%, -50%);
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #e9edef;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.45);
+            pointer-events: none;
+        }
+        .vn-sub-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 3px;
+            font-size: 11px;
+            color: var(--wa-time-sender);
+        }
+        .vn-avatar-badge {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+        }
+        .vn-avatar-badge img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .vn-mic-tag {
+            position: absolute;
+            bottom: -1px;
+            left: -3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--wa-sender-bubble);
+            color: var(--wa-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Persistent Gallery Button Bar */
+        .persistent-btn-area { display: none; padding: 11px 14px; background: var(--wa-input-bar); border-top: 1px solid #D4AF37; text-align: center; flex-shrink: 0; z-index: 25; }
         .persistent-btn-hint { font-size: 12px; color: #e9edef; margin-bottom: 8px; opacity: 0.9; }
         .persistent-btn-list { display: flex; flex-direction: column; gap: 8px; }
-        .match-gallery-btn { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); color: #000000; padding: 13px 14px; border-radius: 8px; text-decoration: none; font-weight: 800; display: block; width: 100%; font-size: 14px; text-transform: uppercase; box-shadow: 0 2px 10px rgba(212, 175, 55, 0.4); border: none; cursor: pointer; }
+        .match-gallery-btn { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); color: #000000; padding: 12px 14px; border-radius: 10px; text-decoration: none; font-weight: 800; display: block; width: 100%; font-size: 13.5px; text-transform: uppercase; box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35); border: none; cursor: pointer; }
 
-        .copy-btn { background: rgba(0, 168, 132, 0.2); color: #00a884; padding: 3px 8px; border-radius: 6px; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(0, 168, 132, 0.4); margin: 2px 0; font-size: 13px; }
+        .copy-btn { background: rgba(37, 211, 102, 0.16); color: var(--wa-green); padding: 2px 8px; border-radius: 6px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(37, 211, 102, 0.38); margin: 2px 0; font-size: 13.5px; }
 
-        #file-preview { display: none; background: var(--file-preview-bg); color: var(--text-bot-msg); padding: 6px 16px; font-size: 13px; border-top: 1px solid var(--border-container); align-items: center; justify-content: space-between; flex-shrink: 0; }
-        #file-preview span:last-child { cursor: pointer; color: #f87171; font-weight: bold; }
+        #file-preview { display: none; background: #1c272d; color: var(--wa-text-primary); padding: 6px 14px; font-size: 13px; border-top: 0.5px solid rgba(255,255,255,0.08); align-items: center; justify-content: space-between; flex-shrink: 0; }
+        #file-preview span:last-child { cursor: pointer; color: #ff6b6b; font-weight: bold; }
 
-        .input-area { background: var(--bg-input-area); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; min-height: 62px; flex-shrink: 0; box-sizing: border-box; z-index: 20; }
-        .input-box-wrapper { flex: 1; background: var(--bg-input-wrapper); border-radius: 8px; display: flex; align-items: center; padding: 0 12px; gap: 8px; }
-        input[type="text"] { flex: 1; background: transparent; border: none; outline: none; color: var(--text-input); font-size: 16px; padding: 10px 0; -webkit-appearance: none; }
-        input[type="text"]::placeholder { color: var(--placeholder-input); }
-        .whatsapp-icon-btn { background: none; border: none; color: var(--icon-color); cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; padding: 4px; }
-
-        .mic-send-btn { background: #00a884; color: #ffffff; border: none; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; flex-shrink: 0; transition: background 0.2s; touch-action: manipulation; }
-        .mic-send-btn.recording { background: #ef4444; color: white; animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-
+        /* WhatsApp Input & Recording Dock */
+        .input-wrapper-outer {
+            position: relative;
+            background: var(--wa-input-bar);
+            border-top: 0.5px solid rgba(255,255,255,0.06);
+            flex-shrink: 0;
+            z-index: 20;
+        }
+        .input-area {
+            padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 54px;
+            box-sizing: border-box;
+        }
         .input-area.disabled { opacity: 0.4; pointer-events: none; }
+
+        .input-box-wrapper {
+            flex: 1;
+            background: var(--wa-input-pill);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 8px;
+            min-height: 38px;
+        }
+        input[type="text"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--wa-text-primary);
+            font-size: 16px;
+            padding: 7px 0;
+            -webkit-appearance: none;
+        }
+        input[type="text"]::placeholder { color: var(--wa-text-secondary); }
+        .whatsapp-icon-btn {
+            background: none;
+            border: none;
+            color: var(--wa-text-primary);
+            opacity: 0.85;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+
+        .mic-send-btn {
+            background: transparent;
+            color: var(--wa-text-primary);
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s ease, background 0.15s ease;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .mic-send-btn.send-mode {
+            background: var(--wa-green);
+            color: #0b141a;
+        }
+        .mic-send-btn.holding {
+            transform: scale(1.45);
+            background: var(--wa-green);
+            color: #0b141a;
+            box-shadow: 0 4px 16px rgba(37, 211, 102, 0.45);
+        }
+
+        /* Hold-to-Record Bar Overlay (Matches Video 00:02 - 00:06) */
+        .vn-hold-bar {
+            position: absolute;
+            inset: 0;
+            background: var(--wa-input-bar);
+            padding: 7px 54px calc(7px + env(safe-area-inset-bottom)) 14px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 22;
+        }
+        .vn-hold-bar.show { display: flex; }
+        .vn-rec-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .vn-red-mic {
+            color: var(--wa-red);
+            display: flex;
+            align-items: center;
+            animation: micBlink 1s infinite;
+        }
+        @keyframes micBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.28; }
+        }
+        .vn-timer {
+            font-size: 16px;
+            font-variant-numeric: tabular-nums;
+            color: var(--wa-text-primary);
+            font-weight: 500;
+        }
+        .vn-slide-hint {
+            font-size: 14px;
+            color: var(--wa-text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: transform 0.08s linear, opacity 0.08s linear;
+        }
+
+        /* Slide-Up Lock Pill (Matches Video 00:02 - 00:06) */
+        .vn-lock-pill {
+            position: absolute;
+            right: 10px;
+            bottom: calc(64px + env(safe-area-inset-bottom));
+            width: 38px;
+            height: 82px;
+            border-radius: 20px;
+            background: #202c33;
+            border: 0.5px solid rgba(255,255,255,0.08);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0 8px;
+            color: var(--wa-text-primary);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+            z-index: 25;
+            transition: transform 0.1s ease;
+        }
+        .vn-lock-pill.show { display: flex; }
+
+        /* Locked Hands-Free Recording Dock (Matches Video 00:07 - 00:11) */
+        .vn-locked-dock {
+            display: none;
+            flex-direction: column;
+            background: var(--wa-input-bar);
+            padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+            gap: 12px;
+            z-index: 26;
+        }
+        .vn-locked-dock.show { display: flex; }
+        .vn-locked-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .vn-live-bars {
+            flex: 1;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            gap: 2.5px;
+            overflow: hidden;
+        }
+        .vn-live-bars span {
+            flex: 1;
+            min-width: 2px;
+            max-width: 3px;
+            border-radius: 2px;
+            background: rgba(233, 237, 239, 0.78);
+            height: 4px;
+            transition: height 0.08s ease;
+        }
+        .vn-locked-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2px 4px;
+        }
+        .vn-trash-btn {
+            background: none;
+            border: none;
+            color: var(--wa-text-secondary);
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+        }
+        .vn-pause-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1.5px solid var(--wa-red);
+            background: transparent;
+            color: var(--wa-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .vn-send-locked-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: var(--wa-green);
+            color: #0b141a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(37, 211, 102, 0.35);
+        }
     </style>
 </head>
 <body>
+
+<div id="welcomeSplash" class="welcome-splash" aria-hidden="true">
+    <div class="welcome-logo">
+        <img src="icon.png" alt="Connection Platform" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%2325d366\'><path d=\'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\'/></svg>'">
+    </div>
+    <div class="welcome-title">Connection Platform</div>
+    <div class="welcome-sub">Private networking &amp; match verification. Opening your chat…</div>
+    <div class="welcome-dots"><span></span><span></span><span></span></div>
+</div>
 
 <div class="chat-container" id="chatContainer">
     <div class="chat-header">
@@ -257,21 +787,64 @@
 
     <input type="file" id="fileInput" accept="image/*,application/pdf,.doc,.docx" style="display: none;" onchange="handleFileSelect(this)" />
 
-    <div class="input-area" id="inputAreaBox">
-        <button class="whatsapp-icon-btn" onclick="document.getElementById('fileInput').click()" title="Attach File">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-        </button>
-
-        <div class="input-box-wrapper">
-            <input type="text" id="messageInput" placeholder="Type a message" oninput="toggleInputButton()" />
-            <button class="whatsapp-icon-btn" onclick="document.getElementById('fileInput').click()" title="Camera">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-            </button>
+    <div class="input-wrapper-outer">
+        <!-- Slide-up Lock Indicator -->
+        <div id="vnLockPill" class="vn-lock-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8696a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
         </div>
 
-        <button class="mic-send-btn" id="mainActionBtn" title="Hold to Record / Tap to Send">
-            <svg id="micIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
-        </button>
+        <!-- Hold-to-Record Bar -->
+        <div id="vnHoldBar" class="vn-hold-bar">
+            <div class="vn-rec-left">
+                <span class="vn-red-mic">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                </span>
+                <span id="vnHoldTimer" class="vn-timer">0:00</span>
+            </div>
+            <div id="vnSlideHint" class="vn-slide-hint">
+                <span>Slide to cancel</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </div>
+        </div>
+
+        <!-- Locked Hands-Free Recording Dock -->
+        <div id="vnLockedDock" class="vn-locked-dock">
+            <div class="vn-locked-top">
+                <span id="vnLockedTimer" class="vn-timer">0:00</span>
+                <div id="vnLiveBars" class="vn-live-bars"></div>
+            </div>
+            <div class="vn-locked-controls">
+                <button type="button" class="vn-trash-btn" onclick="cancelVoiceNote(true)" title="Delete">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+                <button type="button" id="vnPauseBtn" class="vn-pause-btn" onclick="togglePauseVoiceNote()" title="Pause / Resume">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                </button>
+                <button type="button" class="vn-send-locked-btn" onclick="finishAndSendVoiceNote()" title="Send Voice Note">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main WhatsApp Input Bar -->
+        <div class="input-area" id="inputAreaBox">
+            <button class="whatsapp-icon-btn" onclick="document.getElementById('fileInput').click()" title="Attach File">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+
+            <div class="input-box-wrapper">
+                <input type="text" id="messageInput" placeholder="" oninput="toggleInputButton()" />
+            </div>
+
+            <button class="whatsapp-icon-btn" onclick="document.getElementById('fileInput').click()" title="Camera">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            </button>
+
+            <button class="mic-send-btn" id="mainActionBtn" title="Hold to Record Voice Note / Tap to Send">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            </button>
+        </div>
     </div>
 </div>
 
@@ -297,6 +870,8 @@
 
     const SUPABASE_URL = "https://eupaqmrilobhvmbpvpuw.supabase.co";
     const SUPABASE_KEY = "sb_publishable_PjtLrDn-bHNoz9hm5FM_yQ_LI8NUxrU";
+
+    const WELCOME_SPLASH_MS = 2500;
 
     // Matches the gallery config: only sugar_mommy and paid_chat are single-photo
     const SINGLE_MATCH_ONLY_PAGES = new Set([
@@ -417,6 +992,12 @@ Question 10 TRIGGER: User selects tier.
 Question 11 TRIGGER: User sends verified tier payment proof.
 - Base message: "your membership ID is (@683[ABBREVIATED_NAME]-3/[CITY]/[STATE]/7742). Send all your proof of payment and membership id on WhatsApp to: +2347084316064."`;
 
+    const BLUE_TICKS_SVG = `<span class="wa-ticks"><svg width="16" height="11" viewBox="0 0 18 12" fill="none"><path d="M1.5 6.3L4.8 9.6L11.8 2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 6.3L9.5 9.6L16.5 2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+    const PLAY_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
+    const PAUSE_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
+    const SMALL_MIC_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>`;
+    const USER_AVATAR_FALLBACK = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%232a3942'/><circle cx='20' cy='15' r='7' fill='%238696a0'/><path d='M7 36c1.5-7 7-11 13-11s11.5 4 13 11' fill='%238696a0'/></svg>`;
+
     let chatHistory = [];
     let hasUserChatted = false;
     try {
@@ -441,12 +1022,27 @@ Question 11 TRIGGER: User sends verified tier payment proof.
     let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
     let isSending = false;
 
+    function initWelcomeSplash() {
+        const splash = document.getElementById('welcomeSplash');
+        if (!splash) return;
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('returned') === 'gallery') {
+            splash.classList.add('hide');
+            return;
+        }
+        setTimeout(() => {
+            splash.classList.add('hide');
+            scrollToBottom(false);
+        }, WELCOME_SPLASH_MS);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+        initWelcomeSplash();
         syncViewportWithKeyboard();
         loadChatHistory();
         checkReturnHandshake();
         checkPersistentButtonState();
-        initSpeechRecognition();
+        initWhatsAppVoiceNote();
         scrollToBottom(false);
     });
 
@@ -511,12 +1107,30 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
     }
 
+    function formatDuration(sec) {
+        const total = Math.max(0, Math.floor(sec || 0));
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
     function loadChatHistory() { renderChatMessages(); }
 
     function saveChatHistory() {
         if (!hasUserChatted) return;
         try {
-            localStorage.setItem('deepseek_chat_history', JSON.stringify(chatHistory));
+            // Strip large ephemeral blob/data audio if quota gets tight, keeping metadata
+            const compact = chatHistory.map(m => {
+                if (m.isVoiceNote) {
+                    const copy = { ...m };
+                    if (copy.audioDataUrl && copy.audioDataUrl.length > 220000) {
+                        delete copy.audioDataUrl;
+                    }
+                    return copy;
+                }
+                return m;
+            });
+            localStorage.setItem('deepseek_chat_history', JSON.stringify(compact));
         } catch (e) {
             console.error('Storage error:', e);
         }
@@ -643,19 +1257,58 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         }
     }
 
+    function createMessageElement(msg) {
+        const div = document.createElement('div');
+        const isUser = msg.role !== 'assistant';
+        div.className = `message ${isUser ? 'user' : 'bot'}`;
+        const timeStr = msg.time || formatClockTime();
+        const metaHtml = `<span class="msg-meta">${timeStr}${isUser ? BLUE_TICKS_SVG : ''}</span>`;
+
+        if (msg.isVoiceNote) {
+            div.classList.add('voice-msg');
+            const peaks = Array.isArray(msg.peaks) && msg.peaks.length
+                ? msg.peaks
+                : [24, 48, 72, 35, 88, 60, 42, 92, 76, 30, 64, 84, 52, 38, 70, 90, 45, 62, 80, 34, 58, 74, 40, 66, 50, 30, 44, 28];
+            const durationText = formatDuration(msg.duration || 0);
+            const barsHtml = peaks.map(h => `<div class="vn-bar" style="height:${Math.max(14, Math.min(100, h))}%"></div>`).join('');
+
+            div.innerHTML = `
+                <div class="vn-bubble-row">
+                    <button type="button" class="vn-play-btn" aria-label="Play voice note">${PLAY_SVG}</button>
+                    <button type="button" class="vn-speed-pill" style="display:none;">1x</button>
+                    <div class="vn-wave-wrap">
+                        <div class="vn-wave-bars">
+                            ${barsHtml}
+                            <div class="vn-scrubber-dot"></div>
+                        </div>
+                        <div class="vn-sub-row">
+                            <span class="vn-dur-label">${durationText}</span>
+                            ${metaHtml}
+                        </div>
+                    </div>
+                    <div class="vn-avatar-badge">
+                        <img src="${USER_AVATAR_FALLBACK}" alt="User">
+                        <span class="vn-mic-tag">${SMALL_MIC_SVG}</span>
+                    </div>
+                </div>
+            `;
+            bindVoiceNotePlayer(div, msg);
+            return div;
+        }
+
+        if (msg.imageUrl) {
+            div.innerHTML = `<img class="chat-photo" src="${msg.imageUrl}" onclick="window.open('${msg.imageUrl}', '_blank')"><span class="msg-body">${formatText(msg.displayCaption || '')}</span>${metaHtml}`;
+        } else {
+            div.innerHTML = `<span class="msg-body">${formatText(msg.content)}</span>${metaHtml}`;
+        }
+        return div;
+    }
+
     function appendSingleMessageToDOM(msg) {
         const chatBox = document.getElementById('chatBox');
         if (!chatBox || msg.role === 'system') return;
         const loadingEl = document.getElementById('loading-msg');
-        const div = document.createElement('div');
-        div.className = `message ${msg.role === 'assistant' ? 'bot' : 'user'}`;
-        const timeLabel = `<span class="msg-time">${msg.time || formatClockTime()}</span>`;
-
-        if (msg.imageUrl) {
-            div.innerHTML = `<img src="${msg.imageUrl}" onclick="window.open('${msg.imageUrl}', '_blank')"><span class="msg-body">${formatText(msg.displayCaption || '')}</span>${timeLabel}`;
-        } else {
-            div.innerHTML = `<span class="msg-body">${formatText(msg.content)}</span>${timeLabel}`;
-        }
+        const div = createMessageElement(msg);
 
         if (loadingEl) {
             chatBox.insertBefore(div, loadingEl);
@@ -669,32 +1322,685 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         const chatBox = document.getElementById('chatBox');
         chatBox.innerHTML = '';
 
+        const datePill = document.createElement('div');
+        datePill.className = 'wa-date-pill';
+        datePill.textContent = 'Today';
+        chatBox.appendChild(datePill);
+
+        const encBanner = document.createElement('div');
+        encBanner.className = 'wa-encrypt-banner';
+        encBanner.textContent = '🔒 Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them.';
+        chatBox.appendChild(encBanner);
+
         if (!hasUserChatted && chatHistory.length === 0) {
-            const div = document.createElement('div');
-            div.className = 'message bot';
-            div.innerHTML = `<span class="msg-body">${formatText(INITIAL_WELCOME_MESSAGE)}</span><span class="msg-time">${formatClockTime()}</span>`;
-            chatBox.appendChild(div);
+            const welcomeObj = {
+                role: 'assistant',
+                content: INITIAL_WELCOME_MESSAGE,
+                time: formatClockTime()
+            };
+            chatBox.appendChild(createMessageElement(welcomeObj));
             scrollToBottom(false);
             return;
         }
 
         chatHistory.forEach(msg => {
             if (msg.role === 'system') return;
-            const div = document.createElement('div');
-            div.className = `message ${msg.role === 'assistant' ? 'bot' : 'user'}`;
-            const timeLabel = `<span class="msg-time">${msg.time || formatClockTime()}</span>`;
-
-            if (msg.imageUrl) {
-                div.innerHTML = `<img src="${msg.imageUrl}" onclick="window.open('${msg.imageUrl}', '_blank')"><span class="msg-body">${formatText(msg.displayCaption || '')}</span>${timeLabel}`;
-            } else {
-                div.innerHTML = `<span class="msg-body">${formatText(msg.content)}</span>${timeLabel}`;
-            }
-
-            chatBox.appendChild(div);
+            chatBox.appendChild(createMessageElement(msg));
         });
         scrollToBottom(false);
     }
 
+    // --- WhatsApp Voice Note Sound Chimes (Web Audio API) ---
+    let audioCtx = null;
+    function getAudioCtx() {
+        if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+    }
+
+    function playWhatsAppTone(type) {
+        try {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            if (type === 'start') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } else if (type === 'send') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(640, now);
+                osc.frequency.exponentialRampToValueAtTime(980, now + 0.08);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.11);
+            } else if (type === 'cancel') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(220, now + 0.12);
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            }
+        } catch (_) {}
+    }
+
+    // --- Interactive Voice Note Playback & Replay Controller ---
+    let activeAudioPlayer = null;
+    let activeAudioCleanup = null;
+
+    function stopAnyPlayingVoiceNote() {
+        if (activeAudioPlayer) {
+            try { activeAudioPlayer.pause(); } catch (_) {}
+            activeAudioPlayer = null;
+        }
+        if (typeof activeAudioCleanup === 'function') {
+            activeAudioCleanup();
+            activeAudioCleanup = null;
+        }
+    }
+
+    function bindVoiceNotePlayer(bubbleEl, msg) {
+        const playBtn = bubbleEl.querySelector('.vn-play-btn');
+        const speedPill = bubbleEl.querySelector('.vn-speed-pill');
+        const waveBarsWrap = bubbleEl.querySelector('.vn-wave-bars');
+        const bars = Array.from(bubbleEl.querySelectorAll('.vn-bar'));
+        const dot = bubbleEl.querySelector('.vn-scrubber-dot');
+        const durLabel = bubbleEl.querySelector('.vn-dur-label');
+
+        const speeds = [1, 1.5, 2];
+        let speedIdx = 0;
+        let audioObj = null;
+        let simTimer = null;
+        let simElapsed = 0;
+        const totalDur = Math.max(1, Number(msg.duration) || 1);
+
+        function updateProgressUI(ratio, currentSec) {
+            const clamped = Math.max(0, Math.min(1, ratio));
+            const activeCount = Math.round(clamped * bars.length);
+            bars.forEach((b, idx) => {
+                b.classList.toggle('played', idx < activeCount);
+            });
+            dot.style.left = `${clamped * 100}%`;
+            durLabel.textContent = formatDuration(currentSec);
+        }
+
+        function resetToIdle() {
+            playBtn.innerHTML = PLAY_SVG;
+            speedPill.style.display = 'none';
+            bars.forEach(b => b.classList.remove('played'));
+            dot.style.left = '0%';
+            durLabel.textContent = formatDuration(totalDur);
+            if (simTimer) {
+                clearInterval(simTimer);
+                simTimer = null;
+            }
+            simElapsed = 0;
+        }
+
+        speedPill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            speedIdx = (speedIdx + 1) % speeds.length;
+            const rate = speeds[speedIdx];
+            speedPill.textContent = `${rate}x`;
+            if (audioObj) {
+                audioObj.playbackRate = rate;
+            }
+        });
+
+        waveBarsWrap.addEventListener('click', (e) => {
+            const rect = waveBarsWrap.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            if (audioObj && isFinite(audioObj.duration) && audioObj.duration > 0) {
+                audioObj.currentTime = ratio * audioObj.duration;
+                updateProgressUI(ratio, audioObj.currentTime);
+            } else {
+                simElapsed = ratio * totalDur;
+                updateProgressUI(ratio, simElapsed);
+            }
+        });
+
+        playBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const audioSrc = msg.audioUrl || msg.audioDataUrl;
+
+            // Real HTML5 Audio playback when blob/data URL is available
+            if (audioSrc) {
+                if (audioObj && !audioObj.paused) {
+                    audioObj.pause();
+                    playBtn.innerHTML = PLAY_SVG;
+                    speedPill.style.display = 'none';
+                    return;
+                }
+
+                if (!audioObj) {
+                    stopAnyPlayingVoiceNote();
+                    audioObj = new Audio(audioSrc);
+                    audioObj.playbackRate = speeds[speedIdx];
+                    audioObj.addEventListener('timeupdate', () => {
+                        const d = (isFinite(audioObj.duration) && audioObj.duration > 0) ? audioObj.duration : totalDur;
+                        updateProgressUI(audioObj.currentTime / d, audioObj.currentTime);
+                    });
+                    audioObj.addEventListener('ended', () => {
+                        resetToIdle();
+                        audioObj = null;
+                        activeAudioPlayer = null;
+                        activeAudioCleanup = null;
+                    });
+                } else {
+                    stopAnyPlayingVoiceNote();
+                }
+
+                activeAudioPlayer = audioObj;
+                activeAudioCleanup = () => {
+                    resetToIdle();
+                    audioObj = null;
+                };
+
+                playBtn.innerHTML = PAUSE_SVG;
+                speedPill.style.display = 'inline-block';
+                audioObj.play().catch(() => {
+                    resetToIdle();
+                });
+                return;
+            }
+
+            // Fallback visual replay if audio binary expired after page reload
+            if (simTimer) {
+                clearInterval(simTimer);
+                simTimer = null;
+                playBtn.innerHTML = PLAY_SVG;
+                speedPill.style.display = 'none';
+                return;
+            }
+
+            stopAnyPlayingVoiceNote();
+            playBtn.innerHTML = PAUSE_SVG;
+            speedPill.style.display = 'inline-block';
+            activeAudioCleanup = () => resetToIdle();
+
+            simTimer = setInterval(() => {
+                simElapsed += 0.1 * speeds[speedIdx];
+                if (simElapsed >= totalDur) {
+                    resetToIdle();
+                    activeAudioCleanup = null;
+                } else {
+                    updateProgressUI(simElapsed / totalDur, simElapsed);
+                }
+            }, 100);
+        });
+    }
+
+    // --- WhatsApp Hold / Slide-to-Cancel / Slide-up-to-Lock Recorder ---
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let audioChunks = [];
+    let vnSpeechRec = null;
+    let vnTranscript = '';
+    let vnIsRecording = false;
+    let vnIsPaused = false;
+    let vnIsLocked = false;
+    let vnStartTime = 0;
+    let vnAccumulatedMs = 0;
+    let vnTimerInterval = null;
+    let vnAnalyser = null;
+    let vnAnimFrame = null;
+    let vnPeaks = [];
+    let vnStartX = 0;
+    let vnStartY = 0;
+    let vnActivePointerId = null;
+
+    const actionBtn = document.getElementById('mainActionBtn');
+
+    function initWhatsAppVoiceNote() {
+        const liveBarsContainer = document.getElementById('vnLiveBars');
+        if (liveBarsContainer && liveBarsContainer.children.length === 0) {
+            for (let i = 0; i < 34; i++) {
+                const bar = document.createElement('span');
+                liveBarsContainer.appendChild(bar);
+            }
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            vnSpeechRec = new SpeechRecognition();
+            vnSpeechRec.lang = 'en-NG';
+            vnSpeechRec.continuous = true;
+            vnSpeechRec.interimResults = true;
+
+            vnSpeechRec.onresult = (event) => {
+                let finalPart = '';
+                let interimPart = '';
+                for (let i = 0; i < event.results.length; i++) {
+                    const txt = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalPart += txt + ' ';
+                    } else {
+                        interimPart += txt;
+                    }
+                }
+                vnTranscript = (finalPart + interimPart).trim();
+            };
+            vnSpeechRec.onerror = () => {};
+        }
+    }
+
+    function getCurrentRecordingSeconds() {
+        const runningMs = (vnIsRecording && !vnIsPaused) ? (Date.now() - vnStartTime) : 0;
+        return (vnAccumulatedMs + runningMs) / 1000;
+    }
+
+    function updateRecordTimers() {
+        const formatted = formatDuration(getCurrentRecordingSeconds());
+        const holdTimer = document.getElementById('vnHoldTimer');
+        const lockedTimer = document.getElementById('vnLockedTimer');
+        if (holdTimer) holdTimer.textContent = formatted;
+        if (lockedTimer) lockedTimer.textContent = formatted;
+    }
+
+    function startLiveWaveformLoop() {
+        const liveBars = Array.from(document.querySelectorAll('#vnLiveBars span'));
+        const dataArray = vnAnalyser ? new Uint8Array(vnAnalyser.frequencyBinCount) : null;
+
+        function tick() {
+            if (!vnIsRecording) return;
+            let level = 18;
+            if (!vnIsPaused) {
+                if (vnAnalyser && dataArray) {
+                    vnAnalyser.getByteFrequencyData(dataArray);
+                    let sum = 0;
+                    for (let i = 0; i < 24; i++) sum += dataArray[i] || 0;
+                    const avg = sum / 24;
+                    level = Math.max(15, Math.min(100, Math.round((avg / 180) * 100)));
+                } else {
+                    level = Math.floor(22 + Math.random() * 68);
+                }
+                vnPeaks.push(level);
+                if (liveBars.length > 0) {
+                    const first = liveBars[0];
+                    first.style.height = `${Math.max(4, Math.round((level / 100) * 24))}px`;
+                    document.getElementById('vnLiveBars').appendChild(first);
+                }
+            }
+            vnAnimFrame = requestAnimationFrame(tick);
+        }
+        vnAnimFrame = requestAnimationFrame(tick);
+    }
+
+    async function beginVoiceNoteRecording(e) {
+        if (vnIsRecording || isSending) return;
+        if (document.getElementById('inputAreaBox').classList.contains('disabled')) return;
+
+        stopAnyPlayingVoiceNote();
+        vnIsRecording = true;
+        vnIsPaused = false;
+        vnIsLocked = false;
+        vnTranscript = '';
+        vnPeaks = [];
+        audioChunks = [];
+        vnAccumulatedMs = 0;
+        vnStartTime = Date.now();
+        vnStartX = e.clientX || 0;
+        vnStartY = e.clientY || 0;
+
+        playWhatsAppTone('start');
+
+        actionBtn.classList.add('holding');
+        document.getElementById('vnHoldBar').classList.add('show');
+        document.getElementById('vnLockPill').classList.add('show');
+        document.getElementById('vnSlideHint').style.transform = 'translateX(0px)';
+        document.getElementById('vnSlideHint').style.opacity = '1';
+        updateRecordTimers();
+
+        vnTimerInterval = setInterval(updateRecordTimers, 200);
+
+        if (vnSpeechRec) {
+            try { vnSpeechRec.start(); } catch (_) {}
+        }
+
+        try {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                if (!vnIsRecording) {
+                    mediaStream.getTracks().forEach(t => t.stop());
+                    return;
+                }
+
+                const ctx = getAudioCtx();
+                if (ctx) {
+                    const src = ctx.createMediaStreamSource(mediaStream);
+                    vnAnalyser = ctx.createAnalyser();
+                    vnAnalyser.fftSize = 64;
+                    src.connect(vnAnalyser);
+                }
+
+                mediaRecorder = new MediaRecorder(mediaStream);
+                mediaRecorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+                };
+                mediaRecorder.start(150);
+            }
+        } catch (err) {
+            // Continues gracefully with timer + waveform even if mic permission is blocked in preview
+        }
+
+        startLiveWaveformLoop();
+    }
+
+    function lockVoiceNoteRecording() {
+        if (!vnIsRecording || vnIsLocked) return;
+        vnIsLocked = true;
+        actionBtn.classList.remove('holding');
+        document.getElementById('vnHoldBar').classList.remove('show');
+        document.getElementById('vnLockPill').classList.remove('show');
+        document.getElementById('vnLockedDock').classList.add('show');
+    }
+
+    function togglePauseVoiceNote() {
+        if (!vnIsRecording || !vnIsLocked) return;
+        const pauseBtn = document.getElementById('vnPauseBtn');
+        if (!vnIsPaused) {
+            vnAccumulatedMs += Date.now() - vnStartTime;
+            vnIsPaused = true;
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                try { mediaRecorder.pause(); } catch (_) {}
+            }
+            if (vnSpeechRec) {
+                try { vnSpeechRec.stop(); } catch (_) {}
+            }
+            pauseBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
+        } else {
+            vnStartTime = Date.now();
+            vnIsPaused = false;
+            if (mediaRecorder && mediaRecorder.state === 'paused') {
+                try { mediaRecorder.resume(); } catch (_) {}
+            }
+            if (vnSpeechRec) {
+                try { vnSpeechRec.start(); } catch (_) {}
+            }
+            pauseBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;
+        }
+    }
+
+    function cleanupRecorderUI() {
+        vnIsRecording = false;
+        vnIsPaused = false;
+        vnIsLocked = false;
+        vnActivePointerId = null;
+
+        if (vnTimerInterval) {
+            clearInterval(vnTimerInterval);
+            vnTimerInterval = null;
+        }
+        if (vnAnimFrame) {
+            cancelAnimationFrame(vnAnimFrame);
+            vnAnimFrame = null;
+        }
+        if (vnSpeechRec) {
+            try { vnSpeechRec.stop(); } catch (_) {}
+        }
+
+        actionBtn.classList.remove('holding');
+        document.getElementById('vnHoldBar').classList.remove('show');
+        document.getElementById('vnLockPill').classList.remove('show');
+        document.getElementById('vnLockedDock').classList.remove('show');
+        const pauseBtn = document.getElementById('vnPauseBtn');
+        if (pauseBtn) {
+            pauseBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;
+        }
+        toggleInputButton();
+    }
+
+    function cancelVoiceNote(playTone = true) {
+        if (!vnIsRecording) return;
+        if (playTone) playWhatsAppTone('cancel');
+
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            try { mediaRecorder.stop(); } catch (_) {}
+        }
+        if (mediaStream) {
+            mediaStream.getTracks().forEach(t => t.stop());
+            mediaStream = null;
+        }
+        mediaRecorder = null;
+        vnAnalyser = null;
+        audioChunks = [];
+        cleanupRecorderUI();
+    }
+
+    function sampleWaveformPeaks(rawPeaks, targetLen = 28) {
+        if (!rawPeaks || rawPeaks.length === 0) {
+            return Array.from({ length: targetLen }, (_, i) => 22 + ((i * 19) % 68));
+        }
+        const out = [];
+        for (let i = 0; i < targetLen; i++) {
+            const idx = Math.floor((i / targetLen) * rawPeaks.length);
+            out.push(Math.max(16, Math.min(100, rawPeaks[idx] || 30)));
+        }
+        return out;
+    }
+
+    async function finishAndSendVoiceNote() {
+        if (!vnIsRecording) return;
+        const durationSec = Math.max(1, Math.round(getCurrentRecordingSeconds()));
+        const capturedTranscript = vnTranscript.trim();
+        const sampledPeaks = sampleWaveformPeaks(vnPeaks, 28);
+
+        // If user just tapped quickly (< 0.4s), discard cleanly like WhatsApp
+        if (getCurrentRecordingSeconds() < 0.45 && !vnIsLocked) {
+            cancelVoiceNote(false);
+            return;
+        }
+
+        playWhatsAppTone('send');
+
+        const activeRec = mediaRecorder;
+        const activeStream = mediaStream;
+        mediaRecorder = null;
+        mediaStream = null;
+        vnAnalyser = null;
+        cleanupRecorderUI();
+
+        let audioUrl = '';
+        let audioDataUrl = '';
+
+        if (activeRec && activeRec.state !== 'inactive') {
+            await new Promise(resolve => {
+                activeRec.onstop = () => resolve();
+                try { activeRec.stop(); } catch (_) { resolve(); }
+            });
+        }
+        if (activeStream) {
+            activeStream.getTracks().forEach(t => t.stop());
+        }
+
+        if (audioChunks.length > 0) {
+            const mimeType = (activeRec && activeRec.mimeType) || 'audio/webm';
+            const audioBlob = new Blob(audioChunks, { type: mimeType });
+            audioUrl = URL.createObjectURL(audioBlob);
+            try {
+                audioDataUrl = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+                    reader.onerror = () => resolve('');
+                    reader.readAsDataURL(audioBlob);
+                });
+            } catch (_) {}
+        }
+        audioChunks = [];
+
+        dispatchVoiceNoteMessage({
+            duration: durationSec,
+            peaks: sampledPeaks,
+            audioUrl,
+            audioDataUrl,
+            transcript: capturedTranscript
+        });
+    }
+
+    async function dispatchVoiceNoteMessage(vnData) {
+        if (isSending) return;
+        isSending = true;
+
+        const wasFreshInitial = !hasUserChatted && chatHistory.length === 0;
+        if (!hasUserChatted) {
+            hasUserChatted = true;
+            if (chatHistory.length === 0) {
+                chatHistory.push({
+                    role: "assistant",
+                    content: INITIAL_WELCOME_MESSAGE,
+                    time: formatClockTime()
+                });
+            }
+        }
+
+        const transcriptText = vnData.transcript || '';
+        if (transcriptText && localStorage.getItem('membership_fee_paid') !== 'true') {
+            const detectedChoices = detectMultipleConnectionChoices(transcriptText);
+            if (detectedChoices.length > 0) {
+                selectedConnections = detectedChoices;
+                saveSelectedConnections();
+            }
+        }
+
+        if (typeof fbq === 'function') {
+            fbq('track', 'Contact');
+        }
+
+        const apiText = transcriptText
+            ? `[User sent a ${formatDuration(vnData.duration)} voice note saying]: "${transcriptText}"`
+            : `[User sent a ${formatDuration(vnData.duration)} voice note]`;
+
+        const voiceMsgObj = {
+            role: "user",
+            isVoiceNote: true,
+            duration: vnData.duration,
+            peaks: vnData.peaks,
+            audioUrl: vnData.audioUrl,
+            audioDataUrl: vnData.audioDataUrl,
+            content: apiText,
+            displayCaption: transcriptText ? `🎤 Voice note (${formatDuration(vnData.duration)}): ${transcriptText}` : `🎤 Voice note (${formatDuration(vnData.duration)})`,
+            time: formatClockTime()
+        };
+
+        chatHistory.push(voiceMsgObj);
+        if (wasFreshInitial) {
+            renderChatMessages();
+        } else {
+            appendSingleMessageToDOM(voiceMsgObj);
+        }
+        saveChatHistory();
+        syncConversationToSupabase(voiceMsgObj.displayCaption);
+
+        appendLoadingMessage('Typing...');
+        triggerDeepSeekResponse({ lastUserText: transcriptText || apiText });
+    }
+
+    // Pointer gestures for Mic button (Tap to send text, Hold to record, Slide left to cancel, Slide up to lock)
+    actionBtn.addEventListener('pointerdown', (e) => {
+        const text = document.getElementById('messageInput').value.trim();
+        const file = document.getElementById('fileInput').files[0];
+        if (!text && !file) {
+            e.preventDefault();
+            vnActivePointerId = e.pointerId;
+            try { actionBtn.setPointerCapture(e.pointerId); } catch (_) {}
+            beginVoiceNoteRecording(e);
+        }
+    });
+
+    actionBtn.addEventListener('pointermove', (e) => {
+        if (!vnIsRecording || vnIsLocked) return;
+        if (vnActivePointerId !== null && e.pointerId !== vnActivePointerId) return;
+
+        const dx = (e.clientX || 0) - vnStartX;
+        const dy = (e.clientY || 0) - vnStartY;
+
+        // Slide left to cancel
+        if (dx < -10) {
+            const slideHint = document.getElementById('vnSlideHint');
+            slideHint.style.transform = `translateX(${Math.max(-95, dx)}px)`;
+            slideHint.style.opacity = `${Math.max(0.15, 1 + dx / 110)}`;
+        }
+        if (dx <= -95) {
+            cancelVoiceNote(true);
+            return;
+        }
+
+        // Slide up to lock
+        if (dy < -10) {
+            const lockPill = document.getElementById('vnLockPill');
+            lockPill.style.transform = `translateY(${Math.max(-28, dy * 0.45)}px)`;
+        }
+        if (dy <= -55) {
+            document.getElementById('vnLockPill').style.transform = '';
+            lockVoiceNoteRecording();
+        }
+    });
+
+    actionBtn.addEventListener('pointerup', (e) => {
+        if (vnIsRecording && !vnIsLocked) {
+            e.preventDefault();
+            finishAndSendVoiceNote();
+        }
+    });
+
+    actionBtn.addEventListener('pointercancel', () => {
+        if (vnIsRecording && !vnIsLocked) {
+            cancelVoiceNote(true);
+        }
+    });
+
+    actionBtn.addEventListener('click', () => {
+        const text = document.getElementById('messageInput').value.trim();
+        const file = document.getElementById('fileInput').files[0];
+        if (text || file) { sendMessage(); }
+    });
+
+    function handleFileSelect(input) {
+        if (input.files && input.files[0]) {
+            document.getElementById('file-name').textContent = input.files[0].name;
+            document.getElementById('file-preview').style.display = 'flex';
+            toggleInputButton();
+        }
+    }
+
+    function clearFile() {
+        document.getElementById('fileInput').value = '';
+        document.getElementById('file-preview').style.display = 'none';
+        toggleInputButton();
+    }
+
+    function toggleInputButton() {
+        const text = document.getElementById('messageInput').value.trim();
+        const file = document.getElementById('fileInput').files[0];
+        const btn = document.getElementById('mainActionBtn');
+
+        if (text || file) {
+            btn.classList.add('send-mode');
+            btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>`;
+        } else if (!vnIsRecording) {
+            btn.classList.remove('send-mode');
+            btn.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
+        }
+    }
+
+    // --- Gallery Queue & Return Handshake ---
     function getGalleryQueue() {
         try {
             return JSON.parse(localStorage.getItem('gallery_queue') || '[]');
@@ -897,90 +2203,6 @@ Question 11 TRIGGER: User sends verified tier payment proof.
             });
         }
     }
-
-    function handleFileSelect(input) {
-        if (input.files && input.files[0]) {
-            document.getElementById('file-name').textContent = input.files[0].name;
-            document.getElementById('file-preview').style.display = 'flex';
-            toggleInputButton();
-        }
-    }
-
-    function clearFile() {
-        document.getElementById('fileInput').value = '';
-        document.getElementById('file-preview').style.display = 'none';
-        toggleInputButton();
-    }
-
-    function toggleInputButton() {
-        const text = document.getElementById('messageInput').value.trim();
-        const file = document.getElementById('fileInput').files[0];
-        const btn = document.getElementById('mainActionBtn');
-
-        if (text || file) {
-            btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`;
-        } else if (!isRecording) {
-            btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
-        }
-    }
-
-    let recognition = null;
-    let isRecording = false;
-    const actionBtn = document.getElementById('mainActionBtn');
-
-    function initSpeechRecognition() {
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRecognition) {
-            recognition = new SpeechRecognition();
-            recognition.lang = 'en-NG';
-            recognition.interimResults = false;
-            recognition.maxAlternatives = 1;
-
-            recognition.onstart = () => {
-                isRecording = true;
-                actionBtn.classList.add('recording');
-                actionBtn.innerHTML = `⏹`;
-            };
-
-            recognition.onresult = (event) => {
-                const speechText = event.results[0][0].transcript.trim();
-                if (speechText) {
-                    document.getElementById('messageInput').value = speechText;
-                    sendMessage();
-                }
-            };
-
-            recognition.onerror = () => { stopSpeechRecognition(); };
-            recognition.onend = () => { stopSpeechRecognition(); };
-        }
-    }
-
-    function startSpeechRecognition() {
-        if (recognition && !isRecording) {
-            try { recognition.start(); } catch (e) { isRecording = false; actionBtn.classList.remove('recording'); }
-        }
-    }
-
-    function stopSpeechRecognition() {
-        isRecording = false;
-        actionBtn.classList.remove('recording');
-        toggleInputButton();
-        if (recognition) { try { recognition.stop(); } catch(e) {} }
-    }
-
-    actionBtn.addEventListener('pointerdown', (e) => {
-        const text = document.getElementById('messageInput').value.trim();
-        const file = document.getElementById('fileInput').files[0];
-        if (!text && !file) { e.preventDefault(); startSpeechRecognition(); }
-    });
-
-    actionBtn.addEventListener('pointerup', (e) => { if (isRecording) { e.preventDefault(); stopSpeechRecognition(); } });
-
-    actionBtn.addEventListener('click', () => {
-        const text = document.getElementById('messageInput').value.trim();
-        const file = document.getElementById('fileInput').files[0];
-        if (text || file) { sendMessage(); }
-    });
 
     const msgInputEl = document.getElementById('messageInput');
     msgInputEl.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
@@ -1270,9 +2492,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
                     fullReply = await requestSingleCompletion(attemptPayload, meta);
                     gotValidReply = true;
                     break;
-                } catch (e) {
-                    // Retry once with a ready prompt
-                }
+                } catch (e) {}
             }
 
             if (!gotValidReply || isEmptyOrNoContentError(fullReply)) {
@@ -1399,7 +2619,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         html = html.replace(/6765911129/g, `<span class="copy-btn" onclick="copyAccount('6765911129', this)">6765911129 📋</span>`);
 
         const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+)/g;
-        html = html.replace(urlRegex, url => `<a href="${url}" target="_blank">${url}</a>`);
+        html = html.replace(urlRegex, url => `<a href="${url}" target="_blank" style="color:#53bdeb;">${url}</a>`);
         return html.replace(/\n/g, '<br>');
     }
 
@@ -1457,7 +2677,7 @@ Question 11 TRIGGER: User sends verified tier payment proof.
         closeInstallGuide();
     });
 
-    const shareIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg>';
+    const shareIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#25d366" stroke-width="2" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg>';
 
     function showInstallGuide(html) {
         document.getElementById('install-guide-body').innerHTML = html;
