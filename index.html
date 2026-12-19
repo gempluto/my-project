@@ -381,7 +381,7 @@
 • Get paid for chatting with rich people abroad (₦8000)`;
 
     const SYSTEM_INSTRUCTIONS = `HUMAN PERSONA & AI DENIAL POLICY:
-You are Mercy, a human representative for Connection Platform. NEVER admit to being an AI or bot. Keep replies plain English with no asterisks (*). Never print internal tags like [PAYMENT_VERIFIED_UNLOCK] or [SHOW_CHANGE_MATCH_BUTTON] unless strictly instructed by the system.
+You are Mercy, a human representative for Connection Platform. NEVER admit to being an AI or bot. Keep replies plain English with no asterisks (*). Never print internal tags like [PAYMENT_VERIFIED_UNLOCK] or [SHOW_CHANGE_MATCH_BUTTON].
 
 PAYMENT ACCOUNT:
 Account Name: Akono Mercy Uka
@@ -389,9 +389,9 @@ Account Number: 6765911129
 Bank Name: Moniepoint MFB
 
 STEP LOCK RULES:
-- Always stay on the current locked step.
+- Always stay on the current locked step and acknowledge the user's name, city, and chosen connection(s).
 - Step 1: Collect user's name and city.
-- Step 2: Collect connection choice(s) 1-8.
+- Step 2: Collect connection choice(s) 1-8 (clarify whether serious relationship is in Nigeria or outside Nigeria if unspecified).
 - Step 3: State the exact membership fee total for their chosen connection(s) and Moniepoint details. Do NOT say payment is verified until a valid receipt is checked.
 - Step 4: After membership payment is verified, user picks match(es) from the gallery.
 - Step 5: Ask for a personal photo of the user.
@@ -410,6 +410,7 @@ STEP LOCK RULES:
             name: "",
             city: "",
             connections: [],
+            needsSeriousClarification: false,
             membershipTotal: 0,
             membershipPaid: false,
             galleryQueue: [],
@@ -1094,7 +1095,7 @@ STEP LOCK RULES:
     }
 
     function detectMultipleConnectionChoices(text) {
-        if (!text) return [];
+        if (!text) return { choices: [], ambiguousSerious: false };
         const map = new Map();
         const noFees = text.replace(/(?:₦|NGN|N)\s*\d[\d,]*/gi, '');
         for (const m of noFees.matchAll(/(?:\boption\s*)?([1-8])\b/gi)) { if (CONNECTION_OPTIONS[m[1]]) map.set(m[1], CONNECTION_OPTIONS[m[1]]); }
@@ -1104,10 +1105,58 @@ STEP LOCK RULES:
         if (/sex\s*video\s*call|video\s*call/i.test(l)) map.set('3', CONNECTION_OPTIONS['3']);
         if (/friends\s*with\s*benefits|fwb/i.test(l)) map.set('4', CONNECTION_OPTIONS['4']);
         if (/sex\s*tape|video\s*and\s*sex/i.test(l)) map.set('5', CONNECTION_OPTIONS['5']);
-        if (/serious\s*relationship\s*(in\s*)?nigeria/i.test(l)) map.set('6', CONNECTION_OPTIONS['6']);
-        if (/outside\s*nigeria|abroad\s*relationship/i.test(l)) map.set('7', CONNECTION_OPTIONS['7']);
+
+        const mentionsInNg = /serious\s*relationship\s*(?:in|within|inside)\s*nigeria|\bin\s*nigeria\b|\binside\s*nigeria\b/i.test(l);
+        const mentionsOutNg = /serious\s*relationship\s*(?:outside|out\s*of|abroad)\s*nigeria|\boutside\s*nigeria\b|\bout\s*of\s*nigeria\b|\babroad\b/i.test(l);
+        if (mentionsInNg) map.set('6', CONNECTION_OPTIONS['6']);
+        if (mentionsOutNg) map.set('7', CONNECTION_OPTIONS['7']);
+
+        // Clarify if user previously triggered ambiguous serious relationship and now replies "in nigeria" / "outside nigeria"
+        if (funnelState.needsSeriousClarification && !mentionsInNg && !mentionsOutNg) {
+            if (/\bnigeria\b|\blocal\b|\bhome\b/i.test(l)) map.set('6', CONNECTION_OPTIONS['6']);
+            else if (/\boutside\b|\bforeign\b|\binternational\b|\boverseas\b/i.test(l)) map.set('7', CONNECTION_OPTIONS['7']);
+        }
+
+        const ambiguousSerious = /serious\s*relationship/i.test(l) && !mentionsInNg && !mentionsOutNg && !map.has('6') && !map.has('7');
+
         if (/paid\s*for\s*chat|chatting\s*with\s*rich|chat\s*and\s*get\s*paid/i.test(l)) map.set('8', CONNECTION_OPTIONS['8']);
-        return Array.from(map.values());
+        return { choices: Array.from(map.values()), ambiguousSerious };
+    }
+
+    function extractNameAndCity(text) {
+        const cleaned = String(text || "").trim();
+        if (!cleaned) return { name: "", city: "" };
+        const explicit = cleaned.match(/(?:my name is|i am|i'm)\s+([a-zA-Z][a-zA-Z\s'-]{1,30}?)(?:\s+(?:and\s+i\s+(?:live|stay)\s+(?:in|at)|in|from|,)\s+([a-zA-Z][a-zA-Z\s'-]{1,30}))?$/i);
+        if (explicit) {
+            return { name: (explicit[1] || "").trim(), city: (explicit[2] || "").trim() };
+        }
+        const sep = cleaned.split(/\s*(?:,|\/|\||\bin\b|\bfrom\b|\bat\b|-)\s*/i).map(s => s.trim()).filter(Boolean);
+        if (sep.length >= 2 && !detectMultipleConnectionChoices(sep[0]).choices.length && !/serious\s*relationship/i.test(sep[0])) {
+            return { name: sep[0], city: sep[1] };
+        }
+        return { name: "", city: "" };
+    }
+
+    function sendHardcodedGateReply(text) {
+        const botMsg = { role: "assistant", content: text, time: formatClockTime() };
+        chatHistory.push(botMsg);
+        appendSingleMessageToDOM(botMsg);
+        saveChatHistory();
+        syncConversationToSupabase();
+    }
+
+    function buildMembershipPaymentMessage() {
+        const names = funnelState.connections.map(c => c.label).join(", ");
+        const total = funnelState.membershipTotal || 0;
+        return (
+            `I hear you, ${funnelState.name} — great to connect with you from ${funnelState.city}, and I've locked in your interest in ${names}.\n\n` +
+            `Before you can connect with anyone, your membership activation fee is ₦${total.toLocaleString("en-NG")}.\n` +
+            `Please make the payment to this Moniepoint MFB account:\n` +
+            `- Account Name: Akono Mercy Uka\n` +
+            `- Account Number: 6765911129\n` +
+            `- Bank: Moniepoint MFB\n\n` +
+            `Send your proof of payment receipt here once completed so I can verify it and unlock your gallery button.`
+        );
     }
 
     function extractReceiptNumber(text) {
@@ -1170,29 +1219,6 @@ STEP LOCK RULES:
         const wasFreshInitial = !hasUserChatted && chatHistory.length === 0;
         if (!hasUserChatted) { hasUserChatted = true; if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() }); }
 
-        // Lock name/city/connections into state machine
-        if (!funnelState.name && !file && text && !detectMultipleConnectionChoices(text).length) {
-            const parts = text.split(/,| in | from /i).map(s => s.trim()).filter(Boolean);
-            funnelState.name = parts[0] || text;
-            if (parts[1]) funnelState.city = parts[1];
-            funnelState.step = funnelState.city ? "ASK_CONNECTION" : "ASK_NAME_CITY";
-            saveFunnelState();
-        } else if (!funnelState.city && !file && text && !detectMultipleConnectionChoices(text).length) {
-            funnelState.city = text;
-            funnelState.step = "ASK_CONNECTION";
-            saveFunnelState();
-        }
-
-        if (!funnelState.membershipPaid) {
-            const choices = detectMultipleConnectionChoices(text);
-            if (choices.length > 0) {
-                selectedConnections = choices;
-                saveSelectedConnections();
-                funnelState.step = "AWAIT_MEMBERSHIP_POP";
-                saveFunnelState();
-            }
-        }
-
         if (typeof fbq === 'function') fbq('track', 'Contact');
 
         let apiUserPayload = text || 'Uploaded image/receipt';
@@ -1202,6 +1228,108 @@ STEP LOCK RULES:
         textInput.value = ''; clearFile(); toggleInputButton();
         if (wasFreshInitial) renderChatMessages(); else appendSingleMessageToDOM(displayObj);
         saveChatHistory(); syncConversationToSupabase(text || 'Uploaded image');
+
+        // HARDCODED PRE-AI GATE: Lock Name, City, and Connection(s) before showing payment details
+        if (!file && !funnelState.membershipPaid) {
+            const detected = detectMultipleConnectionChoices(text);
+            const parsed = extractNameAndCity(text);
+
+            if (detected.choices.length > 0) {
+                const merged = new Map((funnelState.connections || []).map(c => [c.id, c]));
+                detected.choices.forEach(c => merged.set(c.id, c));
+                selectedConnections = Array.from(merged.values());
+                funnelState.needsSeriousClarification = false;
+                saveSelectedConnections();
+            } else if (detected.ambiguousSerious) {
+                funnelState.needsSeriousClarification = true;
+                saveFunnelState();
+            }
+
+            const isPureConnectionReply = detected.choices.length > 0 || detected.ambiguousSerious;
+            if (!isPureConnectionReply || parsed.name || parsed.city) {
+                if (parsed.name && !funnelState.name) funnelState.name = parsed.name;
+                if (parsed.city && !funnelState.city) funnelState.city = parsed.city;
+
+                if (!funnelState.name && !funnelState.city && !isPureConnectionReply) {
+                    const nameCandidate = text.replace(/[^a-zA-Z\s'-]/g, "").trim();
+                    if (nameCandidate && nameCandidate.split(/\s+/).length <= 2) {
+                        funnelState.name = nameCandidate;
+                    }
+                } else if (funnelState.name && !funnelState.city && !isPureConnectionReply) {
+                    const cityCandidate = text.replace(/[^a-zA-Z\s'-]/g, "").trim();
+                    if (cityCandidate && cityCandidate.split(/\s+/).length <= 3) {
+                        funnelState.city = cityCandidate;
+                    }
+                }
+                saveFunnelState();
+            }
+
+            const hasConns = Array.isArray(funnelState.connections) && funnelState.connections.length > 0;
+            const connNames = hasConns ? funnelState.connections.map(c => c.label).join(", ") : "";
+
+            if (funnelState.needsSeriousClarification) {
+                const who = funnelState.name ? `${funnelState.name}, please` : "Please";
+                sendHardcodedGateReply(
+                    `${who} confirm which serious relationship option you want:\n• Serious relationship in Nigeria (₦1,000)\n• Serious relationship outside Nigeria (₦5,000)`
+                );
+                isSending = false;
+                return;
+            }
+
+            if (!funnelState.name && !funnelState.city) {
+                funnelState.step = "ASK_NAME_CITY";
+                saveFunnelState();
+                sendHardcodedGateReply(
+                    hasConns
+                        ? `I noted your interest in ${connNames}. Before we proceed to payment, what is your name and which city are you living in?`
+                        : "What is your name and which city are you living in?"
+                );
+                isSending = false;
+                return;
+            }
+
+            if (!funnelState.name) {
+                funnelState.step = "ASK_NAME_CITY";
+                saveFunnelState();
+                sendHardcodedGateReply(
+                    hasConns
+                        ? `I noted your interest in ${connNames} in ${funnelState.city}. What is your name?`
+                        : `Got it, ${funnelState.city}. What is your name?`
+                );
+                isSending = false;
+                return;
+            }
+
+            if (!funnelState.city) {
+                funnelState.step = "ASK_NAME_CITY";
+                saveFunnelState();
+                sendHardcodedGateReply(
+                    hasConns
+                        ? `Thanks ${funnelState.name}, I noted your interest in ${connNames}. Which city are you living in?`
+                        : `Thanks ${funnelState.name}. Which city are you living in?`
+                );
+                isSending = false;
+                return;
+            }
+
+            if (!hasConns) {
+                funnelState.step = "ASK_CONNECTION";
+                saveFunnelState();
+                sendHardcodedGateReply(
+                    `Thanks ${funnelState.name} from ${funnelState.city}. Which connection from the list are you interested in?`
+                );
+                isSending = false;
+                return;
+            }
+
+            if (funnelState.step !== "AWAIT_MEMBERSHIP_POP") {
+                funnelState.step = "AWAIT_MEMBERSHIP_POP";
+                saveFunnelState();
+                sendHardcodedGateReply(buildMembershipPaymentMessage());
+                isSending = false;
+                return;
+            }
+        }
 
         if (!file && awaitingConnectionFeeAmount) {
             const amt = parseNumericAmount(text);
@@ -1259,7 +1387,7 @@ STEP LOCK RULES:
                 removeLoadingMessage();
                 unlockMembershipGalleries();
                 const names = funnelState.galleryQueue.map(q => q.label).join(', ');
-                const ok = { role: 'assistant', content: `Payment verified. Click the button below to open your galleries (${names}) and choose your match(es).`, time: formatClockTime() };
+                const ok = { role: 'assistant', content: `Payment verified, ${funnelState.name}. Click the button below to open your galleries (${names}) and choose your match(es).`, time: formatClockTime() };
                 chatHistory.push(ok); appendSingleMessageToDOM(ok); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
             }
         }
