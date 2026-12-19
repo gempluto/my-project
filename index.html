@@ -123,23 +123,21 @@
         .verify-subtitle { font-size: 13.5px; color: var(--wa-text-secondary); line-height: 1.45; max-width: 330px; margin-bottom: 8px; }
         .verify-timer { font-size: 13px; font-weight: 700; color: var(--wa-green); }
 
-        /* Full-Screen Custom Fee Box Modal */
-        .fee-modal-overlay { position: fixed; inset: 0; background: rgba(6, 11, 15, 0.96); backdrop-filter: blur(10px); z-index: 4500; display: none; align-items: center; justify-content: center; padding: 18px; }
+        /* Redesigned Full-Screen Custom Fee Box Modal (NO formula/multiplier shown) */
+        .fee-modal-overlay { position: fixed; inset: 0; background: rgba(7, 12, 16, 0.94); backdrop-filter: blur(12px); z-index: 4500; display: none; align-items: center; justify-content: center; padding: 20px; }
         .fee-modal-overlay.show { display: flex; }
-        .fee-modal-card { width: 100%; max-width: 420px; background: #141e24; border: 1.5px solid var(--wa-gold); border-radius: 18px; padding: 22px 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.65); }
-        .fee-modal-badge { display: inline-block; background: rgba(212, 175, 55, 0.16); color: var(--wa-system-gold); font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
-        .fee-modal-title { font-size: 19px; font-weight: 800; color: var(--wa-text-primary); margin-bottom: 6px; }
-        .fee-modal-desc { font-size: 13px; color: var(--wa-text-secondary); line-height: 1.45; margin-bottom: 14px; }
-        .fee-input-wrap { position: relative; margin-bottom: 10px; }
-        .fee-input { width: 100%; background: #0b141a; border: 1.5px solid rgba(255,255,255,0.16); border-radius: 12px; color: #ffffff; font-size: 22px; font-weight: 800; padding: 12px 14px; outline: none; }
-        .fee-input:focus { border-color: var(--wa-green); }
-        .fee-error { color: #ff6b6b; font-size: 12.5px; font-weight: 700; min-height: 18px; margin-bottom: 10px; }
-        .fee-calc-box { background: #1b272f; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px; margin-bottom: 16px; }
-        .fee-calc-heading { font-size: 12px; font-weight: 700; color: var(--wa-system-gold); margin-bottom: 6px; }
-        .fee-calc-formula { font-size: 13px; font-weight: 800; color: #ffffff; margin-bottom: 8px; }
-        .fee-calc-sub { font-size: 12.5px; color: var(--wa-text-primary); line-height: 1.45; }
-        .fee-calc-val { font-weight: 800; color: var(--wa-green); }
-        .fee-confirm-btn { width: 100%; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: #0b141a; border: none; border-radius: 12px; padding: 13px 16px; font-size: 14.5px; font-weight: 900; cursor: pointer; }
+        .fee-modal-card { width: 100%; max-width: 410px; background: #121a20; border: 1px solid rgba(255,255,255,0.12); border-top: 4px solid var(--wa-gold); border-radius: 22px; padding: 26px 20px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.72); }
+        .fee-modal-kicker { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--wa-gold); margin-bottom: 8px; }
+        .fee-modal-title { font-size: 21px; font-weight: 800; color: #f4f7f9; line-height: 1.25; margin-bottom: 8px; }
+        .fee-modal-desc { font-size: 13.5px; color: #9aa9b2; line-height: 1.5; margin-bottom: 18px; }
+        .fee-input-wrap { margin-bottom: 8px; }
+        .fee-input { width: 100%; background: #0a1014; border: 1.5px solid rgba(255,255,255,0.14); border-radius: 14px; color: #ffffff; font-size: 24px; font-weight: 800; padding: 14px 16px; outline: none; transition: border-color 0.15s ease; }
+        .fee-input:focus { border-color: var(--wa-gold); }
+        .fee-error { color: #ff6b6b; font-size: 12.5px; font-weight: 700; min-height: 18px; margin-bottom: 12px; }
+        .fee-payout-banner { background: linear-gradient(145deg, rgba(37, 211, 102, 0.14) 0%, rgba(20, 77, 55, 0.35) 100%); border: 1px solid rgba(37, 211, 102, 0.35); border-radius: 16px; padding: 16px; margin-bottom: 20px; text-align: center; }
+        .fee-payout-label { font-size: 16px; font-weight: 900; color: #ffffff; letter-spacing: 0.2px; margin-bottom: 6px; }
+        .fee-payout-amount { font-size: 30px; font-weight: 900; color: var(--wa-green); line-height: 1.15; }
+        .fee-confirm-btn { width: 100%; background: linear-gradient(135deg, #e5c158 0%, #b88b1e 100%); color: #0b1115; border: none; border-radius: 14px; padding: 14px 16px; font-size: 15px; font-weight: 900; cursor: pointer; }
 
         /* Photo Viewer Modal with Mandatory Back Button */
         .photo-viewer-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.96); z-index: 4800; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 18px; }
@@ -169,7 +167,6 @@
         .message.user .msg-meta { color: var(--wa-time-sender); }
         .message.bot .msg-meta { color: var(--wa-time-receiver); }
         .wa-ticks { display: inline-flex; align-items: center; color: var(--wa-blue-tick); }
-        .message img.chat-photo { width: 100%; max-height: 260px; object-fit: cover; border-radius: 9px; margin-bottom: 5px; display: block; cursor: pointer; }
 
         /* WhatsApp Multi-Photo Collage (up to 4 + overflow) */
         .wa-collage { display: grid; gap: 3px; border-radius: 9px; overflow: hidden; margin-bottom: 6px; width: 256px; max-width: 100%; }
@@ -362,22 +359,21 @@
     </div>
 </div>
 
-<!-- Full-Screen Custom Connection Fee Modal -->
+<!-- Redesigned Full-Screen Custom Connection Fee Modal (NO formula/multiplier shown) -->
 <div id="feeModalOverlay" class="fee-modal-overlay">
     <div class="fee-modal-card">
-        <div class="fee-modal-badge">Match Approved</div>
+        <div class="fee-modal-kicker">Match Approved</div>
         <div id="feeModalTitle" class="fee-modal-title">Connection Verification Fee</div>
-        <div id="feeModalDesc" class="fee-modal-desc">Please put in the amount you can afford to pay for the connection fee so we can show you the amount she is going to be paying you per service.</div>
+        <div id="feeModalDesc" class="fee-modal-desc">Please put in the amount you can afford to pay for the connection fee so we can tell you the amount she is going to be paying you.</div>
         <div class="fee-input-wrap">
-            <input type="number" id="feeModalInput" class="fee-input" placeholder="Enter amount (₦)" oninput="updateFeeModalCalculations()" />
+            <input type="number" id="feeModalInput" class="fee-input" placeholder="Enter amount (₦)" oninput="updateFeeModalPayout()" />
         </div>
         <div id="feeModalError" class="fee-error"></div>
-        <div class="fee-calc-box">
-            <div class="fee-calc-heading">Server Payout Calculation</div>
-            <div id="feeCalcFormula" class="fee-calc-formula">₦0 × 45 = ₦0</div>
-            <div id="feeCalcRows" class="fee-calc-sub">This is the amount your match will be paying you per sex.</div>
+        <div class="fee-payout-banner">
+            <div id="feePayoutLabel" class="fee-payout-label">Your match will be paying you per sex</div>
+            <div id="feePayoutAmount" class="fee-payout-amount">₦0</div>
         </div>
-        <button type="button" class="fee-confirm-btn" onclick="submitFeeModal()">Confirm &amp; Show Payment Account</button>
+        <button type="button" class="fee-confirm-btn" onclick="submitFeeModal()">Confirm &amp; Continue</button>
     </div>
 </div>
 
@@ -419,35 +415,27 @@
 
     const PRIVATE_POP_BYPASS_CODE = "88421";
     const PRIVATE_RESET_CODE = "3334";
-    const FUNNEL_STATE_KEY = "cp_funnel_state_v1";
+    const FUNNEL_STATE_KEY = "cp_funnel_state_v2";
 
     const SINGLE_MATCH_ONLY_PAGES = new Set(["sugar_mommy.html", "paid_chat.html"]);
     const MEDIA_LINK_PAGES = new Set(["media_exchange.html"]);
 
     const CONNECTION_OPTIONS = {
-        "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 2000, fee: "₦2,000", page: "sugar_mommy.html", isCustomModal: true },
-        "2": { id: "2", label: "Hookup girls group", feeAmount: 1500, fee: "₦1,500", page: "media_exchange.html", connectionFeePerPerson: 3000, isMediaLink: true },
-        "3": { id: "3", label: "Sex video call", feeAmount: 1000, fee: "₦1,000", page: "media_exchange.html", connectionFeePerPerson: 3000, isMediaLink: true },
-        "4": { id: "4", label: "Friends with benefits", feeAmount: 1000, fee: "₦1,000", page: "media_exchange.html", connectionFeePerPerson: 3000, isMediaLink: true },
-        "5": { id: "5", label: "Sex video and sex tape group", feeAmount: 1000, fee: "₦1,000", page: "media_exchange.html", connectionFeePerPerson: 3000, isMediaLink: true },
-        "6": { id: "6", label: "Serious relationship in Nigeria", feeAmount: 1000, fee: "₦1,000", page: "serious_ng.html", connectionFeePerPerson: 4000 },
-        "7": { id: "7", label: "Serious relationship outside Nigeria", feeAmount: 5000, fee: "₦5,000", page: "serious_int.html", connectionFeePerPerson: 4000 },
-        "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, fee: "₦8,000", page: "paid_chat.html", isCustomModal: true }
+        "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 2000, fee: "₦2,000", page: "sugar_mommy.html", isCustomModal: true, modalMode: "sugar" },
+        "2": { id: "2", label: "Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits", feeAmount: 1500, fee: "₦1,500", page: "media_exchange.html", connectionFeePerPerson: 3000, isMediaLink: true },
+        "3": { id: "3", label: "Serious relationship in Nigeria", feeAmount: 1000, fee: "₦1,000", page: "serious_ng.html", connectionFeePerPerson: 4000 },
+        "4": { id: "4", label: "Serious relationship outside Nigeria", feeAmount: 5000, fee: "₦5,000", page: "serious_int.html", connectionFeePerPerson: 4000 },
+        "5": { id: "5", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, fee: "₦8,000", page: "paid_chat.html", isCustomModal: true, modalMode: "paid_chat" }
     };
 
-    const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy. Please answer the questions below:
+    const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy from Connection Platform.
 
-1. What is your name and which city are you living in?
-
-2. Which connection are you interested in?
-• Sugar mommy or Sugar daddy (₦2000)
-• Hookup girls group (₦1500)
-• Sex video call (₦1000)
-• Friends with benefits (₦1000)
-• Sex video and sex tape group (₦1000)
-• Serious relationship in Nigeria (₦1000)
-• Serious relationship outside Nigeria (₦5000)
-• Get paid for chatting with rich people abroad (₦8000)`;
+Tell me your name and which city you are living in, and also tell me which connection you are interested in:
+1. Sugar mommy or Sugar daddy (₦2,000)
+2. Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits (₦1,500)
+3. Serious relationship in Nigeria (₦1,000)
+4. Serious relationship outside Nigeria (₦5,000)
+5. Get paid for chatting with rich people abroad (₦8,000)`;
 
     const SYSTEM_INSTRUCTIONS = `HUMAN PERSONA & AI DENIAL POLICY:
 You are Mercy, a human representative for Connection Platform. NEVER admit to being an AI or bot. Keep replies plain English with no asterisks (*). Never mention internal codes, bypasses, payout multipliers, or flow rules.
@@ -483,6 +471,8 @@ STRICT RULES:
             connectionFeeTotal: 0,
             connectionFeePaid: false,
             pendingModalQueue: [],
+            modalEntries: [],
+            awaitingChangePick: false,
             whatsapp: "",
             occupation: "",
             tier: "",
@@ -696,8 +686,8 @@ STRICT RULES:
         return { valid: hasAccount && hasStatus && amountOk, hasAccount, hasStatus, amountOk, detectedAmount };
     }
 
-    function unlockMembershipGalleries() {
-        const src = funnelState.connections.length ? funnelState.connections : [{ id: 'default', label: pendingCategoryName || 'Match', page: pendingCategoryPage || 'serious_ng.html', feeAmount: 0 }];
+    function unlockMembershipGalleries(onlyQueueItems = null) {
+        const src = onlyQueueItems || (funnelState.connections.length ? funnelState.connections : [{ id: 'default', label: pendingCategoryName || 'Match', page: pendingCategoryPage || 'serious_ng.html', feeAmount: 0 }]);
         const queue = src.map((item, idx) => ({
             queueId: `${item.id || idx}_${item.page}_${idx}`,
             optionId: item.id || String(idx + 1),
@@ -709,9 +699,10 @@ STRICT RULES:
         funnelState.step = "GALLERY_CHAIN";
         funnelState.galleryQueue = queue;
         funnelState.currentIndex = 0;
-        funnelState.collectedMatches = [];
+        if (!onlyQueueItems) funnelState.collectedMatches = [];
         funnelState.autoChainPending = false;
         funnelState.pendingModalQueue = [];
+        funnelState.modalEntries = [];
         saveFunnelState();
         localStorage.setItem('membership_fee_paid', 'true');
         localStorage.setItem('gallery_selection_completed', 'false');
@@ -724,7 +715,7 @@ STRICT RULES:
         let botReply = '';
         if (!funnelState.membershipPaid) {
             if (!funnelState.connections.length) {
-                selectedConnections = [CONNECTION_OPTIONS["6"]];
+                selectedConnections = [CONNECTION_OPTIONS["3"]];
                 saveSelectedConnections();
             }
             unlockMembershipGalleries();
@@ -747,7 +738,7 @@ STRICT RULES:
         chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
     }
 
-    // Full-Screen Custom Connection Fee Modal (Backend-calculated payout)
+    // Full-Screen Custom Connection Fee Modal (NO formula/multiplier shown in UI)
     function openFeeModal(mode) {
         activeFeeModalMode = mode;
         const overlay = document.getElementById('feeModalOverlay');
@@ -755,16 +746,19 @@ STRICT RULES:
         const desc = document.getElementById('feeModalDesc');
         const input = document.getElementById('feeModalInput');
         const err = document.getElementById('feeModalError');
+        const payoutLabel = document.getElementById('feePayoutLabel');
         err.textContent = '';
         input.value = mode === 'sugar' ? '4500' : '5000';
         if (mode === 'sugar') {
-            title.textContent = 'Sugar Mommy / Daddy Verification Fee';
-            desc.textContent = 'Please put in the amount you can afford to pay for the connection fee (₦4,500 – ₦20,000) so we can show you the amount she is going to be paying you per service.';
+            title.textContent = 'Sugar Mommy / Daddy Connection Fee';
+            desc.textContent = 'Please put in the amount you can afford to pay for the connection fee (₦4,500 – ₦20,000) so we can show you the amount she is going to be paying you.';
+            payoutLabel.textContent = 'Your match will be paying you per sex';
         } else {
-            title.textContent = 'Paid Chat Verification Fee';
+            title.textContent = 'Paid Chat Connection Fee';
             desc.textContent = 'Please put in the amount you can afford to pay for the connection fee (₦5,000 – ₦50,000) so we can show you the amount they will pay you per session.';
+            payoutLabel.textContent = 'Your match will be paying you per session';
         }
-        updateFeeModalCalculations();
+        updateFeeModalPayout();
         overlay.classList.add('show');
         setTimeout(() => input.focus(), 100);
     }
@@ -780,28 +774,63 @@ STRICT RULES:
             if (res.ok) {
                 const data = await res.json();
                 if (data && typeof data.payout === 'number') {
-                    return { multiplier: data.multiplier || mult, payout: data.payout };
+                    return { payout: data.payout };
                 }
             }
         } catch (_) {}
-        return { multiplier: mult, payout: amount * mult };
+        return { payout: amount * mult };
     }
 
-    function updateFeeModalCalculations() {
+    function updateFeeModalPayout() {
         const val = Number(document.getElementById('feeModalInput').value || 0);
         const mode = activeFeeModalMode || 'sugar';
         clearTimeout(calcDebounceTimer);
         calcDebounceTimer = setTimeout(async () => {
             if (val <= 0) {
-                document.getElementById('feeCalcFormula').textContent = '₦0 × 45 = ₦0';
-                document.getElementById('feeCalcRows').textContent = 'This is the amount your match will be paying you per sex.';
+                document.getElementById('feePayoutAmount').textContent = '₦0';
                 return;
             }
             const calc = await fetchServerPayoutCalc(val, mode);
-            const label = mode === 'sugar' ? 'per sex' : 'per session';
-            document.getElementById('feeCalcFormula').textContent = `₦${val.toLocaleString('en-NG')} × ${calc.multiplier} = ₦${calc.payout.toLocaleString('en-NG')}`;
-            document.getElementById('feeCalcRows').innerHTML = `This is the amount your match will be paying you <span class="fee-calc-val">${label}</span>: <strong>₦${calc.payout.toLocaleString('en-NG')}</strong>`;
+            document.getElementById('feePayoutAmount').textContent = `₦${calc.payout.toLocaleString('en-NG')}`;
         }, 120);
+    }
+
+    function buildCombinedConnectionBreakdownMessage() {
+        const entries = Array.isArray(funnelState.modalEntries) ? funnelState.modalEntries : [];
+        const matches = Array.isArray(funnelState.collectedMatches) ? funnelState.collectedMatches : [];
+        const lines = [];
+        let combinedTotal = 0;
+
+        for (const e of entries) {
+            combinedTotal += Number(e.feeAmount) || 0;
+            lines.push(`• ${e.label} (1 match): ₦${Number(e.feeAmount).toLocaleString('en-NG')} — estimated payout ${e.payoutLabel}: ₦${Number(e.payout).toLocaleString('en-NG')}`);
+        }
+
+        for (const m of matches) {
+            const isCustom = /sugar_mommy|paid_chat/.test(m.page);
+            if (isCustom) continue;
+            const count = Math.max(1, (m.photos || []).length);
+            const isSerious = /serious_ng|serious_int/.test(m.page);
+            const isMediaLink = MEDIA_LINK_PAGES.has(m.page);
+            const rate = isSerious ? 4000 : 3000;
+            const sub = count * rate;
+            combinedTotal += sub;
+            const suffix = isMediaLink ? ' (includes media link access)' : ' (includes phone number)';
+            lines.push(`• ${m.label} (${count} match${count > 1 ? 'es' : ''}): ₦${sub.toLocaleString('en-NG')}${suffix}`);
+        }
+
+        funnelState.connectionFeeTotal = combinedTotal;
+        saveFunnelState();
+
+        return (
+            `Connection breakdown for ${funnelState.name || 'you'}:\n` +
+            `${lines.join('\n')}\n\n` +
+            `Total connection fee to pay: ₦${combinedTotal.toLocaleString('en-NG')}\n` +
+            `- Account Name: ${ACCOUNT_NAME}\n` +
+            `- Account Number: ${ACCOUNT_NUMBER}\n` +
+            `- Bank: ${BANK_NAME}\n\n` +
+            `Send your proof of payment receipt here once paid.`
+        );
     }
 
     async function submitFeeModal() {
@@ -817,31 +846,32 @@ STRICT RULES:
         }
 
         const calc = await fetchServerPayoutCalc(val, activeFeeModalMode);
-        if (activeFeeModalMode === 'sugar') localStorage.setItem('cp_hidden_sugar_payout', String(calc.payout));
+        const isSugar = activeFeeModalMode === 'sugar';
+        if (isSugar) localStorage.setItem('cp_hidden_sugar_payout', String(calc.payout));
         else localStorage.setItem('cp_hidden_paidchat_payout', String(calc.payout));
 
-        funnelState.connectionFeeTotal = (Number(funnelState.connectionFeeTotal) || 0) + val;
-        saveFunnelState();
-        document.getElementById('feeModalOverlay').classList.remove('show');
-
-        const perLabel = activeFeeModalMode === 'sugar' ? 'per sex' : 'per session';
-        const reply =
-            `Confirmed, ${funnelState.name || 'friend'}. Estimated payout ${perLabel}: ₦${calc.payout.toLocaleString('en-NG')}.\n` +
-            `Connection fee to pay: ₦${val.toLocaleString('en-NG')} (includes getting your match phone number).\n` +
-            `- Account Name: ${ACCOUNT_NAME}\n` +
-            `- Account Number: ${ACCOUNT_NUMBER}\n` +
-            `- Bank: ${BANK_NAME}`;
-        const botMsg = { role: 'assistant', content: reply, time: formatClockTime() };
-        chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
+        funnelState.modalEntries.push({
+            mode: activeFeeModalMode,
+            label: isSugar ? 'Sugar mommy or Sugar daddy' : 'Get paid for chatting with rich people abroad',
+            feeAmount: val,
+            payout: calc.payout,
+            payoutLabel: isSugar ? 'per sex' : 'per session'
+        });
 
         const nextModal = Array.isArray(funnelState.pendingModalQueue) ? funnelState.pendingModalQueue.shift() : null;
         saveFunnelState();
+        document.getElementById('feeModalOverlay').classList.remove('show');
+
         if (nextModal) {
-            setTimeout(() => openFeeModal(nextModal), 350);
-        } else {
-            funnelState.step = "AWAIT_CONNECTION_FEE";
-            saveFunnelState();
+            setTimeout(() => openFeeModal(nextModal), 300);
+            return;
         }
+
+        funnelState.step = "AWAIT_CONNECTION_FEE";
+        saveFunnelState();
+        const combinedMsg = buildCombinedConnectionBreakdownMessage();
+        const botMsg = { role: 'assistant', content: combinedMsg, time: formatClockTime() };
+        chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
     }
 
     function downloadMembershipCardPng() {
@@ -1225,7 +1255,7 @@ STRICT RULES:
         list.innerHTML = '';
         const nextItem = queue[nextIdx];
         const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'match-gallery-btn';
-        btn.textContent = `Open Galleries (${combinedNames}) — Next: ${nextItem.label}`;
+        btn.textContent = `Open Galleries — Next: ${nextItem.label}`;
         btn.onclick = () => {
             funnelState.currentIndex = nextIdx; funnelState.autoChainPending = true; saveFunnelState();
             localStorage.setItem('active_gallery_queue_id', nextItem.queueId); localStorage.setItem('active_gallery_page', nextItem.page);
@@ -1261,7 +1291,9 @@ STRICT RULES:
         }
         if (idx >= 0) {
             queue[idx].completed = true;
-            funnelState.collectedMatches.push({ label: activeItem.label, page: activeItem.page, photos: savedImages });
+            const existingIdx = funnelState.collectedMatches.findIndex(m => m.page === activeItem.page && m.label === activeItem.label);
+            if (existingIdx >= 0) funnelState.collectedMatches[existingIdx] = { label: activeItem.label, page: activeItem.page, photos: savedImages };
+            else funnelState.collectedMatches.push({ label: activeItem.label, page: activeItem.page, photos: savedImages });
         }
         localStorage.removeItem('pending_match_images');
         saveFunnelState();
@@ -1281,34 +1313,17 @@ STRICT RULES:
         saveFunnelState();
         localStorage.setItem('gallery_selection_completed', 'true');
 
-        let totalFee = 0;
-        const allPhotos = [];
-        const lines = funnelState.collectedMatches.map(entry => {
-            const photos = Array.isArray(entry.photos) ? entry.photos.filter(Boolean) : [];
-            const count = Math.max(1, photos.length);
-            const isSerious = /serious_ng|serious_int/.test(entry.page);
-            const isSugarOrChat = /sugar_mommy|paid_chat/.test(entry.page);
-            const isMediaLink = MEDIA_LINK_PAGES.has(entry.page);
-            let sub = 0;
-            if (!isSugarOrChat) {
-                sub = count * (isSerious ? 4000 : 3000);
-                totalFee += sub;
-            }
-            if (photos.length > 0) {
-                allPhotos.push(...photos);
-                chatHistory.push({
-                    role: 'user',
-                    content: `Selected match (${entry.label}, ${count} photo${count > 1 ? 's' : ''})`,
-                    photos,
-                    displayCaption: `Selected match (${entry.label})`,
-                    time: formatClockTime()
-                });
-            }
-            if (isSugarOrChat) return `• ${entry.label}: ${count} selected (custom box after photo)`;
-            if (isMediaLink) return `• ${entry.label}: ${count} selected — media link access (₦${sub.toLocaleString('en-NG')})`;
-            return `• ${entry.label}: ${count} selected (₦${sub.toLocaleString('en-NG')})`;
-        });
+        if (savedImages.length > 0) {
+            chatHistory.push({
+                role: 'user',
+                content: `Selected match (${activeItem.label}, ${savedImages.length} photo${savedImages.length > 1 ? 's' : ''})`,
+                photos: savedImages,
+                displayCaption: `Selected match (${activeItem.label})`,
+                time: formatClockTime()
+            });
+        }
 
+        const allPhotos = funnelState.collectedMatches.flatMap(m => m.photos || []).filter(Boolean);
         if (allPhotos.length > 4) {
             chatHistory.push({
                 role: 'user',
@@ -1319,15 +1334,13 @@ STRICT RULES:
             });
         }
 
-        funnelState.connectionFeeTotal = totalFee;
-        saveFunnelState();
-
-        const summaryText =
-            `All paid galleries completed.\n${lines.join('\n')}\n` +
-            (totalFee > 0 ? `Calculated connection fee total: ₦${totalFee.toLocaleString('en-NG')} (includes phone number).\n` : '') +
-            `Please send a picture of yourself so we can submit it to your match(es).`;
-        chatHistory.push({ role: 'assistant', content: summaryText, time: formatClockTime() });
-        saveChatHistory(); syncConversationToSupabase('Completed all paid galleries');
+        // Acknowledge pictures without showing pricing yet; ask for user's picture
+        chatHistory.push({
+            role: 'assistant',
+            content: 'I have seen the pictures. Please send your pictures so that I can send it to them if they are interested in connecting with you.',
+            time: formatClockTime()
+        });
+        saveChatHistory(); syncConversationToSupabase('Completed match selection');
         checkPersistentButtonState(); renderChatMessages();
     }
 
@@ -1335,26 +1348,23 @@ STRICT RULES:
         if (!text) return { choices: [], ambiguousSerious: false };
         const map = new Map();
         const noFees = text.replace(/(?:₦|NGN|N)\s*\d[\d,]*/gi, '');
-        for (const m of noFees.matchAll(/(?:\boption\s*)?([1-8])\b/gi)) { if (CONNECTION_OPTIONS[m[1]]) map.set(m[1], CONNECTION_OPTIONS[m[1]]); }
+        for (const m of noFees.matchAll(/(?:\boption\s*)?([1-5])\b/gi)) { if (CONNECTION_OPTIONS[m[1]]) map.set(m[1], CONNECTION_OPTIONS[m[1]]); }
         const l = text.toLowerCase();
         if (/sugar\s*(mommy|mummy|daddy)|sugarmommy/i.test(l)) map.set('1', CONNECTION_OPTIONS['1']);
-        if (/hookup/i.test(l)) map.set('2', CONNECTION_OPTIONS['2']);
-        if (/sex\s*video\s*call|video\s*call/i.test(l)) map.set('3', CONNECTION_OPTIONS['3']);
-        if (/friends\s*with\s*benefits|fwb/i.test(l)) map.set('4', CONNECTION_OPTIONS['4']);
-        if (/sex\s*tape|video\s*and\s*sex/i.test(l)) map.set('5', CONNECTION_OPTIONS['5']);
+        if (/hookup|short\s*time|sex\s*video\s*call|video\s*call|friends\s*with\s*benefits|fwb|sex\s*tape|fucking\s*mate/i.test(l)) map.set('2', CONNECTION_OPTIONS['2']);
 
         const mentionsInNg = /serious\s*relationship\s*(?:in|within|inside)\s*nigeria|\bin\s*nigeria\b|\binside\s*nigeria\b/i.test(l);
         const mentionsOutNg = /serious\s*relationship\s*(?:outside|out\s*of|abroad)\s*nigeria|\boutside\s*nigeria\b|\bout\s*of\s*nigeria\b|\babroad\b/i.test(l);
-        if (mentionsInNg) map.set('6', CONNECTION_OPTIONS['6']);
-        if (mentionsOutNg) map.set('7', CONNECTION_OPTIONS['7']);
+        if (mentionsInNg) map.set('3', CONNECTION_OPTIONS['3']);
+        if (mentionsOutNg) map.set('4', CONNECTION_OPTIONS['4']);
 
         if (funnelState.needsSeriousClarification && !mentionsInNg && !mentionsOutNg) {
-            if (/\bnigeria\b|\blocal\b|\bhome\b/i.test(l)) map.set('6', CONNECTION_OPTIONS['6']);
-            else if (/\boutside\b|\bforeign\b|\binternational\b|\boverseas\b/i.test(l)) map.set('7', CONNECTION_OPTIONS['7']);
+            if (/\bnigeria\b|\blocal\b|\bhome\b/i.test(l)) map.set('3', CONNECTION_OPTIONS['3']);
+            else if (/\boutside\b|\bforeign\b|\binternational\b|\boverseas\b/i.test(l)) map.set('4', CONNECTION_OPTIONS['4']);
         }
 
-        const ambiguousSerious = /serious\s*relationship/i.test(l) && !mentionsInNg && !mentionsOutNg && !map.has('6') && !map.has('7');
-        if (/paid\s*for\s*chat|chatting\s*with\s*rich|chat\s*and\s*get\s*paid/i.test(l)) map.set('8', CONNECTION_OPTIONS['8']);
+        const ambiguousSerious = /serious\s*relationship/i.test(l) && !mentionsInNg && !mentionsOutNg && !map.has('3') && !map.has('4');
+        if (/paid\s*for\s*chat|chatting\s*with\s*rich|chat\s*and\s*get\s*paid/i.test(l)) map.set('5', CONNECTION_OPTIONS['5']);
         return { choices: Array.from(map.values()), ambiguousSerious };
     }
 
@@ -1362,9 +1372,7 @@ STRICT RULES:
         const cleaned = String(text || "").trim();
         if (!cleaned) return { name: "", city: "" };
         const explicit = cleaned.match(/^(?:my name is|i am|i'm)?\s*([a-zA-Z'-]{2,25})\s*(?:,|and\s+i\s+(?:live|stay)\s+(?:in|at)|i\s+live\s+in|i\s+stay\s+in|in|from)\s+([a-zA-Z\s'-]{2,30})$/i);
-        if (explicit) {
-            return { name: explicit[1].trim(), city: explicit[2].trim() };
-        }
+        if (explicit) return { name: explicit[1].trim(), city: explicit[2].trim() };
         const sep = cleaned.split(/\s*(?:,|\/|\||-)\s*/i).map(s => s.trim()).filter(Boolean);
         if (sep.length >= 2 && !detectMultipleConnectionChoices(sep[0]).choices.length && !/serious\s*relationship/i.test(sep[0])) {
             return { name: sep[0].split(/\s+/)[0], city: sep[1] };
@@ -1374,10 +1382,7 @@ STRICT RULES:
 
     function sendHardcodedGateReply(text) {
         const botMsg = { role: "assistant", content: text, time: formatClockTime() };
-        chatHistory.push(botMsg);
-        appendSingleMessageToDOM(botMsg);
-        saveChatHistory();
-        syncConversationToSupabase();
+        chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
     }
 
     function buildMembershipPaymentMessage() {
@@ -1411,12 +1416,12 @@ STRICT RULES:
             sec -= 1;
             if (sec <= 0) {
                 clearInterval(iv); overlay.classList.remove('show');
-                funnelState.step = "AWAIT_CONNECTION_FEE"; saveFunnelState();
+                funnelState.modalEntries = [];
 
-                // Priority routing: custom modal connections first before non-calculated connection fees
+                // Priority routing: custom modal connections first before combined breakdown
                 const modalQueue = [];
                 if (selectedConnections.some(c => c.id === '1') || /sugar/i.test(activeCat)) modalQueue.push('sugar');
-                if (selectedConnections.some(c => c.id === '8') || /paid\s*for\s*chat/i.test(activeCat)) modalQueue.push('paid_chat');
+                if (selectedConnections.some(c => c.id === '5') || /paid\s*for\s*chat/i.test(activeCat)) modalQueue.push('paid_chat');
 
                 if (modalQueue.length > 0) {
                     const firstModal = modalQueue.shift();
@@ -1426,12 +1431,43 @@ STRICT RULES:
                     return;
                 }
 
-                const feeLabel = funnelState.connectionFeeTotal ? `₦${funnelState.connectionFeeTotal.toLocaleString('en-NG')}` : '₦4,000';
-                const reply = `Approved. Your match accepted to connect with you. Your connection fee is ${feeLabel}, which includes getting the person's phone number. Use ${BANK_NAME} (${ACCOUNT_NUMBER}), ${ACCOUNT_NAME}.`;
-                const botMsg = { role: 'assistant', content: reply, time: formatClockTime() };
+                funnelState.step = "AWAIT_CONNECTION_FEE";
+                saveFunnelState();
+                const combinedMsg = buildCombinedConnectionBreakdownMessage();
+                const botMsg = { role: 'assistant', content: combinedMsg, time: formatClockTime() };
                 chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
             } else { timerEl.textContent = `${sec}s`; }
         }, 1000);
+    }
+
+    function handleChangeMatchRequest(text) {
+        const l = String(text || '').toLowerCase();
+        if (!/change\s*(connection|match|picture|photo|person)|switch\s*match/i.test(l)) return false;
+
+        const matches = funnelState.collectedMatches || [];
+        if (funnelState.awaitingChangePick && matches.length > 1) {
+            const numMatch = l.match(/\b([1-9])\b/);
+            const idx = numMatch ? Number(numMatch[1]) - 1 : matches.findIndex(m => l.includes(m.label.toLowerCase().slice(0, 8)));
+            if (idx >= 0 && matches[idx]) {
+                funnelState.awaitingChangePick = false;
+                unlockMembershipGalleries([{ id: String(idx + 1), label: matches[idx].label, page: matches[idx].page }]);
+                sendHardcodedGateReply(`Opening gallery to change your match for ${matches[idx].label}.`);
+                return true;
+            }
+        }
+
+        if (matches.length > 1) {
+            funnelState.awaitingChangePick = true;
+            saveFunnelState();
+            const list = matches.map((m, i) => `${i + 1}. ${m.label}`).join('\n');
+            sendHardcodedGateReply(`Which connection do you want to change your match from?\n${list}`);
+            return true;
+        }
+
+        const target = matches[0] || funnelState.connections[0] || CONNECTION_OPTIONS["3"];
+        unlockMembershipGalleries([{ id: target.id || '1', label: target.label, page: target.page }]);
+        sendHardcodedGateReply(`Tap the button below to change your match for ${target.label}.`);
+        return true;
     }
 
     async function sendMessage() {
@@ -1467,6 +1503,11 @@ STRICT RULES:
         textInput.value = ''; clearFile(); toggleInputButton();
         if (wasFreshInitial) renderChatMessages(); else appendSingleMessageToDOM(displayObj);
         saveChatHistory(); syncConversationToSupabase(text || 'Uploaded image');
+
+        if (!file && handleChangeMatchRequest(text)) {
+            isSending = false;
+            return;
+        }
 
         // HARDCODED PRE-AI GATE: Lock Name, City, and Connection(s) before showing payment details
         if (!file && !funnelState.membershipPaid) {
@@ -1509,7 +1550,7 @@ STRICT RULES:
             if (funnelState.needsSeriousClarification) {
                 const who = funnelState.name ? `${funnelState.name}, please` : "Please";
                 sendHardcodedGateReply(
-                    `${who} confirm which serious relationship option you want:\n• Serious relationship in Nigeria (₦1,000)\n• Serious relationship outside Nigeria (₦5,000)`
+                    `${who} confirm which serious relationship option you want:\n3. Serious relationship in Nigeria (₦1,000)\n4. Serious relationship outside Nigeria (₦5,000)`
                 );
                 isSending = false;
                 return;
@@ -1571,7 +1612,7 @@ STRICT RULES:
         }
 
         const lastBotMsg = chatHistory.length >= 2 ? (chatHistory[chatHistory.length - 2].content || '').toLowerCase() : '';
-        if (file && (funnelState.step === "AWAIT_SELFIE" || lastBotMsg.includes('picture of yourself') || lastBotMsg.includes('photo of yourself'))) {
+        if (file && (funnelState.step === "AWAIT_SELFIE" || lastBotMsg.includes('send your pictures') || lastBotMsg.includes('picture of yourself') || lastBotMsg.includes('photo of yourself'))) {
             chatHistory[chatHistory.length - 1].content = (text ? text + ' ' : '') + "[Image Type: User's Picture — uploaded]";
             saveChatHistory(); isSending = false;
             run8to10SecVerification(selectedConnections.length ? selectedConnections.map(c => c.label).join(', ') : (pendingCategoryName || 'Connection'));
