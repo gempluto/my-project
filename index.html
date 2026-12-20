@@ -92,7 +92,6 @@
         .chat-container { width: 100%; max-width: 480px; height: 100%; background: var(--wa-bg); display: flex; flex-direction: column; position: fixed; top: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
         @media (min-width: 500px) { .chat-container { position: relative; top: auto; left: auto; transform: none; height: 92vh; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 12px 36px rgba(0,0,0,0.45); } }
 
-        /* 2.5s Welcome Splash */
         .welcome-splash { position: fixed; inset: 0; z-index: 5000; background: radial-gradient(circle at 50% 35%, #132520 0%, #0b141a 72%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; text-align: center; opacity: 1; transition: opacity 0.35s ease, visibility 0.35s ease; }
         .welcome-splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
         .welcome-logo { width: 84px; height: 84px; border-radius: 50%; background: #202c33; border: 2px solid var(--wa-green); overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
@@ -105,7 +104,6 @@
         .welcome-dots span:nth-child(3) { animation-delay: 0.36s; }
         @keyframes welcomeBounce { 0%,80%,100% { transform: scale(0.65); opacity: 0.4; } 40% { transform: scale(1.1); opacity: 1; } }
 
-        /* Header */
         .chat-header { background: rgba(22, 29, 34, 0.96); backdrop-filter: blur(12px); color: var(--wa-text-primary); padding: calc(8px + env(safe-area-inset-top)) 14px 9px; display: flex; align-items: center; gap: 10px; min-height: 58px; flex-shrink: 0; border-bottom: 0.5px solid var(--wa-header-border); z-index: 20; }
         .avatar { width: 38px; height: 38px; border-radius: 50%; background: #2a3942; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -114,7 +112,6 @@
         .header-status { font-size: 12px; color: var(--wa-text-secondary); }
         #install-btn { background: var(--wa-green); border: none; color: #0b141a; padding: 5px 11px; border-radius: 14px; cursor: pointer; font-size: 12px; font-weight: 700; display: none; white-space: nowrap; }
 
-        /* Verification Overlay (8–10s) */
         .verify-overlay { position: fixed; inset: 0; background: var(--wa-bg); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
         .verify-overlay.show { display: flex; }
         .spinner { width: 48px; height: 48px; border: 3.5px solid rgba(37, 211, 102, 0.2); border-top-color: var(--wa-green); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 18px; }
@@ -123,7 +120,6 @@
         .verify-subtitle { font-size: 13.5px; color: var(--wa-text-secondary); line-height: 1.45; max-width: 330px; margin-bottom: 8px; }
         .verify-timer { font-size: 13px; font-weight: 700; color: var(--wa-green); }
 
-        /* Redesigned Full-Screen Custom Fee Box Modal (NO formula/multiplier shown) */
         .fee-modal-overlay { position: fixed; inset: 0; background: rgba(7, 12, 16, 0.94); backdrop-filter: blur(12px); z-index: 4500; display: none; align-items: center; justify-content: center; padding: 20px; }
         .fee-modal-overlay.show { display: flex; }
         .fee-modal-card { width: 100%; max-width: 410px; background: #121a20; border: 1px solid rgba(255,255,255,0.12); border-top: 4px solid var(--wa-gold); border-radius: 22px; padding: 26px 20px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.72); }
@@ -139,7 +135,6 @@
         .fee-payout-amount { font-size: 30px; font-weight: 900; color: var(--wa-green); line-height: 1.15; }
         .fee-confirm-btn { width: 100%; background: linear-gradient(135deg, #e5c158 0%, #b88b1e 100%); color: #0b1115; border: none; border-radius: 14px; padding: 14px 16px; font-size: 15px; font-weight: 900; cursor: pointer; }
 
-        /* Photo Viewer Modal with Mandatory Back Button */
         .photo-viewer-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.96); z-index: 4800; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 18px; }
         .photo-viewer-overlay.show { display: flex; }
         .photo-viewer-top { width: 100%; max-width: 460px; display: flex; justify-content: flex-start; margin-bottom: 12px; }
@@ -149,7 +144,6 @@
         .vn-toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #1f2c34; color: #e9edef; border: 1px solid rgba(255,255,255,0.12); padding: 7px 14px; border-radius: 18px; font-size: 12.5px; font-weight: 600; z-index: 3000; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; white-space: nowrap; }
         .vn-toast.show { opacity: 1; }
 
-        /* Chat Box */
         .chat-box { flex: 1; min-height: 0; padding: 12px 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background-color: var(--wa-bg); background-image: radial-gradient(rgba(255,255,255,0.026) 1px, transparent 1px), radial-gradient(rgba(37,211,102,0.018) 1px, transparent 1px); background-size: 26px 26px, 38px 38px; background-position: 0 0, 13px 13px; -webkit-overflow-scrolling: touch; }
         .wa-date-pill { align-self: center; background: var(--wa-system-pill); color: var(--wa-text-secondary); font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 8px; margin: 6px 0 4px; }
         .wa-encrypt-banner { align-self: center; background: var(--wa-system-pill); color: var(--wa-system-gold); font-size: 11.5px; line-height: 1.38; text-align: center; padding: 7px 13px; border-radius: 10px; max-width: 90%; margin: 2px 0 8px; }
@@ -168,7 +162,6 @@
         .message.bot .msg-meta { color: var(--wa-time-receiver); }
         .wa-ticks { display: inline-flex; align-items: center; color: var(--wa-blue-tick); }
 
-        /* WhatsApp Multi-Photo Collage */
         .wa-collage { display: grid; gap: 3px; border-radius: 9px; overflow: hidden; margin-bottom: 6px; width: 256px; max-width: 100%; }
         .wa-collage.c-1 { grid-template-columns: 1fr; }
         .wa-collage.c-2 { grid-template-columns: 1fr 1fr; }
@@ -180,7 +173,6 @@
         .wa-collage-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .wa-collage-more { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.62); color: #ffffff; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 
-        /* Voice Note Bubble */
         .message.voice-msg { width: 292px; max-width: 88%; padding: 8px 10px 7px 10px; }
         .vn-bubble-row { display: flex; align-items: center; gap: 8px; width: 100%; }
         .vn-play-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: rgba(233,237,239,0.92); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
@@ -198,7 +190,6 @@
 
         .card-download-btn { margin-top: 8px; width: 100%; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: #0b141a; border: none; border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
 
-        /* Persistent Gallery Button Area */
         .persistent-btn-area { display: none; padding: 11px 14px; background: var(--wa-input-bar); border-top: 1px solid #D4AF37; text-align: center; flex-shrink: 0; z-index: 25; }
         .persistent-btn-hint { font-size: 12px; color: #e9edef; margin-bottom: 8px; opacity: 0.9; }
         .persistent-btn-list { display: flex; flex-direction: column; gap: 8px; }
@@ -210,7 +201,6 @@
         #file-preview { display: none; background: #1c272d; color: var(--wa-text-primary); padding: 6px 14px; font-size: 13px; border-top: 0.5px solid rgba(255,255,255,0.08); align-items: center; justify-content: space-between; flex-shrink: 0; }
         #file-preview span:last-child { cursor: pointer; color: #ff6b6b; font-weight: bold; }
 
-        /* Input & Voice Note Dock */
         .input-wrapper-outer { position: relative; background: var(--wa-input-bar); border-top: 0.5px solid rgba(255,255,255,0.06); flex-shrink: 0; z-index: 20; }
         .input-area { padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; min-height: 54px; }
         .input-area.disabled { opacity: 0.4; pointer-events: none; }
@@ -247,7 +237,6 @@
         .vn-pause-btn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--wa-red); background: transparent; color: var(--wa-red); display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .vn-send-locked-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--wa-green); color: #0b141a; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
-        /* Install Sheet */
         .install-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; justify-content: center; z-index: 10000; }
         .install-overlay.show { display: flex; }
         .install-sheet { background: #1f2c34; color: var(--wa-text-primary); width: 100%; max-width: 480px; border-radius: 16px 16px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); font-size: 14px; line-height: 1.5; border-top: 1.5px solid var(--wa-green); }
@@ -359,7 +348,7 @@
     </div>
 </div>
 
-<!-- Redesigned Full-Screen Custom Connection Fee Modal (NO formula/multiplier shown) -->
+<!-- Full-Screen Custom Connection Fee Modal (NO formula/multiplier shown) -->
 <div id="feeModalOverlay" class="fee-modal-overlay">
     <div class="fee-modal-card">
         <div class="fee-modal-kicker">Match Approved</div>
@@ -409,13 +398,15 @@
     const WELCOME_SPLASH_MS = 2500;
     const MEMBERSHIP_CARD_ID = "444808";
     const WHATSAPP_ONLY_NUMBER = "+2349059296020";
-    const ACCOUNT_NAME = "Akono Mercy Uka";
-    const ACCOUNT_NUMBER = "6765911129";
-    const BANK_NAME = "Moniepoint MFB";
+    const ACCOUNT_NAME = "MERCY UKA AKONO";
+    const ACCOUNT_NUMBERS = ["6108639595", "8074938917"];
+    const PRIMARY_ACCOUNT_NUMBER = ACCOUNT_NUMBERS[0];
+    const SECONDARY_ACCOUNT_NUMBER = ACCOUNT_NUMBERS[1];
+    const BANK_NAME = "OPay";
 
     const PRIVATE_POP_BYPASS_CODE = "88421";
     const PRIVATE_RESET_CODE = "3334";
-    const FUNNEL_STATE_KEY = "cp_funnel_state_v2";
+    const FUNNEL_STATE_KEY = "cp_funnel_state_v3";
 
     const SINGLE_MATCH_ONLY_PAGES = new Set(["sugar_mommy.html", "paid_chat.html"]);
     const MEDIA_LINK_PAGES = new Set(["media_exchange.html"]);
@@ -428,14 +419,18 @@
         "5": { id: "5", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, fee: "₦8,000", page: "paid_chat.html", isCustomModal: true, modalMode: "paid_chat" }
     };
 
+    const FULL_CONNECTIONS_LIST_TEXT = [
+        "1. Sugar mommy or Sugar daddy (₦2,000)",
+        "2. Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits (₦1,500)",
+        "3. Serious relationship in Nigeria (₦1,000)",
+        "4. Serious relationship outside Nigeria (₦5,000)",
+        "5. Get paid for chatting with rich people abroad (₦8,000)"
+    ].join("\n");
+
     const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy from Connection Platform.
 
-Tell me your name and which city you are living in, and also tell me which connection you are interested in:
-1. Sugar mommy or Sugar daddy (₦2,000)
-2. Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits (₦1,500)
-3. Serious relationship in Nigeria (₦1,000)
-4. Serious relationship outside Nigeria (₦5,000)
-5. Get paid for chatting with rich people abroad (₦8,000)`;
+Tell me which city or location you are living in so I can match you with someone near your location, and also tell me which connection you are interested in:
+${FULL_CONNECTIONS_LIST_TEXT}`;
 
     const SYSTEM_INSTRUCTIONS = `HUMAN PERSONA & AI DENIAL POLICY:
 You are Mercy, a human representative for Connection Platform. NEVER admit to being an AI or bot. Keep replies plain English with no asterisks (*). Never mention internal codes, bypasses, payout multipliers, or flow rules.
@@ -447,13 +442,14 @@ DYNAMIC LANGUAGE ADAPTATION & CODE-SWITCHING:
 - Famous Phrases vs. True Fluency: If the user drops an isolated catchphrase/meme/greeting in another language while otherwise speaking English, keep your main response in English while acknowledging their vibe.
 - Blunt Language Commands: If the user sends a single-word language name (such as "igbo", "hausa", "yoruba", or "english"), treat it as an explicit command to switch languages immediately and greet them warmly in that language.
 
-CONVERSATION & EXTRACTION RULES:
-- Understand natural human speech and never confuse greetings (like "hello", "hi", "hey", "good morning", "yo") with a person's name or city.
-- Carefully identify the user's real name and city/location from the conversation history.
-- If the user only greets you, respond warmly as Mercy and ask for their name, city, and which connection they want from the numbered list (1 to 5).
-- ONLY when the user responds with the connection(s) they want and has NOT yet stated their name and location, ask them: "Please, what is your name and location?" (or ask for whichever of name/city is still missing).
-- If they give their name and city without picking a connection, acknowledge them naturally and ask which connection (1 to 5) they want.
-- Once you know their name, city, and chosen connection(s) and they have not paid membership yet, give the membership activation fee for their chosen connection(s) and the Moniepoint MFB payment account.
+CONVERSATION & LOCATION RULES:
+- Do NOT require or ask for the user's name. Focus on their location/city so we can connect them with someone near that location.
+- Never confuse greetings (like "hello", "hi", "hey", "good morning", "yo") with a location.
+- If the user only greets you, respond warmly as Mercy and ask for their location/city and which connection they want, listing all 5 connections in full.
+- ONLY when the user responds with the connection(s) they want and has NOT yet stated their location, ask them: "Please, what is your location?" (and include the full connection list if they haven't been clear).
+- Anytime you ask the user which connection they are interested in again (because they haven't answered yet), ALWAYS list ALL 5 connections completely in full — never just say "choose 1 to 5":
+${FULL_CONNECTIONS_LIST_TEXT}
+- Once you know their location and chosen connection(s) and they have not paid membership yet, give the membership activation fee for their chosen connection(s) and the OPay payment accounts.
 
 IMAGE CLASSIFICATION & PROOF OF PAYMENT (PoP) VERIFICATION:
 - Expected image types: (1) Proof of Payment (PoP) — receipts/screenshots with text, numbers, and transaction details; (2) User's Picture — selfie/photo of user; (3) Connection's Picture — photo of chosen match.
@@ -463,21 +459,14 @@ IMAGE CLASSIFICATION & PROOF OF PAYMENT (PoP) VERIFICATION:
   * Incomplete: "This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt."
   * Wrong image: "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt."
 
-CONNECTION OPTIONS:
-1. Sugar mommy or Sugar daddy (₦2,000)
-2. Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits (₦1,500)
-3. Serious relationship in Nigeria (₦1,000)
-4. Serious relationship outside Nigeria (₦5,000)
-5. Get paid for chatting with rich people abroad (₦8,000)
-
-PAYMENT ACCOUNT:
-Account Name: Akono Mercy Uka
-Account Number: 6765911129
-Bank Name: Moniepoint MFB
+PAYMENT ACCOUNTS:
+Account Name: MERCY UKA AKONO
+Account Number: 6108639595 or 8074938917
+Bank: OPay
 
 STRICT RULES:
 - Never say a payment is verified unless the app itself says it is verified.
-- Always acknowledge the user's name, city, and chosen connection(s) once known.`;
+- Always acknowledge the user's location and chosen connection(s) once known.`;
 
     const BLUE_TICKS_SVG = `<span class="wa-ticks"><svg width="16" height="11" viewBox="0 0 18 12" fill="none"><path d="M1.5 6.3L4.8 9.6L11.8 2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 6.3L9.5 9.6L16.5 2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
     const PLAY_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
@@ -487,8 +476,7 @@ STRICT RULES:
 
     function defaultFunnelState() {
         return {
-            step: "ASK_NAME_CITY",
-            name: "",
+            step: "ASK_LOCATION_CONNECTION",
             city: "",
             connections: [],
             needsSeriousClarification: false,
@@ -637,8 +625,7 @@ STRICT RULES:
         try {
             let visitorId = localStorage.getItem('cp_visitor_id') || ('visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
             localStorage.setItem('cp_visitor_id', visitorId);
-            let visitorName = localStorage.getItem('cp_visitor_name') || ('Visitor #' + visitorId.slice(-4).toUpperCase());
-            localStorage.setItem('cp_visitor_name', visitorName);
+            const visitorName = localStorage.getItem('cp_visitor_name') || ('Visitor #' + visitorId.slice(-4).toUpperCase());
             const nowIso = new Date().toISOString();
             const nowClock = formatClockTime();
             const latest = mapped[mapped.length - 1];
@@ -656,6 +643,7 @@ STRICT RULES:
         } catch (_) {}
     }
 
+    // Private Reset Code (3334)
     function executePrivateReset() {
         stopAnyPlayingVoiceNote();
         [
@@ -684,6 +672,14 @@ STRICT RULES:
         showToast('Session reset');
     }
 
+    function matchesDesignatedAccount(text) {
+        const lower = String(text || '').toLowerCase();
+        const digitsOnly = lower.replace(/[^0-9]/g, '');
+        const hasAccountNum = ACCOUNT_NUMBERS.some(acc => digitsOnly.includes(acc));
+        const hasName = /mercy\s*uka\s*akono|akono\s*mercy\s*uka|mercy\s*uka/i.test(lower);
+        return hasAccountNum || hasName;
+    }
+
     function extractReceiptAmounts(text) {
         const cleaned = String(text || '').replace(/,/g, '');
         const matches = [];
@@ -699,23 +695,18 @@ STRICT RULES:
         if (matches.length) return matches;
         for (const m of cleaned.matchAll(/\b(\d{3,6})\b/g)) {
             const v = Number(m[1]);
-            if (v >= 100 && v <= 200000 && !/6765911129/.test(m[1])) matches.push(v);
+            const isAccount = ACCOUNT_NUMBERS.some(acc => m[1] === acc);
+            if (v >= 100 && v <= 200000 && !isAccount) matches.push(v);
         }
         return matches;
     }
 
     function classifyImageContext(file, lastBotMsgText) {
         const ctx = String(lastBotMsgText || '').toLowerCase();
-        if (
-            funnelState.step === 'AWAIT_SELFIE' ||
-            /send your pictures|picture of yourself|photo of yourself|upload a selfie/i.test(ctx)
-        ) {
+        if (funnelState.step === 'AWAIT_SELFIE' || /send your pictures|picture of yourself|photo of yourself|upload a selfie/i.test(ctx)) {
             return 'USER_PICTURE';
         }
-        if (
-            funnelState.step === 'GALLERY_CHAIN' ||
-            /select.*match|choose.*match|connection'?s picture/i.test(ctx)
-        ) {
+        if (funnelState.step === 'GALLERY_CHAIN' || /select.*match|choose.*match|connection'?s picture/i.test(ctx)) {
             return 'CONNECTION_PICTURE';
         }
         return 'POP';
@@ -727,65 +718,33 @@ STRICT RULES:
         const compactLen = raw.replace(/[^a-z0-9]/gi, '').length;
 
         if (compactLen < 12 || !/[0-9]/.test(raw)) {
-            return {
-                ok: false,
-                reason: 'WRONG_IMAGE',
-                message: "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt."
-            };
+            return { ok: false, reason: 'WRONG_IMAGE', message: "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt." };
         }
-
         if (/\b(pending|processing|initiated|in\s*progress|unconfirmed)\b/i.test(lower) && !/\b(successful|completed|settled|confirmed)\b/i.test(lower)) {
-            return {
-                ok: false,
-                reason: 'INCOMPLETE',
-                message: "This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt."
-            };
+            return { ok: false, reason: 'INCOMPLETE', message: "This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt." };
         }
-
         const looksLikeDashboard =
             /\b(available\s*balance|ledger\s*balance|total\s*balance|my\s*accounts|dashboard|quick\s*actions)\b/i.test(lower) &&
             !/(session\s*id|transaction\s*no|ref\s*no|transfer\s*successful|receipt)/i.test(lower);
-
         if (looksLikeDashboard) {
-            return {
-                ok: false,
-                reason: 'DASHBOARD',
-                message: "Balance or dashboard screenshots are not accepted. Please upload the specific successful transfer receipt."
-            };
+            return { ok: false, reason: 'DASHBOARD', message: "Balance or dashboard screenshots are not accepted. Please upload the specific successful transfer receipt." };
         }
-
         const hasRef = /(session\s*id|transaction\s*no|ref\s*no|txn\s*id|reference|\b202\d{10,25}\b|\b[0-9]{15,30}\b)/i.test(lower);
-        const digitsOnly = lower.replace(/[^0-9]/g, '');
-        const hasAccount = digitsOnly.includes(ACCOUNT_NUMBER) || /akono\s*mercy\s*uka|akono\s*mercy|mercy\s*uka/i.test(lower);
+        const hasAccount = matchesDesignatedAccount(lower);
         const amounts = extractReceiptAmounts(lower);
-
         if (!hasRef && (!hasAccount || amounts.length === 0)) {
-            return {
-                ok: false,
-                reason: 'CROPPED',
-                message: "This receipt looks cropped or is missing the reference number, recipient account, or amount. Please upload the full receipt."
-            };
+            return { ok: false, reason: 'CROPPED', message: "This receipt looks cropped or is missing the reference number, recipient account, or amount. Please upload the full receipt." };
         }
-
         return { ok: true, hasAccount, amounts };
     }
 
     function verifyProofOfPayment(ocrText, userText, expectedAmount) {
         const edge = analyzePopEdgeCases(ocrText);
         if (!edge.ok) {
-            return {
-                valid: false,
-                hasAccount: false,
-                hasStatus: false,
-                amountOk: false,
-                detectedAmount: 0,
-                customMessage: edge.message
-            };
+            return { valid: false, hasAccount: false, hasStatus: false, amountOk: false, detectedAmount: 0, customMessage: edge.message };
         }
-
         const combined = `${ocrText || ""} ${userText || ""}`.toLowerCase();
-        const digitsOnly = combined.replace(/[^0-9]/g, "");
-        const hasAccount = digitsOnly.includes(ACCOUNT_NUMBER) || /akono\s*mercy\s*uka|akono\s*mercy|mercy\s*uka/i.test(combined);
+        const hasAccount = matchesDesignatedAccount(combined);
         const hasStatus = /(successful|completed|approved|settled|confirmed|paid|credited|received)/i.test(combined);
         const amounts = extractReceiptAmounts(combined);
         const detectedAmount = amounts.length ? Math.max(...amounts) : 0;
@@ -797,15 +756,7 @@ STRICT RULES:
         } else if (!hasAccount || !amountOk) {
             customMessage = "The amount or account details on this receipt do not match our records. Please check and re-upload.";
         }
-
-        return {
-            valid: hasAccount && hasStatus && amountOk,
-            hasAccount,
-            hasStatus,
-            amountOk,
-            detectedAmount,
-            customMessage
-        };
+        return { valid: hasAccount && hasStatus && amountOk, hasAccount, hasStatus, amountOk, detectedAmount, customMessage };
     }
 
     function unlockMembershipGalleries(onlyQueueItems = null) {
@@ -832,6 +783,7 @@ STRICT RULES:
         checkPersistentButtonState();
     }
 
+    // Silent Proof-of-Payment Bypass Code (88421)
     function handlePrivatePopBypass() {
         let botReply = '';
         if (!funnelState.membershipPaid) {
@@ -859,6 +811,7 @@ STRICT RULES:
         chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
     }
 
+    // Full-Screen Custom Connection Fee Modal (NO formula/multiplier shown in UI)
     function openFeeModal(mode) {
         activeFeeModalMode = mode;
         const overlay = document.getElementById('feeModalOverlay');
@@ -893,9 +846,7 @@ STRICT RULES:
             });
             if (res.ok) {
                 const data = await res.json();
-                if (data && typeof data.payout === 'number') {
-                    return { payout: data.payout };
-                }
+                if (data && typeof data.payout === 'number') return { payout: data.payout };
             }
         } catch (_) {}
         return { payout: amount * mult };
@@ -906,10 +857,7 @@ STRICT RULES:
         const mode = activeFeeModalMode || 'sugar';
         clearTimeout(calcDebounceTimer);
         calcDebounceTimer = setTimeout(async () => {
-            if (val <= 0) {
-                document.getElementById('feePayoutAmount').textContent = '₦0';
-                return;
-            }
+            if (val <= 0) { document.getElementById('feePayoutAmount').textContent = '₦0'; return; }
             const calc = await fetchServerPayoutCalc(val, mode);
             document.getElementById('feePayoutAmount').textContent = `₦${calc.payout.toLocaleString('en-NG')}`;
         }, 120);
@@ -925,7 +873,6 @@ STRICT RULES:
             combinedTotal += Number(e.feeAmount) || 0;
             lines.push(`• ${e.label} (1 match): ₦${Number(e.feeAmount).toLocaleString('en-NG')} — estimated payout ${e.payoutLabel}: ₦${Number(e.payout).toLocaleString('en-NG')}`);
         }
-
         for (const m of matches) {
             const isCustom = /sugar_mommy|paid_chat/.test(m.page);
             if (isCustom) continue;
@@ -947,7 +894,7 @@ STRICT RULES:
             `${lines.join('\n')}\n\n` +
             `Total connection fee to pay: ₦${combinedTotal.toLocaleString('en-NG')}\n` +
             `- Account Name: ${ACCOUNT_NAME}\n` +
-            `- Account Number: ${ACCOUNT_NUMBER}\n` +
+            `- Account Number: ${PRIMARY_ACCOUNT_NUMBER} or ${SECONDARY_ACCOUNT_NUMBER}\n` +
             `- Bank: ${BANK_NAME}\n\n` +
             `Send your proof of payment receipt here once paid.`
         );
@@ -982,15 +929,11 @@ STRICT RULES:
         saveFunnelState();
         document.getElementById('feeModalOverlay').classList.remove('show');
 
-        if (nextModal) {
-            setTimeout(() => openFeeModal(nextModal), 300);
-            return;
-        }
+        if (nextModal) { setTimeout(() => openFeeModal(nextModal), 300); return; }
 
         funnelState.step = "AWAIT_CONNECTION_FEE";
         saveFunnelState();
-        const combinedMsg = buildCombinedConnectionBreakdownMessage();
-        const botMsg = { role: 'assistant', content: combinedMsg, time: formatClockTime() };
+        const botMsg = { role: 'assistant', content: buildCombinedConnectionBreakdownMessage(), time: formatClockTime() };
         chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
     }
 
@@ -1012,11 +955,7 @@ STRICT RULES:
             if (navigator.canShare && navigator.share) {
                 try {
                     const file = new File([blob], fileName, { type: 'image/png' });
-                    if (navigator.canShare({ files: [file] })) {
-                        await navigator.share({ files: [file], title: 'Connection Platform Membership Card' });
-                        showToast('Card ready to save');
-                        return;
-                    }
+                    if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Connection Platform Membership Card' }); showToast('Card ready to save'); return; }
                 } catch (_) {}
             }
             const url = URL.createObjectURL(blob);
@@ -1117,6 +1056,7 @@ STRICT RULES:
         scrollToBottom(false);
     }
 
+    // Audio Chimes & Replay
     let audioCtx = null;
     function getAudioCtx() {
         if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
@@ -1203,6 +1143,7 @@ STRICT RULES:
         });
     }
 
+    // Voice Note Recorder
     let mediaRecorder = null, mediaStream = null, audioChunks = [], vnSpeechRec = null, vnTranscript = '';
     let vnIsRecording = false, vnIsPaused = false, vnIsLocked = false, vnStartTime = 0, vnAccumulatedMs = 0;
     let vnTimerInterval = null, vnAnalyser = null, vnAnimFrame = null, vnPeaks = [], vnStartX = 0, vnStartY = 0, vnActivePointerId = null;
@@ -1391,10 +1332,7 @@ STRICT RULES:
         window.history.replaceState({}, document.title, window.location.pathname);
 
         const queue = Array.isArray(funnelState.galleryQueue) ? funnelState.galleryQueue : [];
-        if (!funnelState.membershipPaid || queue.length === 0) {
-            localStorage.removeItem('pending_match_images');
-            return;
-        }
+        if (!funnelState.membershipPaid || queue.length === 0) { localStorage.removeItem('pending_match_images'); return; }
 
         hasUserChatted = true;
         if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() });
@@ -1404,8 +1342,7 @@ STRICT RULES:
         if (SINGLE_MATCH_ONLY_PAGES.has(activeItem.page) && savedImages.length > 1) {
             localStorage.removeItem('pending_match_images');
             chatHistory.push({ role: 'assistant', content: `Please select only one person for ${activeItem.label}.`, time: formatClockTime() });
-            saveChatHistory();
-            renderChatMessages(); checkPersistentButtonState(); return;
+            saveChatHistory(); renderChatMessages(); checkPersistentButtonState(); return;
         }
         if (idx >= 0) {
             queue[idx].completed = true;
@@ -1441,17 +1378,6 @@ STRICT RULES:
             });
         }
 
-        const allPhotos = funnelState.collectedMatches.flatMap(m => m.photos || []).filter(Boolean);
-        if (allPhotos.length > 4) {
-            chatHistory.push({
-                role: 'user',
-                content: `Total selected photos: ${allPhotos.length}`,
-                photos: allPhotos,
-                displayCaption: `All selected matches (${allPhotos.length} photos)`,
-                time: formatClockTime()
-            });
-        }
-
         chatHistory.push({
             role: 'assistant',
             content: 'I have seen the pictures. Please send your pictures so that I can send it to them if they are interested in connecting with you.',
@@ -1479,7 +1405,6 @@ STRICT RULES:
             if (/\bnigeria\b|\blocal\b|\bhome\b/i.test(l)) map.set('3', CONNECTION_OPTIONS['3']);
             else if (/\boutside\b|\bforeign\b|\binternational\b|\boverseas\b/i.test(l)) map.set('4', CONNECTION_OPTIONS['4']);
         }
-
         const ambiguousSerious = /serious\s*relationship/i.test(l) && !mentionsInNg && !mentionsOutNg && !map.has('3') && !map.has('4');
         if (/paid\s*for\s*chat|chatting\s*with\s*rich|chat\s*and\s*get\s*paid/i.test(l)) map.set('5', CONNECTION_OPTIONS['5']);
         return { choices: Array.from(map.values()), ambiguousSerious };
@@ -1523,8 +1448,7 @@ STRICT RULES:
 
                 funnelState.step = "AWAIT_CONNECTION_FEE";
                 saveFunnelState();
-                const combinedMsg = buildCombinedConnectionBreakdownMessage();
-                const botMsg = { role: 'assistant', content: combinedMsg, time: formatClockTime() };
+                const botMsg = { role: 'assistant', content: buildCombinedConnectionBreakdownMessage(), time: formatClockTime() };
                 chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
             } else { timerEl.textContent = `${sec}s`; }
         }, 1000);
@@ -1545,7 +1469,6 @@ STRICT RULES:
                 return true;
             }
         }
-
         if (matches.length > 1) {
             funnelState.awaitingChangePick = true;
             saveFunnelState();
@@ -1553,7 +1476,6 @@ STRICT RULES:
             sendHardcodedGateReply(`Which connection do you want to change your match from?\n${list}`);
             return true;
         }
-
         const target = matches[0] || funnelState.connections[0] || CONNECTION_OPTIONS["3"];
         unlockMembershipGalleries([{ id: target.id || '1', label: target.label, page: target.page }]);
         sendHardcodedGateReply(`Tap the button below to change your match for ${target.label}.`);
@@ -1586,6 +1508,7 @@ STRICT RULES:
 
         if (typeof fbq === 'function') fbq('track', 'Contact');
 
+        const lastBotMsgText = chatHistory.length >= 1 ? (chatHistory[chatHistory.length - 1].content || '') : '';
         let apiUserPayload = text || 'Uploaded image/receipt';
         const displayObj = { role: 'user', content: apiUserPayload, time: formatClockTime() };
         if (file && file.type.startsWith('image/')) { displayObj.imageUrl = URL.createObjectURL(file); displayObj.displayCaption = text || 'Sent a photo'; }
@@ -1594,12 +1517,8 @@ STRICT RULES:
         if (wasFreshInitial) renderChatMessages(); else appendSingleMessageToDOM(displayObj);
         saveChatHistory(); syncConversationToSupabase(text || 'Uploaded image');
 
-        if (!file && handleChangeMatchRequest(text)) {
-            isSending = false;
-            return;
-        }
+        if (!file && handleChangeMatchRequest(text)) { isSending = false; return; }
 
-        // Lightweight connection tracking only (AI handles greetings, name, city, and questions)
         if (!file && !funnelState.membershipPaid) {
             const detected = detectMultipleConnectionChoices(text);
             if (detected.choices.length > 0) {
@@ -1614,23 +1533,19 @@ STRICT RULES:
             }
         }
 
-        const lastBotMsg = chatHistory.length >= 2 ? (chatHistory[chatHistory.length - 2].content || '') : '';
-        const imageType = file ? classifyImageContext(file, lastBotMsg) : 'NONE';
-
+        const imageType = file ? classifyImageContext(file, lastBotMsgText) : 'NONE';
         if (file && imageType === 'USER_PICTURE') {
             chatHistory[chatHistory.length - 1].content = (text ? text + ' ' : '') + "[Image Type: User's Picture — accepted]";
             saveChatHistory(); isSending = false;
             run8to10SecVerification(selectedConnections.length ? selectedConnections.map(c => c.label).join(', ') : (pendingCategoryName || 'Connection'));
             return;
         }
-
         if (file && imageType === 'CONNECTION_PICTURE') {
             chatHistory[chatHistory.length - 1].content = (text ? text + ' ' : '') + "[Image Type: Connection's Picture — accepted]";
             saveChatHistory();
             const ok = { role: 'assistant', content: 'Picture uploaded. We can proceed with your connection.', time: formatClockTime() };
             chatHistory.push(ok); appendSingleMessageToDOM(ok); saveChatHistory(); syncConversationToSupabase();
-            isSending = false;
-            return;
+            isSending = false; return;
         }
 
         appendLoadingMessage('Verifying...');
@@ -1663,7 +1578,7 @@ STRICT RULES:
                 chatHistory.push(ok); appendSingleMessageToDOM(ok); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
             }
             const failText = check.customMessage || "The amount or account details on this receipt do not match our records. Please check and re-upload.";
-            const fail = { role: 'assistant', content: `${failText} (Required: ₦${expected.toLocaleString('en-NG')} to ${BANK_NAME} ${ACCOUNT_NUMBER}, ${ACCOUNT_NAME}).`, time: formatClockTime() };
+            const fail = { role: 'assistant', content: `${failText} (Required: ₦${expected.toLocaleString('en-NG')} to ${BANK_NAME} ${PRIMARY_ACCOUNT_NUMBER} or ${SECONDARY_ACCOUNT_NUMBER}, ${ACCOUNT_NAME}).`, time: formatClockTime() };
             chatHistory.push(fail); appendSingleMessageToDOM(fail); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
         }
 
@@ -1679,7 +1594,7 @@ STRICT RULES:
                 chatHistory.push(ok); appendSingleMessageToDOM(ok); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
             }
             const failText = check.customMessage || "The amount or account details on this receipt do not match our records. Please check and re-upload.";
-            const fail = { role: 'assistant', content: `${failText} (Required: ₦${expected.toLocaleString('en-NG')} to ${BANK_NAME} ${ACCOUNT_NUMBER}, ${ACCOUNT_NAME}).`, time: formatClockTime() };
+            const fail = { role: 'assistant', content: `${failText} (Required: ₦${expected.toLocaleString('en-NG')} to ${BANK_NAME} ${PRIMARY_ACCOUNT_NUMBER} or ${SECONDARY_ACCOUNT_NUMBER}, ${ACCOUNT_NAME}).`, time: formatClockTime() };
             chatHistory.push(fail); appendSingleMessageToDOM(fail); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
         }
 
@@ -1690,7 +1605,7 @@ STRICT RULES:
         if (finishReason === 'length') return true;
         const t = (text || '').trim();
         if (!t) return true;
-        if (/(6765911129|moniepoint)/i.test(t) && !/akono\s+mercy\s+uka/i.test(t)) return true;
+        if (/(6108639595|8074938917|opay)/i.test(t) && !/mercy\s+uka\s+akono/i.test(t)) return true;
         if (/[•\-–—:(/\\]$/.test(t)) return true;
         return false;
     }
@@ -1711,7 +1626,7 @@ STRICT RULES:
 
         try {
             let { text: reply, finishReason } = await callChatEndpoint(buildBody(cleanPayload));
-            if (!reply) reply = 'Are you ready now? Should we begin the connection?';
+            if (!reply) reply = `Please tell me your location and which connection you want:\n${FULL_CONNECTIONS_LIST_TEXT}`;
 
             let continuations = 0;
             while (continuations < 2 && looksTruncated(reply, finishReason)) {
@@ -1730,16 +1645,16 @@ STRICT RULES:
 
             removeLoadingMessage();
             reply = sanitizeAssistantReply(reply);
-            if (/(6765911129|account\s*number|moniepoint)/i.test(reply) && !/akono\s+mercy\s+uka/i.test(reply)) {
+            if (/(6108639595|8074938917|account\s*number|opay)/i.test(reply) && !/mercy\s+uka\s+akono/i.test(reply)) {
                 reply = reply.replace(/Account Name:\s*[^\n<]*/i, `Account Name: ${ACCOUNT_NAME}`);
-                if (!/akono\s+mercy\s+uka/i.test(reply)) reply += `\nAccount Name: ${ACCOUNT_NAME}\nAccount Number: ${ACCOUNT_NUMBER}\nBank Name: ${BANK_NAME}`;
+                if (!/mercy\s+uka\s+akono/i.test(reply)) reply += `\nAccount Name: ${ACCOUNT_NAME}\nAccount Number: ${PRIMARY_ACCOUNT_NUMBER} or ${SECONDARY_ACCOUNT_NUMBER}\nBank: ${BANK_NAME}`;
             }
 
             const botMsg = { role: 'assistant', content: reply, time: formatClockTime() };
             chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
         } catch (_) {
             removeLoadingMessage();
-            const botMsg = { role: 'assistant', content: 'Are you ready now? Should we begin the connection?', time: formatClockTime() };
+            const botMsg = { role: 'assistant', content: `Please tell me your location and which connection you want:\n${FULL_CONNECTIONS_LIST_TEXT}`, time: formatClockTime() };
             chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory();
         } finally {
             isSending = false;
@@ -1751,7 +1666,8 @@ STRICT RULES:
         if (!text) return '';
         let html = escapeHtml(sanitizeAssistantReply(text));
         html = html.replace(/\[WARN\]\s*([^\n<]+)/g, `<span class="fee-warn-inline">⚠ $1</span>`);
-        html = html.replace(/6765911129/g, `<span class="copy-btn" onclick="copyAccount('6765911129', this)">6765911129 📋</span>`);
+        html = html.replace(/6108639595/g, `<span class="copy-btn" onclick="copyAccount('6108639595', this)">6108639595 📋</span>`);
+        html = html.replace(/8074938917/g, `<span class="copy-btn" onclick="copyAccount('8074938917', this)">8074938917 📋</span>`);
         html = html.replace(/(https?:\/\/[^\s]+|www\.[^\s]+)/g, u => `<a href="${u}" target="_blank" style="color:#53bdeb;">${u}</a>`);
         return html.replace(/\n/g, '<br>');
     }
