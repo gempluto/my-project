@@ -100,23 +100,6 @@
         .header-status { font-size: 12px; color: var(--wa-text-secondary); }
         #install-btn { background: var(--wa-green); border: none; color: #0b141a; padding: 5px 11px; border-radius: 14px; cursor: pointer; font-size: 12px; font-weight: 700; display: none; white-space: nowrap; }
 
-        .pop-gate-overlay { position: fixed; inset: 0; background: var(--wa-bg); z-index: 3500; display: none; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; }
-        .pop-gate-overlay.show { display: flex; }
-        .pop-gate-card { width: 100%; max-width: 420px; background: #121a20; border: 1px solid rgba(255,255,255,0.12); border-top: 4px solid var(--wa-gold); border-radius: 20px; padding: 24px 20px; }
-        .pop-gate-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-        .pop-gate-sub { font-size: 13.5px; color: var(--wa-text-secondary); line-height: 1.45; margin-bottom: 18px; }
-        .pop-upload-btn { width: 100%; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: #0b141a; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 900; cursor: pointer; margin-bottom: 8px; }
-        .pop-submit-btn { width: 100%; background: linear-gradient(135deg, #e5c158 0%, #b88b1e 100%); color: #0b1115; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 900; cursor: pointer; }
-        .pop-status-msg { font-size: 12.5px; color: #ff6b6b; font-weight: 700; min-height: 18px; margin-top: 10px; }
-
-        .conn-picker-overlay { position: fixed; inset: 0; background: rgba(7, 12, 16, 0.95); z-index: 3600; display: none; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; }
-        .conn-picker-overlay.show { display: flex; }
-        .conn-picker-card { width: 100%; max-width: 440px; background: #121a20; border: 1px solid rgba(255,255,255,0.12); border-top: 4px solid var(--wa-green); border-radius: 20px; padding: 20px 18px; }
-        .conn-option-item { display: flex; align-items: flex-start; gap: 10px; background: #182229; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; cursor: pointer; font-size: 13.5px; line-height: 1.35; }
-        .conn-option-item.locked { opacity: 0.45; cursor: not-allowed; }
-        .conn-pause-banner { display: none; background: rgba(255, 59, 48, 0.14); border: 1px solid rgba(255, 59, 48, 0.5); color: #ff9c96; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; }
-        .conn-pause-banner.show { display: block; }
-
         .verify-overlay { position: fixed; inset: 0; background: var(--wa-bg); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
         .verify-overlay.show { display: flex; }
         .spinner { width: 48px; height: 48px; border: 3.5px solid rgba(37, 211, 102, 0.2); border-top-color: var(--wa-green); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 18px; }
@@ -139,6 +122,20 @@
         .fee-payout-label { font-size: 16px; font-weight: 900; color: #ffffff; letter-spacing: 0.2px; margin-bottom: 6px; }
         .fee-payout-amount { font-size: 30px; font-weight: 900; color: var(--wa-green); line-height: 1.15; }
         .fee-confirm-btn { width: 100%; background: linear-gradient(135deg, #e5c158 0%, #b88b1e 100%); color: #0b1115; border: none; border-radius: 14px; padding: 14px 16px; font-size: 15px; font-weight: 900; cursor: pointer; }
+
+        /* PoP & Connection Selection Gate Overlays */
+        .gate-overlay { position: fixed; inset: 0; background: rgba(7, 12, 16, 0.96); backdrop-filter: blur(10px); z-index: 4200; display: none; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; }
+        .gate-overlay.show { display: flex; }
+        .gate-card { width: 100%; max-width: 430px; background: #121a20; border: 1px solid rgba(255,255,255,0.12); border-top: 4px solid var(--wa-gold); border-radius: 20px; padding: 22px 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.72); }
+        .gate-title { font-size: 19px; font-weight: 800; color: #f4f7f9; margin-bottom: 6px; }
+        .gate-sub { font-size: 13px; color: #9aa9b2; line-height: 1.45; margin-bottom: 14px; }
+        .gate-acct-box { background: #182229; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 11px 12px; font-size: 12.5px; line-height: 1.55; margin-bottom: 14px; }
+        .gate-upload-btn { width: 100%; background: #202c33; color: #e9edef; border: 1px dashed rgba(212,175,55,0.65); border-radius: 12px; padding: 13px; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+        .gate-file-name { font-size: 12px; color: #8696a0; margin-bottom: 10px; word-break: break-all; }
+        .gate-error { color: #ff6b6b; font-size: 12.5px; font-weight: 700; min-height: 18px; margin-bottom: 10px; }
+        .gate-primary-btn { width: 100%; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: #0b141a; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 900; cursor: pointer; }
+        .conn-pick-item { display: flex; align-items: flex-start; gap: 10px; background: #182229; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; cursor: pointer; font-size: 13.5px; line-height: 1.35; }
+        .conn-pick-item.locked { opacity: 0.45; cursor: not-allowed; }
 
         .photo-viewer-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.96); z-index: 4800; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 18px; }
         .photo-viewer-overlay.show { display: flex; }
@@ -255,27 +252,32 @@
 
 <div id="vnToast" class="vn-toast"></div>
 
-<!-- Slim Entry Proof of Payment Upload Screen (Image or PDF) -->
-<div id="popGateOverlay" class="pop-gate-overlay">
-    <div class="pop-gate-card">
-        <div class="pop-gate-title">Upload Proof of Payment</div>
-        <div class="pop-gate-sub">Upload your proof of payment image or PDF to verify and choose your connection.</div>
-        <input type="file" id="popGateFileInput" accept="image/*,application/pdf,.pdf" style="display:none;" onchange="handlePopGateFileSelect(this)" />
-        <button type="button" class="pop-upload-btn" onclick="document.getElementById('popGateFileInput').click()">📎 Upload Image or PDF</button>
-        <div id="popGateFileName" style="font-size:12px;color:#8696a0;margin-bottom:10px;">No file selected</div>
-        <button type="button" class="pop-submit-btn" onclick="verifyPopGateReceipt()">Verify Proof of Payment</button>
-        <div id="popGateStatus" class="pop-status-msg"></div>
+<!-- Entry Proof of Payment Gate (Shown First on Entry; Locks Once Verified) -->
+<div id="popUploadOverlay" class="gate-overlay">
+    <div class="gate-card">
+        <div class="gate-title">Upload Proof of Payment</div>
+        <div class="gate-sub">Upload your receipt image or PDF to verify your payment before selecting your connection(s).</div>
+        <div class="gate-acct-box">
+            <div><strong>Account Name:</strong> Akono Mercy Uka</div>
+            <div><strong>Account Number:</strong> <span class="copy-btn" onclick="copyAccount('6765911129', this)">6765911129 📋</span></div>
+            <div><strong>Bank:</strong> Moniepoint MFB</div>
+        </div>
+        <input type="file" id="popGateInput" accept="image/*,application/pdf" style="display:none;" onchange="handlePopGateInput(this)" />
+        <button type="button" class="gate-upload-btn" onclick="document.getElementById('popGateInput').click()">📎 Choose Receipt (Image or PDF)</button>
+        <div id="popGateFileLabel" class="gate-file-name">No receipt selected</div>
+        <div id="popGateError" class="gate-error"></div>
+        <button type="button" id="popGateVerifyBtn" class="gate-primary-btn" onclick="verifyPopGate()">Verify Proof of Payment</button>
     </div>
 </div>
 
-<!-- Post-PoP Connection Selection Screen (No Per-Item Prices Shown) -->
-<div id="connPickerOverlay" class="conn-picker-overlay">
-    <div class="conn-picker-card">
-        <div class="pop-gate-title">Choose Your Connection(s)</div>
-        <div id="connPickerRule" class="pop-gate-sub"></div>
-        <div id="connPauseBanner" class="conn-pause-banner"></div>
-        <div id="connPickerList"></div>
-        <button type="button" class="pop-submit-btn" onclick="confirmConnectionPicker()">Continue</button>
+<!-- Post-PoP Connection Picker (No Old Per-Item Membership Fees) -->
+<div id="connSelectOverlay" class="gate-overlay">
+    <div class="gate-card">
+        <div class="gate-title">Select Your Connection(s)</div>
+        <div id="connSelectRule" class="gate-sub"></div>
+        <div id="connSelectError" class="gate-error"></div>
+        <div id="connSelectList"></div>
+        <button type="button" class="gate-primary-btn" onclick="confirmConnSelect()">Continue</button>
     </div>
 </div>
 
@@ -423,7 +425,7 @@
     const SECONDARY_ACCOUNT_NUMBER = ACCOUNT_NUMBERS[0];
     const BANK_NAME = "Moniepoint MFB";
 
-    const TIER_CONFIG = {
+    const TIERS = {
         standard: { key: "standard", name: "Standard", amount: 1000, maxConnections: 1, maxPeople: 1 },
         priority: { key: "priority", name: "Priority", amount: 2000, maxConnections: Infinity, maxPeople: 2 },
         vip: { key: "vip", name: "VIP", amount: 5000, maxConnections: Infinity, maxPeople: Infinity }
@@ -431,17 +433,17 @@
 
     const PRIVATE_POP_BYPASS_CODE = "88421";
     const PRIVATE_RESET_CODE = "3334";
-    const FUNNEL_STATE_KEY = "cp_funnel_state_v5";
+    const FUNNEL_STATE_KEY = "cp_funnel_state_v3";
 
     const SINGLE_MATCH_ONLY_PAGES = new Set(["sugar_mommy.html", "paid_chat.html"]);
     const MEDIA_LINK_PAGES = new Set(["media_exchange.html"]);
 
     const CONNECTION_OPTIONS = {
-        "1": { id: "1", label: "Sugar mommy or Sugar daddy", page: "sugar_mommy.html", isCustomModal: true, modalMode: "sugar" },
-        "2": { id: "2", label: "Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits", page: "media_exchange.html", isMediaLink: true },
-        "3": { id: "3", label: "Serious relationship in Nigeria", page: "serious_ng.html" },
-        "4": { id: "4", label: "Serious relationship outside Nigeria", page: "serious_int.html" },
-        "5": { id: "5", label: "Get paid for chatting with rich people abroad", page: "paid_chat.html", isCustomModal: true, modalMode: "paid_chat" }
+        "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 2000, fee: "₦2,000", page: "sugar_mommy.html", isCustomModal: true, modalMode: "sugar" },
+        "2": { id: "2", label: "Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits", feeAmount: 1500, fee: "₦1,500", page: "media_exchange.html", connectionFeePerPerson: 3000, isMediaLink: true },
+        "3": { id: "3", label: "Serious relationship in Nigeria", feeAmount: 1000, fee: "₦1,000", page: "serious_ng.html", connectionFeePerPerson: 4000 },
+        "4": { id: "4", label: "Serious relationship outside Nigeria", feeAmount: 5000, fee: "₦5,000", page: "serious_int.html", connectionFeePerPerson: 4000 },
+        "5": { id: "5", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, fee: "₦8,000", page: "paid_chat.html", isCustomModal: true, modalMode: "paid_chat" }
     };
 
     const FULL_CONNECTIONS_LIST_TEXT = [
@@ -454,24 +456,31 @@
 
     const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy from Connection Platform.
 
-Your proof of payment is verified. Please choose your connection(s) to continue.`;
+Please, what is your location?`;
 
     const SYSTEM_INSTRUCTIONS = `HUMAN PERSONA & AI DENIAL POLICY:
 You are Mercy, a human representative for Connection Platform. NEVER admit to being an AI or bot. Keep replies plain English with no asterisks (*). Never mention internal codes, bypasses, payout multipliers, or flow rules.
 
-FLOW RULES:
-- Proof of payment is already verified on entry. Do NOT ask for membership fees.
-- Once the user chooses their connection(s), ask ONLY for their location/city (do NOT ask for their name or picture before location).
-- Once they provide their location, trigger/open the gallery for their chosen connection(s).
-- Respect tier limits:
-  * Standard (₦1,000): 1 connection max, 1 person max.
-  * Priority (₦2,000): Any number of connections, 2 people max total.
-  * VIP (₦5,000): Unlimited connections and unlimited people.
+DYNAMIC LANGUAGE ADAPTATION & CODE-SWITCHING:
+- Instant Mirroring: Always respond in the exact language or combination of languages the user just used in their last message. If they speak Hausa, reply in Hausa. If they speak Igbo, reply in Igbo. If they speak English, reply in English.
+- Fluid Reversibility (The Switch-Back Rule): Never get locked into a language. If a user starts in Hausa or Igbo and later switches back to English, instantly switch back to English with them sentence by sentence.
+- Mixed Languages (Pidgin / Blend): If the user mixes English with Nigerian Pidgin, Hausa, or Igbo in a single sentence, respond with a similar, natural blend.
+- Famous Phrases vs. True Fluency: If the user drops an isolated catchphrase/meme/greeting in another language while otherwise speaking English, keep your main response in English while acknowledging their vibe.
+- Blunt Language Commands: If the user sends a single-word language name (such as "igbo", "hausa", "yoruba", or "english"), treat it as an explicit command to switch languages immediately and greet them warmly in that language.
+
+CONVERSATION & LOCATION RULES:
+- Proof of payment is already verified on entry. Do NOT ask for membership fees again.
+- Once the user chooses their connection(s), ask for their location ("Please, what is your location?") without asking for their name or picture before location.
+- Once they provide their location, trigger/open the gallery button for their chosen connection(s).
 
 PAYMENT ACCOUNTS:
 Account Name: Akono Mercy Uka
 Account Number: 6765911129
-Bank: Moniepoint MFB`;
+Bank: Moniepoint MFB
+
+STRICT RULES:
+- Never say a payment is verified unless the app itself says it is verified.
+- Always acknowledge the user's location and chosen connection(s) once known.`;
 
     const BLUE_TICKS_SVG = `<span class="wa-ticks"><svg width="16" height="11" viewBox="0 0 18 12" fill="none"><path d="M1.5 6.3L4.8 9.6L11.8 2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 6.3L9.5 9.6L16.5 2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
     const PLAY_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
@@ -482,19 +491,26 @@ Bank: Moniepoint MFB`;
     function defaultFunnelState() {
         return {
             step: "AWAIT_POP",
+            popVerified: false,
             tier: null,
             paidAmount: 0,
-            popVerified: false,
             connectionsLocked: false,
             city: "",
             connections: [],
+            needsSeriousClarification: false,
+            membershipTotal: 0,
+            membershipPaid: false,
             galleryQueue: [],
             currentIndex: 0,
             collectedMatches: [],
             autoChainPending: false,
+            connectionFeeTotal: 0,
+            connectionFeePaid: false,
             pendingModalQueue: [],
             modalEntries: [],
             awaitingChangePick: false,
+            whatsapp: "",
+            occupation: "",
             completed: false
         };
     }
@@ -523,11 +539,12 @@ Bank: Moniepoint MFB`;
     let selectedConnections = Array.isArray(funnelState.connections) ? [...funnelState.connections] : [];
     let pendingCategoryPage = localStorage.getItem('pending_category_page') || '';
     let pendingCategoryName = localStorage.getItem('pending_category_name') || '';
+    let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
     let isSending = false;
     let activeFeeModalMode = null;
     let calcDebounceTimer = null;
     let popGateFile = null;
-    let tempPickerSelection = [];
+    let tempConnSelection = [];
 
     function syncVisualViewport() {
         const vv = window.visualViewport;
@@ -561,7 +578,7 @@ Bank: Moniepoint MFB`;
     window.addEventListener('DOMContentLoaded', () => {
         loadChatHistory();
         checkReturnHandshake();
-        syncGateOverlays();
+        syncGates();
         checkPersistentButtonState();
         initWhatsAppVoiceNote();
         scrollToBottom(false);
@@ -572,180 +589,167 @@ Bank: Moniepoint MFB`;
         syncVisualViewport();
     });
 
-    function syncGateOverlays() {
-        const popOverlay = document.getElementById('popGateOverlay');
-        const pickerOverlay = document.getElementById('connPickerOverlay');
-        if (funnelState.popVerified) {
-            popOverlay.classList.remove('show');
-            if (funnelState.step === 'AWAIT_CONNECTION_PICK') {
-                openConnectionPicker('');
-            } else {
-                pickerOverlay.classList.remove('show');
-            }
+    function syncGates() {
+        const popOverlay = document.getElementById('popUploadOverlay');
+        const connOverlay = document.getElementById('connSelectOverlay');
+        if (!funnelState.popVerified) {
+            popOverlay.classList.add('show');
+            connOverlay.classList.remove('show');
             return;
         }
-        popOverlay.classList.add('show');
-        pickerOverlay.classList.remove('show');
+        popOverlay.classList.remove('show');
+        if (funnelState.step === 'AWAIT_CONNECTION_SELECT') {
+            openConnSelect('');
+        } else {
+            connOverlay.classList.remove('show');
+        }
     }
 
-    function handlePopGateFileSelect(input) {
+    function handlePopGateInput(input) {
         popGateFile = input.files && input.files[0] ? input.files[0] : null;
-        document.getElementById('popGateFileName').textContent = popGateFile ? popGateFile.name : 'No file selected';
-        document.getElementById('popGateStatus').textContent = '';
+        document.getElementById('popGateFileLabel').textContent = popGateFile ? popGateFile.name : 'No receipt selected';
+        document.getElementById('popGateError').textContent = '';
     }
 
     function detectTierFromText(text) {
         const cleaned = String(text || '').replace(/,/g, '');
-        const amounts = [];
+        const vals = [];
         for (const m of cleaned.matchAll(/(?:₦|ngn|n)?\s*(\d{3,5})(?:\.\d{2})?/gi)) {
             const v = Number(m[1]);
-            if ([1000, 2000, 5000].includes(v)) amounts.push(v);
+            if ([1000, 2000, 5000].includes(v)) vals.push(v);
         }
-        if (amounts.includes(5000)) return TIER_CONFIG.vip;
-        if (amounts.includes(2000)) return TIER_CONFIG.priority;
-        if (amounts.includes(1000)) return TIER_CONFIG.standard;
+        if (vals.includes(5000)) return TIERS.vip;
+        if (vals.includes(2000)) return TIERS.priority;
+        if (vals.includes(1000)) return TIERS.standard;
         return null;
     }
 
-    async function verifyPopGateReceipt() {
-        if (funnelState.popVerified) {
-            syncGateOverlays();
-            return;
-        }
-        const statusEl = document.getElementById('popGateStatus');
+    async function verifyPopGate() {
+        const errEl = document.getElementById('popGateError');
+        const btnEl = document.getElementById('popGateVerifyBtn');
         if (!popGateFile) {
-            statusEl.textContent = 'Please upload your proof of payment image or PDF first.';
+            errEl.textContent = 'Please choose your proof of payment image or PDF first.';
             return;
         }
-        statusEl.style.color = '#8696a0';
-        statusEl.textContent = 'Checking proof of payment...';
+        btnEl.disabled = true;
+        errEl.style.color = '#8696a0';
+        errEl.textContent = 'Verifying proof of payment...';
 
-        const isPdf = popGateFile.type === 'application/pdf' || /\.pdf$/i.test(popGateFile.name || '');
-        let ocrText = '';
-        if (!isPdf && popGateFile.type.startsWith('image/') && typeof Tesseract !== 'undefined') {
+        let text = '';
+        if (popGateFile.type === 'application/pdf') {
+            text = (await popGateFile.text().catch(() => '')) + ' ' + popGateFile.name;
+        } else if (typeof Tesseract !== 'undefined') {
             try {
                 const ocr = await Tesseract.recognize(popGateFile, 'eng');
-                ocrText = ocr.data.text || '';
+                text = ocr.data.text || '';
             } catch (_) {}
         }
 
-        const lower = `${ocrText} ${popGateFile.name || ''}`.toLowerCase();
+        const lower = text.toLowerCase();
         const digits = lower.replace(/[^0-9]/g, '');
         const hasAccount = digits.includes('6765911129') || /akono\s*mercy\s*uka|mercy\s*uka/i.test(lower);
         const hasBank = /moniepoint/i.test(lower);
-        const tier = detectTierFromText(lower);
+        const tier = detectTierFromText(text);
 
-        if (!isPdf && !hasAccount && !hasBank && !tier) {
-            statusEl.style.color = '#ff6b6b';
-            statusEl.textContent = 'Invalid proof of payment. Please upload a valid receipt image or PDF.';
+        if (!hasAccount && !hasBank && !tier && popGateFile.type !== 'application/pdf') {
+            btnEl.disabled = false;
+            errEl.style.color = '#ff6b6b';
+            errEl.textContent = 'Invalid proof of payment. Please upload a clear receipt for 6765911129 (Moniepoint MFB).';
             return;
         }
 
-        const resolvedTier = tier || TIER_CONFIG.standard;
+        const resolvedTier = tier || TIERS.standard;
         funnelState.popVerified = true;
+        funnelState.membershipPaid = true;
         funnelState.tier = resolvedTier.key;
         funnelState.paidAmount = resolvedTier.amount;
-        funnelState.step = 'AWAIT_CONNECTION_PICK';
+        funnelState.step = 'AWAIT_CONNECTION_SELECT';
         funnelState.connectionsLocked = false;
         saveFunnelState();
 
         hasUserChatted = true;
         if (chatHistory.length === 0) {
-            chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() });
+            chatHistory.push({ role: 'assistant', content: 'Proof of payment verified. Please select your connection(s).', time: formatClockTime() });
         }
-        const msgObj = {
+        chatHistory.push({
             role: 'user',
-            content: `Uploaded Proof of Payment (${popGateFile.name || 'receipt'})`,
-            displayCaption: `Proof of Payment: ${popGateFile.name || 'receipt'}`,
+            content: `Uploaded proof of payment (${popGateFile.name})`,
+            displayCaption: `Proof of payment verified (${resolvedTier.name} — ₦${resolvedTier.amount.toLocaleString('en-NG')})`,
             time: formatClockTime()
-        };
-        if (popGateFile.type.startsWith('image/')) msgObj.imageUrl = URL.createObjectURL(popGateFile);
-        chatHistory.push(msgObj);
+        });
         saveChatHistory();
         renderChatMessages();
-        syncGateOverlays();
+        btnEl.disabled = false;
+        openConnSelect('');
     }
 
-    function openConnectionPicker(pauseWarning = '') {
-        const tier = TIER_CONFIG[funnelState.tier] || TIER_CONFIG.standard;
-        const ruleEl = document.getElementById('connPickerRule');
-        const bannerEl = document.getElementById('connPauseBanner');
-        const listEl = document.getElementById('connPickerList');
+    function openConnSelect(errMsg = '') {
+        const tier = TIERS[funnelState.tier] || TIERS.standard;
+        const ruleEl = document.getElementById('connSelectRule');
+        const errEl = document.getElementById('connSelectError');
+        const listEl = document.getElementById('connSelectList');
 
         if (tier.key === 'standard') {
-            ruleEl.textContent = 'Select 1 connection (max 1 connection for your payment).';
+            ruleEl.textContent = 'Standard (₦1,000): Choose only 1 connection and 1 person. Once selected, other connections lock.';
         } else if (tier.key === 'priority') {
-            ruleEl.textContent = 'Select any connections you want (up to 2 people total).';
+            ruleEl.textContent = 'Priority (₦2,000): Choose any connections you want, up to 2 people total across all connections.';
         } else {
-            ruleEl.textContent = 'Select any connections you want (unlimited).';
+            ruleEl.textContent = 'VIP (₦5,000): Unlimited connections and unlimited people.';
         }
+        errEl.textContent = errMsg || '';
 
-        if (pauseWarning) {
-            bannerEl.textContent = pauseWarning;
-            bannerEl.classList.add('show');
-        } else {
-            bannerEl.textContent = '';
-            bannerEl.classList.remove('show');
-        }
-
-        tempPickerSelection = [...selectedConnections];
+        tempConnSelection = [...selectedConnections];
         listEl.innerHTML = '';
 
         Object.values(CONNECTION_OPTIONS).forEach(opt => {
-            const isChecked = tempPickerSelection.some(s => s.id === opt.id);
+            const isChecked = tempConnSelection.some(c => c.id === opt.id);
             const isLocked = funnelState.connectionsLocked && !isChecked;
             const row = document.createElement('label');
-            row.className = `conn-option-item${isLocked ? ' locked' : ''}`;
+            row.className = `conn-pick-item${isLocked ? ' locked' : ''}`;
             row.innerHTML = `<input type="checkbox" ${isChecked ? 'checked' : ''} ${isLocked ? 'disabled' : ''} data-id="${opt.id}" style="margin-top:3px;"><span><strong>${opt.id}.</strong> ${escapeHtml(opt.label)}</span>`;
             const cb = row.querySelector('input');
             cb.addEventListener('change', () => {
                 if (funnelState.connectionsLocked) {
                     cb.checked = isChecked;
-                    bannerEl.textContent = 'You cannot choose more than 1 connection.';
-                    bannerEl.classList.add('show');
+                    errEl.textContent = 'Standard plan locks other connections after you select 1.';
                     return;
                 }
                 if (cb.checked) {
-                    if (tier.key === 'standard' && tempPickerSelection.length >= 1) {
+                    if (tier.key === 'standard' && tempConnSelection.length >= 1) {
                         cb.checked = false;
-                        bannerEl.textContent = 'You cannot choose more than 1 connection.';
-                        bannerEl.classList.add('show');
+                        errEl.textContent = 'You cannot choose more than 1 connection on Standard (₦1,000).';
                         return;
                     }
-                    if (!tempPickerSelection.some(s => s.id === opt.id)) tempPickerSelection.push(opt);
-                    bannerEl.classList.remove('show');
+                    if (!tempConnSelection.some(c => c.id === opt.id)) tempConnSelection.push(opt);
+                    errEl.textContent = '';
                 } else {
-                    tempPickerSelection = tempPickerSelection.filter(s => s.id !== opt.id);
+                    tempConnSelection = tempConnSelection.filter(c => c.id !== opt.id);
                 }
             });
             listEl.appendChild(row);
         });
 
-        document.getElementById('connPickerOverlay').classList.add('show');
+        document.getElementById('connSelectOverlay').classList.add('show');
     }
 
-    function confirmConnectionPicker() {
-        const tier = TIER_CONFIG[funnelState.tier] || TIER_CONFIG.standard;
-        const bannerEl = document.getElementById('connPauseBanner');
-        if (tempPickerSelection.length === 0) {
-            bannerEl.textContent = 'Please select at least 1 connection to continue.';
-            bannerEl.classList.add('show');
+    function confirmConnSelect() {
+        const tier = TIERS[funnelState.tier] || TIERS.standard;
+        const errEl = document.getElementById('connSelectError');
+        if (tempConnSelection.length === 0) {
+            errEl.textContent = 'Please choose at least 1 connection.';
             return;
         }
-        if (tier.key === 'standard' && tempPickerSelection.length > 1) {
-            bannerEl.textContent = 'You cannot choose more than 1 connection.';
-            bannerEl.classList.add('show');
+        if (tier.key === 'standard' && tempConnSelection.length > 1) {
+            errEl.textContent = 'You cannot choose more than 1 connection on Standard (₦1,000).';
             return;
         }
-
-        selectedConnections = [...tempPickerSelection];
+        selectedConnections = [...tempConnSelection];
         if (tier.key === 'standard') funnelState.connectionsLocked = true;
         funnelState.step = 'AWAIT_LOCATION';
         saveSelectedConnections();
         saveFunnelState();
 
-        document.getElementById('connPickerOverlay').classList.remove('show');
-
+        document.getElementById('connSelectOverlay').classList.remove('show');
         const names = selectedConnections.map(c => c.label).join(', ');
         const userMsg = { role: 'user', content: `Selected connection(s): ${names}`, time: formatClockTime() };
         const botMsg = { role: 'assistant', content: 'Please, what is your location?', time: formatClockTime() };
@@ -795,6 +799,7 @@ Bank: Moniepoint MFB`;
     function saveSelectedConnections() {
         try {
             funnelState.connections = selectedConnections;
+            funnelState.membershipTotal = selectedConnections.reduce((sum, c) => sum + (Number(c.feeAmount) || 0), 0);
             saveFunnelState();
             localStorage.setItem('selected_connections', JSON.stringify(selectedConnections));
             if (selectedConnections.length > 0) {
@@ -833,6 +838,7 @@ Bank: Moniepoint MFB`;
         } catch (_) {}
     }
 
+    // Private Reset Code (3334)
     function executePrivateReset() {
         stopAnyPlayingVoiceNote();
         [
@@ -847,7 +853,7 @@ Bank: Moniepoint MFB`;
         funnelState = defaultFunnelState();
         chatHistory = [];
         selectedConnections = [];
-        tempPickerSelection = [];
+        tempConnSelection = [];
         popGateFile = null;
         pendingCategoryPage = '';
         pendingCategoryName = '';
@@ -858,14 +864,14 @@ Bank: Moniepoint MFB`;
         closePhotoViewer();
         document.getElementById('messageInput').value = '';
         clearFile();
-        syncGateOverlays();
+        syncGates();
         checkPersistentButtonState();
         renderChatMessages();
         showToast('Session reset');
     }
 
-    function unlockGalleryQueueForConnections() {
-        const src = funnelState.connections.length ? funnelState.connections : [CONNECTION_OPTIONS["3"]];
+    function unlockMembershipGalleries(onlyQueueItems = null) {
+        const src = onlyQueueItems || (funnelState.connections.length ? funnelState.connections : [{ id: 'default', label: pendingCategoryName || 'Match', page: pendingCategoryPage || 'serious_ng.html', feeAmount: 0 }]);
         const queue = src.map((item, idx) => ({
             queueId: `${item.id || idx}_${item.page}_${idx}`,
             optionId: item.id || String(idx + 1),
@@ -873,25 +879,34 @@ Bank: Moniepoint MFB`;
             page: item.page,
             completed: false
         }));
-        funnelState.step = 'GALLERY_CHAIN';
+        funnelState.membershipPaid = true;
+        funnelState.step = "GALLERY_CHAIN";
         funnelState.galleryQueue = queue;
         funnelState.currentIndex = 0;
+        if (!onlyQueueItems) funnelState.collectedMatches = [];
         funnelState.autoChainPending = false;
+        funnelState.pendingModalQueue = [];
+        funnelState.modalEntries = [];
         saveFunnelState();
+        localStorage.setItem('membership_fee_paid', 'true');
+        localStorage.setItem('gallery_selection_completed', 'false');
         saveGalleryQueue(queue);
         checkPersistentButtonState();
     }
 
+    // Silent Proof-of-Payment Bypass Code (88421)
     function handlePrivatePopBypass() {
         funnelState.popVerified = true;
+        funnelState.membershipPaid = true;
         if (!funnelState.tier) { funnelState.tier = 'vip'; funnelState.paidAmount = 5000; }
-        funnelState.step = 'AWAIT_CONNECTION_PICK';
+        funnelState.step = 'AWAIT_CONNECTION_SELECT';
         saveFunnelState();
-        syncGateOverlays();
+        syncGates();
         const botMsg = { role: 'assistant', content: 'Verified. Choose your connection(s).', time: formatClockTime() };
         chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
     }
 
+    // Full-Screen Custom Connection Fee Modal (NO formula/multiplier shown in UI)
     function openFeeModal(mode) {
         activeFeeModalMode = mode;
         const overlay = document.getElementById('feeModalOverlay');
@@ -903,12 +918,12 @@ Bank: Moniepoint MFB`;
         err.textContent = '';
         input.value = mode === 'sugar' ? '4500' : '5000';
         if (mode === 'sugar') {
-            title.textContent = 'Sugar Mommy / Daddy Payout Estimate';
-            desc.textContent = 'Enter the amount you can afford for your match so we can show you what they will pay you.';
+            title.textContent = 'Sugar Mommy / Daddy Connection Fee';
+            desc.textContent = 'Please put in the amount you can afford to pay for the connection fee (₦4,500 – ₦20,000) so we can show you the amount she is going to be paying you.';
             payoutLabel.textContent = 'Your match will be paying you per sex';
         } else {
-            title.textContent = 'Paid Chat Payout Estimate';
-            desc.textContent = 'Enter the amount you can afford for your match so we can show you what they will pay you per session.';
+            title.textContent = 'Paid Chat Connection Fee';
+            desc.textContent = 'Please put in the amount you can afford to pay for the connection fee (₦5,000 – ₦50,000) so we can show you the amount they will pay you per session.';
             payoutLabel.textContent = 'Your match will be paying you per session';
         }
         updateFeeModalPayout();
@@ -943,23 +958,77 @@ Bank: Moniepoint MFB`;
         }, 120);
     }
 
+    function buildCombinedConnectionBreakdownMessage() {
+        const entries = Array.isArray(funnelState.modalEntries) ? funnelState.modalEntries : [];
+        const matches = Array.isArray(funnelState.collectedMatches) ? funnelState.collectedMatches : [];
+        const lines = [];
+        let combinedTotal = 0;
+
+        for (const e of entries) {
+            combinedTotal += Number(e.feeAmount) || 0;
+            lines.push(`• ${e.label} (1 match): ₦${Number(e.feeAmount).toLocaleString('en-NG')} — estimated payout ${e.payoutLabel}: ₦${Number(e.payout).toLocaleString('en-NG')}`);
+        }
+        for (const m of matches) {
+            const isCustom = /sugar_mommy|paid_chat/.test(m.page);
+            if (isCustom) continue;
+            const count = Math.max(1, (m.photos || []).length);
+            const isSerious = /serious_ng|serious_int/.test(m.page);
+            const isMediaLink = MEDIA_LINK_PAGES.has(m.page);
+            const rate = isSerious ? 4000 : 3000;
+            const sub = count * rate;
+            combinedTotal += sub;
+            const suffix = isMediaLink ? ' (includes media link access)' : ' (includes phone number)';
+            lines.push(`• ${m.label} (${count} match${count > 1 ? 'es' : ''}): ₦${sub.toLocaleString('en-NG')}${suffix}`);
+        }
+
+        funnelState.connectionFeeTotal = combinedTotal;
+        saveFunnelState();
+
+        return (
+            `Connection breakdown:\n` +
+            `${lines.join('\n')}\n\n` +
+            `Total connection fee to pay: ₦${combinedTotal.toLocaleString('en-NG')}\n` +
+            `- Account Name: ${ACCOUNT_NAME}\n` +
+            `- Account Number: ${PRIMARY_ACCOUNT_NUMBER}\n` +
+            `- Bank: ${BANK_NAME}\n\n` +
+            `Send your proof of payment receipt here once paid.`
+        );
+    }
+
     async function submitFeeModal() {
         const val = Number(document.getElementById('feeModalInput').value || 0);
         const err = document.getElementById('feeModalError');
-        if (val <= 0) { err.textContent = 'Please enter a valid amount.'; return; }
+        if (activeFeeModalMode === 'sugar' && (val < 4500 || val > 20000)) {
+            err.textContent = 'Enter an amount between ₦4,500 and ₦20,000.';
+            return;
+        }
+        if (activeFeeModalMode === 'paid_chat' && (val < 5000 || val > 50000)) {
+            err.textContent = 'Enter an amount between ₦5,000 and ₦50,000.';
+            return;
+        }
+
         const calc = await fetchServerPayoutCalc(val, activeFeeModalMode);
         const isSugar = activeFeeModalMode === 'sugar';
         if (isSugar) localStorage.setItem('cp_hidden_sugar_payout', String(calc.payout));
         else localStorage.setItem('cp_hidden_paidchat_payout', String(calc.payout));
-        funnelState.modalEntries.push({ mode: activeFeeModalMode, label: isSugar ? 'Sugar mommy or Sugar daddy' : 'Get paid for chatting with rich people abroad', feeAmount: val, payout: calc.payout });
+
+        funnelState.modalEntries.push({
+            mode: activeFeeModalMode,
+            label: isSugar ? 'Sugar mommy or Sugar daddy' : 'Get paid for chatting with rich people abroad',
+            feeAmount: val,
+            payout: calc.payout,
+            payoutLabel: isSugar ? 'per sex' : 'per session'
+        });
+
         const nextModal = Array.isArray(funnelState.pendingModalQueue) ? funnelState.pendingModalQueue.shift() : null;
         saveFunnelState();
         document.getElementById('feeModalOverlay').classList.remove('show');
+
         if (nextModal) { setTimeout(() => openFeeModal(nextModal), 300); return; }
-        funnelState.completed = true;
-        funnelState.step = 'DONE';
+
+        funnelState.step = "AWAIT_CONNECTION_FEE";
         saveFunnelState();
-        const botMsg = { role: 'assistant', content: `Match confirmed! Membership ID: ${MEMBERSHIP_CARD_ID}. WhatsApp Only: ${WHATSAPP_ONLY_NUMBER}.`, time: formatClockTime() };
+        const botMsg = { role: 'assistant', content: buildCombinedConnectionBreakdownMessage(), time: formatClockTime() };
         chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
     }
 
@@ -978,6 +1047,12 @@ Bank: Moniepoint MFB`;
         canvas.toBlob(async (blob) => {
             if (!blob) return;
             const fileName = `Connection-Platform-${MEMBERSHIP_CARD_ID}.png`;
+            if (navigator.canShare && navigator.share) {
+                try {
+                    const file = new File([blob], fileName, { type: 'image/png' });
+                    if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Connection Platform Membership Card' }); showToast('Card ready to save'); return; }
+                } catch (_) {}
+            }
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a'); a.href = url; a.download = fileName;
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -1011,7 +1086,21 @@ Bank: Moniepoint MFB`;
             const peaks = Array.isArray(msg.peaks) && msg.peaks.length ? msg.peaks : [24,48,72,35,88,60,42,92,76,30,64,84,52,38,70,90,45,62,80,34,58,74,40,66,50,30,44,28];
             const barsHtml = peaks.map(h => `<div class="vn-bar" style="height:${Math.max(16, Math.min(100, h))}%"></div>`).join('');
             const transcriptHtml = msg.transcript ? `<div class="vn-transcript-note">"${escapeHtml(msg.transcript)}"</div>` : '';
-            div.innerHTML = `<div class="vn-bubble-row"><button type="button" class="vn-play-btn" aria-label="Play voice note">${PLAY_SVG}</button><button type="button" class="vn-speed-pill" style="display:none;">1x</button><div class="vn-wave-wrap"><div class="vn-wave-bars">${barsHtml}<div class="vn-scrubber-dot"></div></div><div class="vn-sub-row"><span class="vn-dur-label">${formatDuration(msg.duration || 0)}</span>${metaHtml}</div></div><div class="vn-avatar-badge"><img src="${USER_AVATAR_FALLBACK}" alt="User"><span class="vn-mic-tag">${SMALL_MIC_SVG}</span></div></div>${transcriptHtml}`;
+            div.innerHTML = `
+                <div class="vn-bubble-row">
+                    <button type="button" class="vn-play-btn" aria-label="Play voice note">${PLAY_SVG}</button>
+                    <button type="button" class="vn-speed-pill" style="display:none;">1x</button>
+                    <div class="vn-wave-wrap">
+                        <div class="vn-wave-bars">${barsHtml}<div class="vn-scrubber-dot"></div></div>
+                        <div class="vn-sub-row"><span class="vn-dur-label">${formatDuration(msg.duration || 0)}</span>${metaHtml}</div>
+                    </div>
+                    <div class="vn-avatar-badge">
+                        <img src="${USER_AVATAR_FALLBACK}" alt="User">
+                        <span class="vn-mic-tag">${SMALL_MIC_SVG}</span>
+                    </div>
+                </div>
+                ${transcriptHtml}
+            `;
             bindVoiceNotePlayer(div, msg);
             return div;
         }
@@ -1062,6 +1151,7 @@ Bank: Moniepoint MFB`;
         scrollToBottom(false);
     }
 
+    // Audio Chimes & Replay
     let audioCtx = null;
     function getAudioCtx() {
         if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
@@ -1148,6 +1238,7 @@ Bank: Moniepoint MFB`;
         });
     }
 
+    // Voice Note Recorder
     let mediaRecorder = null, mediaStream = null, audioChunks = [], vnSpeechRec = null, vnTranscript = '';
     let vnIsRecording = false, vnIsPaused = false, vnIsLocked = false, vnStartTime = 0, vnAccumulatedMs = 0;
     let vnTimerInterval = null, vnAnalyser = null, vnAnimFrame = null, vnPeaks = [], vnStartX = 0, vnStartY = 0, vnActivePointerId = null;
@@ -1308,23 +1399,21 @@ Bank: Moniepoint MFB`;
 
     function checkPersistentButtonState() {
         const area = document.getElementById('persistentButtonArea'), hint = document.getElementById('persistentButtonHint'), list = document.getElementById('persistentButtonList'), inputArea = document.getElementById('inputAreaBox');
-        if (!funnelState.popVerified || funnelState.step !== 'GALLERY_CHAIN') { area.style.display = 'none'; inputArea.classList.remove('disabled'); return; }
+        if (!funnelState.popVerified || funnelState.step !== "GALLERY_CHAIN") { area.style.display = 'none'; inputArea.classList.remove('disabled'); return; }
         const queue = funnelState.galleryQueue || [];
         const nextIdx = queue.findIndex(item => !item.completed);
-        if (nextIdx === -1) { area.style.display = 'none'; inputArea.classList.remove('disabled'); return; }
-        const tier = TIER_CONFIG[funnelState.tier] || TIER_CONFIG.standard;
+        if (nextIdx === -1) { localStorage.setItem('gallery_selection_completed', 'true'); area.style.display = 'none'; inputArea.classList.remove('disabled'); return; }
+        const combinedNames = queue.map(q => q.label).join(', ');
         hint.style.display = 'block';
-        hint.textContent = `${tier.name} plan • Connections (${nextIdx + 1}/${queue.length}): ${queue.map(q => q.label).join(', ')}`;
+        hint.textContent = `Connections (${nextIdx + 1}/${queue.length}): ${combinedNames}`;
         list.innerHTML = '';
         const nextItem = queue[nextIdx];
         const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'match-gallery-btn';
         btn.textContent = `Open Gallery — ${nextItem.label}`;
         btn.onclick = () => {
             funnelState.currentIndex = nextIdx; funnelState.autoChainPending = true; saveFunnelState();
-            localStorage.setItem('active_gallery_queue_id', nextItem.queueId);
-            localStorage.setItem('active_gallery_page', nextItem.page);
-            localStorage.setItem('active_gallery_label', nextItem.label);
-            localStorage.setItem('unlocked_gallery_url', nextItem.page);
+            localStorage.setItem('active_gallery_queue_id', nextItem.queueId); localStorage.setItem('active_gallery_page', nextItem.page);
+            localStorage.setItem('active_gallery_label', nextItem.label); localStorage.setItem('unlocked_gallery_url', nextItem.page);
             localStorage.setItem('unlocked_gallery_name', nextItem.label);
             window.location.href = nextItem.page;
         };
@@ -1342,43 +1431,33 @@ Bank: Moniepoint MFB`;
 
         hasUserChatted = true;
         if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() });
-
-        let savedImages = [];
-        try { savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]'); } catch (_) {}
-
-        const tier = TIER_CONFIG[funnelState.tier] || TIER_CONFIG.standard;
+        let savedImages = []; try { savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]'); } catch (_) {}
+        const tier = TIERS[funnelState.tier] || TIERS.standard;
         const idx = queue.findIndex(item => !item.completed);
         const activeItem = idx >= 0 ? queue[idx] : queue[queue.length - 1];
 
-        const existingTotalPeople = (funnelState.collectedMatches || []).reduce((acc, m) => acc + ((m.photos || []).length || 1), 0);
-        const projectedTotal = existingTotalPeople + savedImages.length;
-
-        if (tier.maxPeople !== Infinity && projectedTotal > tier.maxPeople) {
+        const existingCount = (funnelState.collectedMatches || []).reduce((sum, m) => sum + ((m.photos || []).length || 1), 0);
+        if (tier.maxPeople !== Infinity && existingCount + savedImages.length > tier.maxPeople) {
             localStorage.removeItem('pending_match_images');
-            const allowedRemaining = Math.max(0, tier.maxPeople - existingTotalPeople);
-            const pauseMsg = `Paused: Your ${tier.name} plan allows a maximum of ${tier.maxPeople} person(s) total across all connections (you can select ${allowedRemaining} more). Please click the gallery button below and choose within your limit.`;
-            chatHistory.push({ role: 'assistant', content: pauseMsg, time: formatClockTime() });
-            funnelState.step = 'GALLERY_CHAIN';
-            saveFunnelState();
-            saveChatHistory();
-            checkPersistentButtonState();
-            renderChatMessages();
-            return;
+            const remaining = Math.max(0, tier.maxPeople - existingCount);
+            chatHistory.push({
+                role: 'assistant',
+                content: `Paused: You selected more pictures than your ${tier.name} limit allows (${tier.maxPeople} person(s) total; ${remaining} remaining). Click the gallery button below to choose again.`,
+                time: formatClockTime()
+            });
+            saveChatHistory(); renderChatMessages(); checkPersistentButtonState(); return;
         }
 
         if (SINGLE_MATCH_ONLY_PAGES.has(activeItem.page) && savedImages.length > 1) {
             localStorage.removeItem('pending_match_images');
-            chatHistory.push({ role: 'assistant', content: `Paused: Please select only 1 person for ${activeItem.label}. Tap the gallery button below to re-select.`, time: formatClockTime() });
-            saveChatHistory(); checkPersistentButtonState(); renderChatMessages();
-            return;
+            chatHistory.push({ role: 'assistant', content: `Paused: Please select only one person for ${activeItem.label}. Click the gallery button below to re-select.`, time: formatClockTime() });
+            saveChatHistory(); renderChatMessages(); checkPersistentButtonState(); return;
         }
-
         if (idx >= 0) {
             queue[idx].completed = true;
-            const entry = { label: activeItem.label, page: activeItem.page, photos: savedImages };
             const existingIdx = funnelState.collectedMatches.findIndex(m => m.page === activeItem.page && m.label === activeItem.label);
-            if (existingIdx >= 0) funnelState.collectedMatches[existingIdx] = entry;
-            else funnelState.collectedMatches.push(entry);
+            if (existingIdx >= 0) funnelState.collectedMatches[existingIdx] = { label: activeItem.label, page: activeItem.page, photos: savedImages };
+            else funnelState.collectedMatches.push({ label: activeItem.label, page: activeItem.page, photos: savedImages });
         }
         localStorage.removeItem('pending_match_images');
         saveFunnelState();
@@ -1387,16 +1466,17 @@ Bank: Moniepoint MFB`;
         if (nextIdx >= 0 && funnelState.autoChainPending) {
             const nextItem = queue[nextIdx];
             showToast(`Opening next gallery: ${nextItem.label}`);
-            localStorage.setItem('active_gallery_queue_id', nextItem.queueId);
-            localStorage.setItem('active_gallery_page', nextItem.page);
+            localStorage.setItem('active_gallery_queue_id', nextItem.queueId); localStorage.setItem('active_gallery_page', nextItem.page);
             localStorage.setItem('active_gallery_label', nextItem.label);
             setTimeout(() => { window.location.href = nextItem.page; }, 650);
             return;
         }
 
         funnelState.autoChainPending = false;
-        funnelState.step = 'DONE';
+        funnelState.step = "DONE";
+        funnelState.completed = true;
         saveFunnelState();
+        localStorage.setItem('gallery_selection_completed', 'true');
 
         if (savedImages.length > 0) {
             chatHistory.push({
@@ -1407,6 +1487,7 @@ Bank: Moniepoint MFB`;
                 time: formatClockTime()
             });
         }
+
         chatHistory.push({
             role: 'assistant',
             content: `Match selection complete for ${funnelState.city || 'your location'}. Membership ID: ${MEMBERSHIP_CARD_ID}. WhatsApp Only: ${WHATSAPP_ONLY_NUMBER}.`,
@@ -1428,8 +1509,15 @@ Bank: Moniepoint MFB`;
         if (!text && !file) return;
 
         if (!file && text === PRIVATE_RESET_CODE) { executePrivateReset(); return; }
+
         if (!file && text === PRIVATE_POP_BYPASS_CODE) {
             textInput.value = ''; toggleInputButton();
+            const wasFreshInitial = !hasUserChatted && chatHistory.length === 0;
+            if (!hasUserChatted) { hasUserChatted = true; if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() }); }
+            const userBypassMsg = { role: 'user', content: text, time: formatClockTime() };
+            chatHistory.push(userBypassMsg);
+            if (wasFreshInitial) renderChatMessages(); else appendSingleMessageToDOM(userBypassMsg);
+            saveChatHistory();
             handlePrivatePopBypass();
             return;
         }
@@ -1440,7 +1528,7 @@ Bank: Moniepoint MFB`;
 
         if (typeof fbq === 'function') fbq('track', 'Contact');
 
-        let apiUserPayload = text || 'Uploaded image';
+        let apiUserPayload = text || 'Uploaded image/receipt';
         const displayObj = { role: 'user', content: apiUserPayload, time: formatClockTime() };
         if (file && file.type.startsWith('image/')) { displayObj.imageUrl = URL.createObjectURL(file); displayObj.displayCaption = text || 'Sent a photo'; }
         chatHistory.push(displayObj);
@@ -1451,9 +1539,9 @@ Bank: Moniepoint MFB`;
         if (!file && funnelState.step === 'AWAIT_LOCATION') {
             funnelState.city = text;
             saveFunnelState();
-            unlockGalleryQueueForConnections();
+            unlockMembershipGalleries();
             const names = funnelState.galleryQueue.map(q => q.label).join(', ');
-            sendHardcodedGateReply(`Got it, ${text}. Tap the gallery button below to view your match(es) for: ${names}.`);
+            sendHardcodedGateReply(`Got it, ${text}. Tap the gallery button below to open your match(es) for: ${names}.`);
             isSending = false;
             return;
         }
@@ -1477,14 +1565,14 @@ Bank: Moniepoint MFB`;
         try {
             appendLoadingMessage('Typing...');
             let { text: reply } = await callChatEndpoint(buildBody(cleanPayload));
-            if (!reply) reply = `Please choose your connection(s):\n${FULL_CONNECTIONS_LIST_TEXT}`;
+            if (!reply) reply = 'Please, what is your location?';
             removeLoadingMessage();
             reply = sanitizeAssistantReply(reply);
             const botMsg = { role: 'assistant', content: reply, time: formatClockTime() };
             chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
         } catch (_) {
             removeLoadingMessage();
-            const botMsg = { role: 'assistant', content: `Please choose your connection(s):\n${FULL_CONNECTIONS_LIST_TEXT}`, time: formatClockTime() };
+            const botMsg = { role: 'assistant', content: 'Please, what is your location?', time: formatClockTime() };
             chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory();
         } finally {
             isSending = false;
