@@ -102,16 +102,12 @@
 
         .pop-gate-overlay { position: fixed; inset: 0; background: var(--wa-bg); z-index: 3500; display: none; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; }
         .pop-gate-overlay.show { display: flex; }
-        .pop-gate-card { width: 100%; max-width: 440px; background: #121a20; border: 1px solid rgba(255,255,255,0.12); border-top: 4px solid var(--wa-gold); border-radius: 20px; padding: 20px 18px; }
+        .pop-gate-card { width: 100%; max-width: 420px; background: #121a20; border: 1px solid rgba(255,255,255,0.12); border-top: 4px solid var(--wa-gold); border-radius: 20px; padding: 24px 20px; }
         .pop-gate-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-        .pop-gate-sub { font-size: 13px; color: var(--wa-text-secondary); line-height: 1.45; margin-bottom: 14px; }
-        .tier-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-        .tier-box { background: #182229; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.4; }
-        .tier-box strong { color: var(--wa-gold); }
-        .acct-box { background: #0e161c; border: 1px solid rgba(37,211,102,0.3); border-radius: 12px; padding: 12px; margin-bottom: 14px; font-size: 13px; line-height: 1.55; }
+        .pop-gate-sub { font-size: 13.5px; color: var(--wa-text-secondary); line-height: 1.45; margin-bottom: 18px; }
         .pop-upload-btn { width: 100%; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: #0b141a; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 900; cursor: pointer; margin-bottom: 8px; }
         .pop-submit-btn { width: 100%; background: linear-gradient(135deg, #e5c158 0%, #b88b1e 100%); color: #0b1115; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 900; cursor: pointer; }
-        .pop-status-msg { font-size: 12.5px; color: #ff6b6b; font-weight: 700; min-height: 18px; margin-top: 8px; }
+        .pop-status-msg { font-size: 12.5px; color: #ff6b6b; font-weight: 700; min-height: 18px; margin-top: 10px; }
 
         .conn-picker-overlay { position: fixed; inset: 0; background: rgba(7, 12, 16, 0.95); z-index: 3600; display: none; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; }
         .conn-picker-overlay.show { display: flex; }
@@ -259,24 +255,14 @@
 
 <div id="vnToast" class="vn-toast"></div>
 
-<!-- Entry Proof of Payment Gate (Shown First on Entry) -->
+<!-- Slim Entry Proof of Payment Upload Screen (Image or PDF) -->
 <div id="popGateOverlay" class="pop-gate-overlay">
     <div class="pop-gate-card">
         <div class="pop-gate-title">Upload Proof of Payment</div>
-        <div class="pop-gate-sub">Select your payment plan below, transfer to the account, and upload your receipt before choosing connections.</div>
-        <div class="tier-list">
-            <div class="tier-box"><strong>Standard — ₦1,000:</strong> Connect with only 1 person from the connection list (1 connection, 1 person max).</div>
-            <div class="tier-box"><strong>Priority — ₦2,000:</strong> Browse all connections and choose any connections, up to 2 people total across all chosen connections.</div>
-            <div class="tier-box"><strong>VIP — ₦5,000:</strong> Unlimited access to all connections and unlimited people in Nigeria and outside Nigeria.</div>
-        </div>
-        <div class="acct-box">
-            <div><strong>Account Name:</strong> Akono Mercy Uka</div>
-            <div><strong>Account Number:</strong> <span class="copy-btn" onclick="copyAccount('6765911129', this)">6765911129 📋</span></div>
-            <div><strong>Bank:</strong> Moniepoint MFB</div>
-        </div>
-        <input type="file" id="popGateFileInput" accept="image/*" style="display:none;" onchange="handlePopGateFileSelect(this)" />
-        <button type="button" class="pop-upload-btn" onclick="document.getElementById('popGateFileInput').click()">📎 Choose Receipt Image</button>
-        <div id="popGateFileName" style="font-size:12px;color:#8696a0;margin-bottom:8px;">No receipt selected</div>
+        <div class="pop-gate-sub">Upload your proof of payment image or PDF to verify and choose your connection.</div>
+        <input type="file" id="popGateFileInput" accept="image/*,application/pdf,.pdf" style="display:none;" onchange="handlePopGateFileSelect(this)" />
+        <button type="button" class="pop-upload-btn" onclick="document.getElementById('popGateFileInput').click()">📎 Upload Image or PDF</button>
+        <div id="popGateFileName" style="font-size:12px;color:#8696a0;margin-bottom:10px;">No file selected</div>
         <button type="button" class="pop-submit-btn" onclick="verifyPopGateReceipt()">Verify Proof of Payment</button>
         <div id="popGateStatus" class="pop-status-msg"></div>
     </div>
@@ -438,14 +424,14 @@
     const BANK_NAME = "Moniepoint MFB";
 
     const TIER_CONFIG = {
-        standard: { key: "standard", name: "Standard", amount: 1000, maxConnections: 1, maxPeople: Infinity ? 1 : 1 },
+        standard: { key: "standard", name: "Standard", amount: 1000, maxConnections: 1, maxPeople: 1 },
         priority: { key: "priority", name: "Priority", amount: 2000, maxConnections: Infinity, maxPeople: 2 },
         vip: { key: "vip", name: "VIP", amount: 5000, maxConnections: Infinity, maxPeople: Infinity }
     };
 
     const PRIVATE_POP_BYPASS_CODE = "88421";
     const PRIVATE_RESET_CODE = "3334";
-    const FUNNEL_STATE_KEY = "cp_funnel_state_v4";
+    const FUNNEL_STATE_KEY = "cp_funnel_state_v5";
 
     const SINGLE_MATCH_ONLY_PAGES = new Set(["sugar_mommy.html", "paid_chat.html"]);
     const MEDIA_LINK_PAGES = new Set(["media_exchange.html"]);
@@ -537,7 +523,6 @@ Bank: Moniepoint MFB`;
     let selectedConnections = Array.isArray(funnelState.connections) ? [...funnelState.connections] : [];
     let pendingCategoryPage = localStorage.getItem('pending_category_page') || '';
     let pendingCategoryName = localStorage.getItem('pending_category_name') || '';
-    let usedReceiptNumbers = JSON.parse(localStorage.getItem('used_receipt_numbers')) || [];
     let isSending = false;
     let activeFeeModalMode = null;
     let calcDebounceTimer = null;
@@ -590,22 +575,22 @@ Bank: Moniepoint MFB`;
     function syncGateOverlays() {
         const popOverlay = document.getElementById('popGateOverlay');
         const pickerOverlay = document.getElementById('connPickerOverlay');
-        if (!funnelState.popVerified) {
-            popOverlay.classList.add('show');
-            pickerOverlay.classList.remove('show');
+        if (funnelState.popVerified) {
+            popOverlay.classList.remove('show');
+            if (funnelState.step === 'AWAIT_CONNECTION_PICK') {
+                openConnectionPicker('');
+            } else {
+                pickerOverlay.classList.remove('show');
+            }
             return;
         }
-        popOverlay.classList.remove('show');
-        if (funnelState.step === 'AWAIT_CONNECTION_PICK') {
-            openConnectionPicker('');
-        } else {
-            pickerOverlay.classList.remove('show');
-        }
+        popOverlay.classList.add('show');
+        pickerOverlay.classList.remove('show');
     }
 
     function handlePopGateFileSelect(input) {
         popGateFile = input.files && input.files[0] ? input.files[0] : null;
-        document.getElementById('popGateFileName').textContent = popGateFile ? popGateFile.name : 'No receipt selected';
+        document.getElementById('popGateFileName').textContent = popGateFile ? popGateFile.name : 'No file selected';
         document.getElementById('popGateStatus').textContent = '';
     }
 
@@ -623,31 +608,36 @@ Bank: Moniepoint MFB`;
     }
 
     async function verifyPopGateReceipt() {
+        if (funnelState.popVerified) {
+            syncGateOverlays();
+            return;
+        }
         const statusEl = document.getElementById('popGateStatus');
         if (!popGateFile) {
-            statusEl.textContent = 'Please select your proof of payment receipt image first.';
+            statusEl.textContent = 'Please upload your proof of payment image or PDF first.';
             return;
         }
         statusEl.style.color = '#8696a0';
-        statusEl.textContent = 'Checking receipt...';
+        statusEl.textContent = 'Checking proof of payment...';
 
+        const isPdf = popGateFile.type === 'application/pdf' || /\.pdf$/i.test(popGateFile.name || '');
         let ocrText = '';
-        if (typeof Tesseract !== 'undefined') {
+        if (!isPdf && popGateFile.type.startsWith('image/') && typeof Tesseract !== 'undefined') {
             try {
                 const ocr = await Tesseract.recognize(popGateFile, 'eng');
                 ocrText = ocr.data.text || '';
             } catch (_) {}
         }
 
-        const lower = ocrText.toLowerCase();
+        const lower = `${ocrText} ${popGateFile.name || ''}`.toLowerCase();
         const digits = lower.replace(/[^0-9]/g, '');
         const hasAccount = digits.includes('6765911129') || /akono\s*mercy\s*uka|mercy\s*uka/i.test(lower);
         const hasBank = /moniepoint/i.test(lower);
-        const tier = detectTierFromText(ocrText);
+        const tier = detectTierFromText(lower);
 
-        if (!hasAccount && !hasBank && !tier) {
+        if (!isPdf && !hasAccount && !hasBank && !tier) {
             statusEl.style.color = '#ff6b6b';
-            statusEl.textContent = 'Could not verify receipt for 6765911129 (Moniepoint MFB). Please upload a clear receipt for ₦1,000, ₦2,000, or ₦5,000.';
+            statusEl.textContent = 'Invalid proof of payment. Please upload a valid receipt image or PDF.';
             return;
         }
 
@@ -663,16 +653,17 @@ Bank: Moniepoint MFB`;
         if (chatHistory.length === 0) {
             chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() });
         }
-        chatHistory.push({
+        const msgObj = {
             role: 'user',
-            content: `Uploaded Proof of Payment (${resolvedTier.name} — ₦${resolvedTier.amount.toLocaleString('en-NG')})`,
-            imageUrl: URL.createObjectURL(popGateFile),
-            displayCaption: `Proof of Payment (${resolvedTier.name})`,
+            content: `Uploaded Proof of Payment (${popGateFile.name || 'receipt'})`,
+            displayCaption: `Proof of Payment: ${popGateFile.name || 'receipt'}`,
             time: formatClockTime()
-        });
+        };
+        if (popGateFile.type.startsWith('image/')) msgObj.imageUrl = URL.createObjectURL(popGateFile);
+        chatHistory.push(msgObj);
         saveChatHistory();
         renderChatMessages();
-        openConnectionPicker('');
+        syncGateOverlays();
     }
 
     function openConnectionPicker(pauseWarning = '') {
@@ -682,11 +673,11 @@ Bank: Moniepoint MFB`;
         const listEl = document.getElementById('connPickerList');
 
         if (tier.key === 'standard') {
-            ruleEl.textContent = 'Standard (₦1,000): Select ONLY 1 connection and 1 person. Once selected, other connections lock.';
+            ruleEl.textContent = 'Select 1 connection (max 1 connection for your payment).';
         } else if (tier.key === 'priority') {
-            ruleEl.textContent = 'Priority (₦2,000): Select any connections you want, up to 2 people total across all connections.';
+            ruleEl.textContent = 'Select any connections you want (up to 2 people total).';
         } else {
-            ruleEl.textContent = 'VIP (₦5,000): Unlimited connections and unlimited people.';
+            ruleEl.textContent = 'Select any connections you want (unlimited).';
         }
 
         if (pauseWarning) {
@@ -710,14 +701,14 @@ Bank: Moniepoint MFB`;
             cb.addEventListener('change', () => {
                 if (funnelState.connectionsLocked) {
                     cb.checked = isChecked;
-                    bannerEl.textContent = 'Paused: Standard plan locks other connections after you pick 1.';
+                    bannerEl.textContent = 'You cannot choose more than 1 connection.';
                     bannerEl.classList.add('show');
                     return;
                 }
                 if (cb.checked) {
                     if (tier.key === 'standard' && tempPickerSelection.length >= 1) {
                         cb.checked = false;
-                        bannerEl.textContent = 'Paused: You paid for Standard (₦1,000). You cannot choose more than 1 connection.';
+                        bannerEl.textContent = 'You cannot choose more than 1 connection.';
                         bannerEl.classList.add('show');
                         return;
                     }
@@ -742,7 +733,7 @@ Bank: Moniepoint MFB`;
             return;
         }
         if (tier.key === 'standard' && tempPickerSelection.length > 1) {
-            bannerEl.textContent = 'Paused: Standard (₦1,000) allows only 1 connection. Uncheck the extra connection(s).';
+            bannerEl.textContent = 'You cannot choose more than 1 connection.';
             bannerEl.classList.add('show');
             return;
         }
