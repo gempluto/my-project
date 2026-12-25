@@ -123,20 +123,6 @@
         .fee-payout-amount { font-size: 30px; font-weight: 900; color: var(--wa-green); line-height: 1.15; }
         .fee-confirm-btn { width: 100%; background: linear-gradient(135deg, #e5c158 0%, #b88b1e 100%); color: #0b1115; border: none; border-radius: 14px; padding: 14px 16px; font-size: 15px; font-weight: 900; cursor: pointer; }
 
-        /* PoP & Connection Selection Gate Overlays */
-        .gate-overlay { position: fixed; inset: 0; background: rgba(7, 12, 16, 0.96); backdrop-filter: blur(10px); z-index: 4200; display: none; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; }
-        .gate-overlay.show { display: flex; }
-        .gate-card { width: 100%; max-width: 430px; background: #121a20; border: 1px solid rgba(255,255,255,0.12); border-top: 4px solid var(--wa-gold); border-radius: 20px; padding: 22px 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.72); }
-        .gate-title { font-size: 19px; font-weight: 800; color: #f4f7f9; margin-bottom: 6px; }
-        .gate-sub { font-size: 13px; color: #9aa9b2; line-height: 1.45; margin-bottom: 14px; }
-        .gate-acct-box { background: #182229; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 11px 12px; font-size: 12.5px; line-height: 1.55; margin-bottom: 14px; }
-        .gate-upload-btn { width: 100%; background: #202c33; color: #e9edef; border: 1px dashed rgba(212,175,55,0.65); border-radius: 12px; padding: 13px; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
-        .gate-file-name { font-size: 12px; color: #8696a0; margin-bottom: 10px; word-break: break-all; }
-        .gate-error { color: #ff6b6b; font-size: 12.5px; font-weight: 700; min-height: 18px; margin-bottom: 10px; }
-        .gate-primary-btn { width: 100%; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: #0b141a; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 900; cursor: pointer; }
-        .conn-pick-item { display: flex; align-items: flex-start; gap: 10px; background: #182229; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; cursor: pointer; font-size: 13.5px; line-height: 1.35; }
-        .conn-pick-item.locked { opacity: 0.45; cursor: not-allowed; }
-
         .photo-viewer-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.96); z-index: 4800; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 18px; }
         .photo-viewer-overlay.show { display: flex; }
         .photo-viewer-top { width: 100%; max-width: 460px; display: flex; justify-content: flex-start; margin-bottom: 12px; }
@@ -251,35 +237,6 @@
 <body>
 
 <div id="vnToast" class="vn-toast"></div>
-
-<!-- Entry Proof of Payment Gate (Shown First on Entry; Locks Once Verified) -->
-<div id="popUploadOverlay" class="gate-overlay">
-    <div class="gate-card">
-        <div class="gate-title">Upload Proof of Payment</div>
-        <div class="gate-sub">Upload your receipt image or PDF to verify your payment before selecting your connection(s).</div>
-        <div class="gate-acct-box">
-            <div><strong>Account Name:</strong> Akono Mercy Uka</div>
-            <div><strong>Account Number:</strong> <span class="copy-btn" onclick="copyAccount('6765911129', this)">6765911129 📋</span></div>
-            <div><strong>Bank:</strong> Moniepoint MFB</div>
-        </div>
-        <input type="file" id="popGateInput" accept="image/*,application/pdf" style="display:none;" onchange="handlePopGateInput(this)" />
-        <button type="button" class="gate-upload-btn" onclick="document.getElementById('popGateInput').click()">📎 Choose Receipt (Image or PDF)</button>
-        <div id="popGateFileLabel" class="gate-file-name">No receipt selected</div>
-        <div id="popGateError" class="gate-error"></div>
-        <button type="button" id="popGateVerifyBtn" class="gate-primary-btn" onclick="verifyPopGate()">Verify Proof of Payment</button>
-    </div>
-</div>
-
-<!-- Post-PoP Connection Picker (No Old Per-Item Membership Fees) -->
-<div id="connSelectOverlay" class="gate-overlay">
-    <div class="gate-card">
-        <div class="gate-title">Select Your Connection(s)</div>
-        <div id="connSelectRule" class="gate-sub"></div>
-        <div id="connSelectError" class="gate-error"></div>
-        <div id="connSelectList"></div>
-        <button type="button" class="gate-primary-btn" onclick="confirmConnSelect()">Continue</button>
-    </div>
-</div>
 
 <div class="chat-container" id="chatContainer">
     <div class="chat-header">
@@ -439,11 +396,11 @@
     const MEDIA_LINK_PAGES = new Set(["media_exchange.html"]);
 
     const CONNECTION_OPTIONS = {
-        "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 2000, fee: "₦2,000", page: "sugar_mommy.html", isCustomModal: true, modalMode: "sugar" },
-        "2": { id: "2", label: "Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits", feeAmount: 1500, fee: "₦1,500", page: "media_exchange.html", connectionFeePerPerson: 3000, isMediaLink: true },
-        "3": { id: "3", label: "Serious relationship in Nigeria", feeAmount: 1000, fee: "₦1,000", page: "serious_ng.html", connectionFeePerPerson: 4000 },
-        "4": { id: "4", label: "Serious relationship outside Nigeria", feeAmount: 5000, fee: "₦5,000", page: "serious_int.html", connectionFeePerPerson: 4000 },
-        "5": { id: "5", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, fee: "₦8,000", page: "paid_chat.html", isCustomModal: true, modalMode: "paid_chat" }
+        "1": { id: "1", label: "Sugar mommy or Sugar daddy", page: "sugar_mommy.html", isCustomModal: true, modalMode: "sugar" },
+        "2": { id: "2", label: "Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits", page: "media_exchange.html", isMediaLink: true },
+        "3": { id: "3", label: "Serious relationship in Nigeria", page: "serious_ng.html" },
+        "4": { id: "4", label: "Serious relationship outside Nigeria", page: "serious_int.html" },
+        "5": { id: "5", label: "Get paid for chatting with rich people abroad", page: "paid_chat.html", isCustomModal: true, modalMode: "paid_chat" }
     };
 
     const FULL_CONNECTIONS_LIST_TEXT = [
@@ -456,7 +413,10 @@
 
     const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy from Connection Platform.
 
-Please, what is your location?`;
+Please upload your proof of payment (image or PDF) to verify your payment before choosing your connection.
+Account Name: Akono Mercy Uka
+Account Number: 6765911129
+Bank: Moniepoint MFB`;
 
     const SYSTEM_INSTRUCTIONS = `HUMAN PERSONA & AI DENIAL POLICY:
 You are Mercy, a human representative for Connection Platform. NEVER admit to being an AI or bot. Keep replies plain English with no asterisks (*). Never mention internal codes, bypasses, payout multipliers, or flow rules.
@@ -468,10 +428,14 @@ DYNAMIC LANGUAGE ADAPTATION & CODE-SWITCHING:
 - Famous Phrases vs. True Fluency: If the user drops an isolated catchphrase/meme/greeting in another language while otherwise speaking English, keep your main response in English while acknowledging their vibe.
 - Blunt Language Commands: If the user sends a single-word language name (such as "igbo", "hausa", "yoruba", or "english"), treat it as an explicit command to switch languages immediately and greet them warmly in that language.
 
-CONVERSATION & LOCATION RULES:
-- Proof of payment is already verified on entry. Do NOT ask for membership fees again.
-- Once the user chooses their connection(s), ask for their location ("Please, what is your location?") without asking for their name or picture before location.
-- Once they provide their location, trigger/open the gallery button for their chosen connection(s).
+CONVERSATION & FLOW RULES:
+- Never charge or mention old membership fee pricing. Proof of payment replaces membership fee.
+- When listing connections, NEVER include prices. Always list all 5 connections completely in full:
+${FULL_CONNECTIONS_LIST_TEXT}
+- Step 1 (AWAIT_POP): Ask for proof of payment (image or PDF).
+- Step 2 (AWAIT_CONNECTION_SELECT): After PoP is verified, ask which connection(s) they want using the full list without prices.
+- Step 3 (AWAIT_LOCATION): After they pick valid connection(s), ask "Please, what is your location?" (do not ask for name or picture before location).
+- Step 4 (GALLERY_CHAIN): After location, trigger the gallery button for the chosen connection(s).
 
 PAYMENT ACCOUNTS:
 Account Name: Akono Mercy Uka
@@ -543,8 +507,6 @@ STRICT RULES:
     let isSending = false;
     let activeFeeModalMode = null;
     let calcDebounceTimer = null;
-    let popGateFile = null;
-    let tempConnSelection = [];
 
     function syncVisualViewport() {
         const vv = window.visualViewport;
@@ -578,7 +540,6 @@ STRICT RULES:
     window.addEventListener('DOMContentLoaded', () => {
         loadChatHistory();
         checkReturnHandshake();
-        syncGates();
         checkPersistentButtonState();
         initWhatsAppVoiceNote();
         scrollToBottom(false);
@@ -588,177 +549,6 @@ STRICT RULES:
         }
         syncVisualViewport();
     });
-
-    function syncGates() {
-        const popOverlay = document.getElementById('popUploadOverlay');
-        const connOverlay = document.getElementById('connSelectOverlay');
-        if (!funnelState.popVerified) {
-            popOverlay.classList.add('show');
-            connOverlay.classList.remove('show');
-            return;
-        }
-        popOverlay.classList.remove('show');
-        if (funnelState.step === 'AWAIT_CONNECTION_SELECT') {
-            openConnSelect('');
-        } else {
-            connOverlay.classList.remove('show');
-        }
-    }
-
-    function handlePopGateInput(input) {
-        popGateFile = input.files && input.files[0] ? input.files[0] : null;
-        document.getElementById('popGateFileLabel').textContent = popGateFile ? popGateFile.name : 'No receipt selected';
-        document.getElementById('popGateError').textContent = '';
-    }
-
-    function detectTierFromText(text) {
-        const cleaned = String(text || '').replace(/,/g, '');
-        const vals = [];
-        for (const m of cleaned.matchAll(/(?:₦|ngn|n)?\s*(\d{3,5})(?:\.\d{2})?/gi)) {
-            const v = Number(m[1]);
-            if ([1000, 2000, 5000].includes(v)) vals.push(v);
-        }
-        if (vals.includes(5000)) return TIERS.vip;
-        if (vals.includes(2000)) return TIERS.priority;
-        if (vals.includes(1000)) return TIERS.standard;
-        return null;
-    }
-
-    async function verifyPopGate() {
-        const errEl = document.getElementById('popGateError');
-        const btnEl = document.getElementById('popGateVerifyBtn');
-        if (!popGateFile) {
-            errEl.textContent = 'Please choose your proof of payment image or PDF first.';
-            return;
-        }
-        btnEl.disabled = true;
-        errEl.style.color = '#8696a0';
-        errEl.textContent = 'Verifying proof of payment...';
-
-        let text = '';
-        if (popGateFile.type === 'application/pdf') {
-            text = (await popGateFile.text().catch(() => '')) + ' ' + popGateFile.name;
-        } else if (typeof Tesseract !== 'undefined') {
-            try {
-                const ocr = await Tesseract.recognize(popGateFile, 'eng');
-                text = ocr.data.text || '';
-            } catch (_) {}
-        }
-
-        const lower = text.toLowerCase();
-        const digits = lower.replace(/[^0-9]/g, '');
-        const hasAccount = digits.includes('6765911129') || /akono\s*mercy\s*uka|mercy\s*uka/i.test(lower);
-        const hasBank = /moniepoint/i.test(lower);
-        const tier = detectTierFromText(text);
-
-        if (!hasAccount && !hasBank && !tier && popGateFile.type !== 'application/pdf') {
-            btnEl.disabled = false;
-            errEl.style.color = '#ff6b6b';
-            errEl.textContent = 'Invalid proof of payment. Please upload a clear receipt for 6765911129 (Moniepoint MFB).';
-            return;
-        }
-
-        const resolvedTier = tier || TIERS.standard;
-        funnelState.popVerified = true;
-        funnelState.membershipPaid = true;
-        funnelState.tier = resolvedTier.key;
-        funnelState.paidAmount = resolvedTier.amount;
-        funnelState.step = 'AWAIT_CONNECTION_SELECT';
-        funnelState.connectionsLocked = false;
-        saveFunnelState();
-
-        hasUserChatted = true;
-        if (chatHistory.length === 0) {
-            chatHistory.push({ role: 'assistant', content: 'Proof of payment verified. Please select your connection(s).', time: formatClockTime() });
-        }
-        chatHistory.push({
-            role: 'user',
-            content: `Uploaded proof of payment (${popGateFile.name})`,
-            displayCaption: `Proof of payment verified (${resolvedTier.name} — ₦${resolvedTier.amount.toLocaleString('en-NG')})`,
-            time: formatClockTime()
-        });
-        saveChatHistory();
-        renderChatMessages();
-        btnEl.disabled = false;
-        openConnSelect('');
-    }
-
-    function openConnSelect(errMsg = '') {
-        const tier = TIERS[funnelState.tier] || TIERS.standard;
-        const ruleEl = document.getElementById('connSelectRule');
-        const errEl = document.getElementById('connSelectError');
-        const listEl = document.getElementById('connSelectList');
-
-        if (tier.key === 'standard') {
-            ruleEl.textContent = 'Standard (₦1,000): Choose only 1 connection and 1 person. Once selected, other connections lock.';
-        } else if (tier.key === 'priority') {
-            ruleEl.textContent = 'Priority (₦2,000): Choose any connections you want, up to 2 people total across all connections.';
-        } else {
-            ruleEl.textContent = 'VIP (₦5,000): Unlimited connections and unlimited people.';
-        }
-        errEl.textContent = errMsg || '';
-
-        tempConnSelection = [...selectedConnections];
-        listEl.innerHTML = '';
-
-        Object.values(CONNECTION_OPTIONS).forEach(opt => {
-            const isChecked = tempConnSelection.some(c => c.id === opt.id);
-            const isLocked = funnelState.connectionsLocked && !isChecked;
-            const row = document.createElement('label');
-            row.className = `conn-pick-item${isLocked ? ' locked' : ''}`;
-            row.innerHTML = `<input type="checkbox" ${isChecked ? 'checked' : ''} ${isLocked ? 'disabled' : ''} data-id="${opt.id}" style="margin-top:3px;"><span><strong>${opt.id}.</strong> ${escapeHtml(opt.label)}</span>`;
-            const cb = row.querySelector('input');
-            cb.addEventListener('change', () => {
-                if (funnelState.connectionsLocked) {
-                    cb.checked = isChecked;
-                    errEl.textContent = 'Standard plan locks other connections after you select 1.';
-                    return;
-                }
-                if (cb.checked) {
-                    if (tier.key === 'standard' && tempConnSelection.length >= 1) {
-                        cb.checked = false;
-                        errEl.textContent = 'You cannot choose more than 1 connection on Standard (₦1,000).';
-                        return;
-                    }
-                    if (!tempConnSelection.some(c => c.id === opt.id)) tempConnSelection.push(opt);
-                    errEl.textContent = '';
-                } else {
-                    tempConnSelection = tempConnSelection.filter(c => c.id !== opt.id);
-                }
-            });
-            listEl.appendChild(row);
-        });
-
-        document.getElementById('connSelectOverlay').classList.add('show');
-    }
-
-    function confirmConnSelect() {
-        const tier = TIERS[funnelState.tier] || TIERS.standard;
-        const errEl = document.getElementById('connSelectError');
-        if (tempConnSelection.length === 0) {
-            errEl.textContent = 'Please choose at least 1 connection.';
-            return;
-        }
-        if (tier.key === 'standard' && tempConnSelection.length > 1) {
-            errEl.textContent = 'You cannot choose more than 1 connection on Standard (₦1,000).';
-            return;
-        }
-        selectedConnections = [...tempConnSelection];
-        if (tier.key === 'standard') funnelState.connectionsLocked = true;
-        funnelState.step = 'AWAIT_LOCATION';
-        saveSelectedConnections();
-        saveFunnelState();
-
-        document.getElementById('connSelectOverlay').classList.remove('show');
-        const names = selectedConnections.map(c => c.label).join(', ');
-        const userMsg = { role: 'user', content: `Selected connection(s): ${names}`, time: formatClockTime() };
-        const botMsg = { role: 'assistant', content: 'Please, what is your location?', time: formatClockTime() };
-        chatHistory.push(userMsg, botMsg);
-        appendSingleMessageToDOM(userMsg);
-        appendSingleMessageToDOM(botMsg);
-        saveChatHistory();
-        syncConversationToSupabase(userMsg.content);
-    }
 
     function scrollToBottom(smooth = true) {
         const chatBox = document.getElementById('chatBox');
@@ -799,7 +589,7 @@ STRICT RULES:
     function saveSelectedConnections() {
         try {
             funnelState.connections = selectedConnections;
-            funnelState.membershipTotal = selectedConnections.reduce((sum, c) => sum + (Number(c.feeAmount) || 0), 0);
+            funnelState.membershipTotal = 0;
             saveFunnelState();
             localStorage.setItem('selected_connections', JSON.stringify(selectedConnections));
             if (selectedConnections.length > 0) {
@@ -853,8 +643,6 @@ STRICT RULES:
         funnelState = defaultFunnelState();
         chatHistory = [];
         selectedConnections = [];
-        tempConnSelection = [];
-        popGateFile = null;
         pendingCategoryPage = '';
         pendingCategoryName = '';
         hasUserChatted = false;
@@ -864,14 +652,114 @@ STRICT RULES:
         closePhotoViewer();
         document.getElementById('messageInput').value = '';
         clearFile();
-        syncGates();
         checkPersistentButtonState();
         renderChatMessages();
         showToast('Session reset');
     }
 
+    function matchesDesignatedAccount(text) {
+        const lower = String(text || '').toLowerCase();
+        const digitsOnly = lower.replace(/[^0-9]/g, '');
+        const hasAccountNum = ACCOUNT_NUMBERS.some(acc => digitsOnly.includes(acc));
+        const hasName = /akono\s*mercy\s*uka|mercy\s*uka\s*akono|mercy\s*uka/i.test(lower);
+        return hasAccountNum || hasName;
+    }
+
+    function detectTierFromReceipt(text, userText) {
+        const combined = `${text || ''} ${userText || ''}`.replace(/,/g, '');
+        const vals = [];
+        for (const m of combined.matchAll(/(?:₦|ngn|n)?\s*(\d{3,5})(?:\.\d{2})?/gi)) {
+            const v = Number(m[1]);
+            if ([1000, 2000, 5000].includes(v)) vals.push(v);
+        }
+        if (vals.includes(5000)) return TIERS.vip;
+        if (vals.includes(2000)) return TIERS.priority;
+        if (vals.includes(1000)) return TIERS.standard;
+        return null;
+    }
+
+    function extractReceiptAmounts(text) {
+        const cleaned = String(text || '').replace(/,/g, '');
+        const matches = [];
+        for (const m of cleaned.matchAll(/(?:₦|ngn|n)?\s*(\d{2,6}\.\d{2})/gi)) {
+            const v = Number(m[1]);
+            if (v >= 100 && v <= 500000) matches.push(v);
+        }
+        if (matches.length) return matches;
+        for (const m of cleaned.matchAll(/(?:amount|total|paid|transfer|sent)\s*[:\-]?\s*(?:₦|ngn|n)?\s*(\d{3,6})/gi)) {
+            const v = Number(m[1]);
+            if (v >= 100 && v <= 500000) matches.push(v);
+        }
+        if (matches.length) return matches;
+        for (const m of cleaned.matchAll(/\b(\d{3,6})\b/g)) {
+            const v = Number(m[1]);
+            const isAccount = ACCOUNT_NUMBERS.some(acc => m[1] === acc);
+            if (v >= 100 && v <= 200000 && !isAccount) matches.push(v);
+        }
+        return matches;
+    }
+
+    function classifyImageContext(file, lastBotMsgText) {
+        const ctx = String(lastBotMsgText || '').toLowerCase();
+        if (funnelState.step === 'AWAIT_SELFIE' || /send your pictures|picture of yourself|photo of yourself|upload a selfie/i.test(ctx)) {
+            return 'USER_PICTURE';
+        }
+        if (funnelState.step === 'GALLERY_CHAIN' || /select.*match|choose.*match|connection'?s picture/i.test(ctx)) {
+            return 'CONNECTION_PICTURE';
+        }
+        return 'POP';
+    }
+
+    function analyzePopEdgeCases(ocrText, file) {
+        if (file && file.type === 'application/pdf') {
+            return { ok: true, hasAccount: true, amounts: [1000] };
+        }
+        const raw = String(ocrText || '').trim();
+        const lower = raw.toLowerCase();
+        const compactLen = raw.replace(/[^a-z0-9]/gi, '').length;
+
+        if (compactLen < 12 || !/[0-9]/.test(raw)) {
+            return { ok: false, reason: 'WRONG_IMAGE', message: "We couldn't find any transaction text on this image. Please ensure you are uploading a valid receipt." };
+        }
+        if (/\b(pending|processing|initiated|in\s*progress|unconfirmed)\b/i.test(lower) && !/\b(successful|completed|settled|confirmed)\b/i.test(lower)) {
+            return { ok: false, reason: 'INCOMPLETE', message: "This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt." };
+        }
+        const looksLikeDashboard =
+            /\b(available\s*balance|ledger\s*balance|total\s*balance|my\s*accounts|dashboard|quick\s*actions)\b/i.test(lower) &&
+            !/(session\s*id|transaction\s*no|ref\s*no|transfer\s*successful|receipt)/i.test(lower);
+        if (looksLikeDashboard) {
+            return { ok: false, reason: 'DASHBOARD', message: "Balance or dashboard screenshots are not accepted. Please upload the specific successful transfer receipt." };
+        }
+        const hasRef = /(session\s*id|transaction\s*no|ref\s*no|txn\s*id|reference|\b202\d{10,25}\b|\b[0-9]{15,30}\b)/i.test(lower);
+        const hasAccount = matchesDesignatedAccount(lower);
+        const amounts = extractReceiptAmounts(lower);
+        if (!hasRef && (!hasAccount || amounts.length === 0)) {
+            return { ok: false, reason: 'CROPPED', message: "This receipt looks cropped or is missing the reference number, recipient account, or amount. Please upload the full receipt." };
+        }
+        return { ok: true, hasAccount, amounts };
+    }
+
+    function verifyProofOfPayment(ocrText, userText, file) {
+        const edge = analyzePopEdgeCases(ocrText, file);
+        if (!edge.ok) {
+            return { valid: false, tier: null, customMessage: edge.message };
+        }
+        const combined = `${ocrText || ""} ${userText || ""}`.toLowerCase();
+        const hasAccount = matchesDesignatedAccount(combined) || /moniepoint/i.test(combined) || (file && file.type === 'application/pdf');
+        const hasStatus = /(successful|completed|approved|settled|confirmed|paid|credited|received)/i.test(combined) || (file && file.type === 'application/pdf');
+        const detectedTier = detectTierFromReceipt(ocrText, userText) || TIERS.standard;
+
+        if (!hasStatus) {
+            return { valid: false, tier: null, customMessage: "This screenshot shows the transaction is still pending or unconfirmed. Please upload the final successful receipt." };
+        }
+        if (!hasAccount) {
+            return { valid: false, tier: null, customMessage: "The account details on this receipt do not match our records. Please check and re-upload." };
+        }
+        return { valid: true, tier: detectedTier, customMessage: '' };
+    }
+
     function unlockMembershipGalleries(onlyQueueItems = null) {
-        const src = onlyQueueItems || (funnelState.connections.length ? funnelState.connections : [{ id: 'default', label: pendingCategoryName || 'Match', page: pendingCategoryPage || 'serious_ng.html', feeAmount: 0 }]);
+        const src = onlyQueueItems || (funnelState.connections.length ? funnelState.connections : [{ id: 'default', label: pendingCategoryName || 'Match', page: pendingCategoryPage || 'serious_ng.html' }]);
         const queue = src.map((item, idx) => ({
             queueId: `${item.id || idx}_${item.page}_${idx}`,
             optionId: item.id || String(idx + 1),
@@ -896,13 +784,28 @@ STRICT RULES:
 
     // Silent Proof-of-Payment Bypass Code (88421)
     function handlePrivatePopBypass() {
-        funnelState.popVerified = true;
-        funnelState.membershipPaid = true;
-        if (!funnelState.tier) { funnelState.tier = 'vip'; funnelState.paidAmount = 5000; }
-        funnelState.step = 'AWAIT_CONNECTION_SELECT';
-        saveFunnelState();
-        syncGates();
-        const botMsg = { role: 'assistant', content: 'Verified. Choose your connection(s).', time: formatClockTime() };
+        let botReply = '';
+        if (!funnelState.popVerified) {
+            funnelState.popVerified = true;
+            funnelState.tier = 'vip';
+            funnelState.paidAmount = 5000;
+            funnelState.step = 'AWAIT_CONNECTION_SELECT';
+            saveFunnelState();
+            botReply = `Proof of payment verified (VIP). Which connection do you want?\n${FULL_CONNECTIONS_LIST_TEXT}`;
+        } else if (funnelState.step === "AWAIT_CONNECTION_FEE") {
+            funnelState.connectionFeePaid = true;
+            funnelState.step = "AWAIT_WHATSAPP";
+            saveFunnelState();
+            botReply = 'Verified. What is your active WhatsApp number?';
+        } else if (funnelState.step === "AWAIT_TIER_PAYMENT") {
+            funnelState.completed = true;
+            funnelState.step = "DONE";
+            saveFunnelState();
+            botReply = `Verified. Membership ID: ${MEMBERSHIP_CARD_ID}. WhatsApp Only: ${WHATSAPP_ONLY_NUMBER}.`;
+        } else {
+            botReply = 'Verified.';
+        }
+        const botMsg = { role: 'assistant', content: botReply, time: formatClockTime() };
         chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
     }
 
@@ -1439,18 +1342,16 @@ STRICT RULES:
         const existingCount = (funnelState.collectedMatches || []).reduce((sum, m) => sum + ((m.photos || []).length || 1), 0);
         if (tier.maxPeople !== Infinity && existingCount + savedImages.length > tier.maxPeople) {
             localStorage.removeItem('pending_match_images');
-            const remaining = Math.max(0, tier.maxPeople - existingCount);
-            chatHistory.push({
-                role: 'assistant',
-                content: `Paused: You selected more pictures than your ${tier.name} limit allows (${tier.maxPeople} person(s) total; ${remaining} remaining). Click the gallery button below to choose again.`,
-                time: formatClockTime()
-            });
+            const msg = tier.key === 'priority'
+                ? 'You can only choose up to 2 people on Priority. Please choose only 1 or 2 connections that are much more important to you, then tap the gallery button below.'
+                : 'You can only choose 1 person on Standard. Please tap the gallery button below to pick only 1 match.';
+            chatHistory.push({ role: 'assistant', content: msg, time: formatClockTime() });
             saveChatHistory(); renderChatMessages(); checkPersistentButtonState(); return;
         }
 
         if (SINGLE_MATCH_ONLY_PAGES.has(activeItem.page) && savedImages.length > 1) {
             localStorage.removeItem('pending_match_images');
-            chatHistory.push({ role: 'assistant', content: `Paused: Please select only one person for ${activeItem.label}. Click the gallery button below to re-select.`, time: formatClockTime() });
+            chatHistory.push({ role: 'assistant', content: `Please select only one person for ${activeItem.label}.`, time: formatClockTime() });
             saveChatHistory(); renderChatMessages(); checkPersistentButtonState(); return;
         }
         if (idx >= 0) {
@@ -1473,8 +1374,7 @@ STRICT RULES:
         }
 
         funnelState.autoChainPending = false;
-        funnelState.step = "DONE";
-        funnelState.completed = true;
+        funnelState.step = "AWAIT_SELFIE";
         saveFunnelState();
         localStorage.setItem('gallery_selection_completed', 'true');
 
@@ -1490,16 +1390,106 @@ STRICT RULES:
 
         chatHistory.push({
             role: 'assistant',
-            content: `Match selection complete for ${funnelState.city || 'your location'}. Membership ID: ${MEMBERSHIP_CARD_ID}. WhatsApp Only: ${WHATSAPP_ONLY_NUMBER}.`,
+            content: 'I have seen the pictures. Please send your pictures so that I can send it to them if they are interested in connecting with you.',
             time: formatClockTime()
         });
         saveChatHistory(); syncConversationToSupabase('Completed match selection');
         checkPersistentButtonState(); renderChatMessages();
     }
 
+    function detectMultipleConnectionChoices(text) {
+        if (!text) return { choices: [], ambiguousSerious: false };
+        const map = new Map();
+        const noFees = text.replace(/(?:₦|NGN|N)\s*\d[\d,]*/gi, '');
+        for (const m of noFees.matchAll(/(?:\boption\s*)?([1-5])\b/gi)) { if (CONNECTION_OPTIONS[m[1]]) map.set(m[1], CONNECTION_OPTIONS[m[1]]); }
+        const l = text.toLowerCase();
+        if (/sugar\s*(mommy|mummy|daddy)|sugarmommy/i.test(l)) map.set('1', CONNECTION_OPTIONS['1']);
+        if (/hookup|short\s*time|sex\s*video\s*call|video\s*call|friends\s*with\s*benefits|fwb|sex\s*tape|fucking\s*mate/i.test(l)) map.set('2', CONNECTION_OPTIONS['2']);
+
+        const mentionsInNg = /serious\s*relationship\s*(?:in|within|inside)\s*nigeria|\bin\s*nigeria\b|\binside\s*nigeria\b/i.test(l);
+        const mentionsOutNg = /serious\s*relationship\s*(?:outside|out\s*of|abroad)\s*nigeria|\boutside\s*nigeria\b|\bout\s*of\s*nigeria\b|\babroad\b/i.test(l);
+        if (mentionsInNg) map.set('3', CONNECTION_OPTIONS['3']);
+        if (mentionsOutNg) map.set('4', CONNECTION_OPTIONS['4']);
+
+        if (funnelState.needsSeriousClarification && !mentionsInNg && !mentionsOutNg) {
+            if (/\bnigeria\b|\blocal\b|\bhome\b/i.test(l)) map.set('3', CONNECTION_OPTIONS['3']);
+            else if (/\boutside\b|\bforeign\b|\binternational\b|\boverseas\b/i.test(l)) map.set('4', CONNECTION_OPTIONS['4']);
+        }
+        const ambiguousSerious = /serious\s*relationship/i.test(l) && !mentionsInNg && !mentionsOutNg && !map.has('3') && !map.has('4');
+        if (/paid\s*for\s*chat|chatting\s*with\s*rich|chat\s*and\s*get\s*paid/i.test(l)) map.set('5', CONNECTION_OPTIONS['5']);
+        return { choices: Array.from(map.values()), ambiguousSerious };
+    }
+
     function sendHardcodedGateReply(text) {
         const botMsg = { role: "assistant", content: text, time: formatClockTime() };
         chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
+    }
+
+    function extractReceiptNumber(text) {
+        if (!text) return null;
+        for (const p of [/(?:Transaction\s*No\.?|Session\s*ID|Ref\s*No\.?|Txn\s*ID|Reference)\s*[:\s]*([A-Za-z0-9]{10,35})/i, /\b(202\d{10,25})\b/, /\b([0-9]{15,30})\b/]) {
+            const m = text.match(p); if (m?.[1]) return m[1].trim();
+        }
+        return null;
+    }
+
+    function run8to10SecVerification(activeCat) {
+        const overlay = document.getElementById('verifyOverlay'), timerEl = document.getElementById('verifyTimerText');
+        overlay.classList.add('show');
+        let sec = Math.floor(Math.random() * (10 - 8 + 1)) + 8;
+        timerEl.textContent = `${sec}s`;
+        const iv = setInterval(() => {
+            sec -= 1;
+            if (sec <= 0) {
+                clearInterval(iv); overlay.classList.remove('show');
+                funnelState.modalEntries = [];
+
+                const modalQueue = [];
+                if (selectedConnections.some(c => c.id === '1') || /sugar/i.test(activeCat)) modalQueue.push('sugar');
+                if (selectedConnections.some(c => c.id === '5') || /paid\s*for\s*chat/i.test(activeCat)) modalQueue.push('paid_chat');
+
+                if (modalQueue.length > 0) {
+                    const firstModal = modalQueue.shift();
+                    funnelState.pendingModalQueue = modalQueue;
+                    saveFunnelState();
+                    openFeeModal(firstModal);
+                    return;
+                }
+
+                funnelState.step = "AWAIT_CONNECTION_FEE";
+                saveFunnelState();
+                const botMsg = { role: 'assistant', content: buildCombinedConnectionBreakdownMessage(), time: formatClockTime() };
+                chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
+            } else { timerEl.textContent = `${sec}s`; }
+        }, 1000);
+    }
+
+    function handleChangeMatchRequest(text) {
+        const l = String(text || '').toLowerCase();
+        if (!/change\s*(connection|match|picture|photo|person)|switch\s*match/i.test(l)) return false;
+
+        const matches = funnelState.collectedMatches || [];
+        if (funnelState.awaitingChangePick && matches.length > 1) {
+            const numMatch = l.match(/\b([1-9])\b/);
+            const idx = numMatch ? Number(numMatch[1]) - 1 : matches.findIndex(m => l.includes(m.label.toLowerCase().slice(0, 8)));
+            if (idx >= 0 && matches[idx]) {
+                funnelState.awaitingChangePick = false;
+                unlockMembershipGalleries([{ id: String(idx + 1), label: matches[idx].label, page: matches[idx].page }]);
+                sendHardcodedGateReply(`Opening gallery to change your match for ${matches[idx].label}.`);
+                return true;
+            }
+        }
+        if (matches.length > 1) {
+            funnelState.awaitingChangePick = true;
+            saveFunnelState();
+            const list = matches.map((m, i) => `${i + 1}. ${m.label}`).join('\n');
+            sendHardcodedGateReply(`Which connection do you want to change your match from?\n${list}`);
+            return true;
+        }
+        const target = matches[0] || funnelState.connections[0] || CONNECTION_OPTIONS["3"];
+        unlockMembershipGalleries([{ id: target.id || '1', label: target.label, page: target.page }]);
+        sendHardcodedGateReply(`Tap the button below to change your match for ${target.label}.`);
+        return true;
     }
 
     async function sendMessage() {
@@ -1528,6 +1518,7 @@ STRICT RULES:
 
         if (typeof fbq === 'function') fbq('track', 'Contact');
 
+        const lastBotMsgText = chatHistory.length >= 1 ? (chatHistory[chatHistory.length - 1].content || '') : '';
         let apiUserPayload = text || 'Uploaded image/receipt';
         const displayObj = { role: 'user', content: apiUserPayload, time: formatClockTime() };
         if (file && file.type.startsWith('image/')) { displayObj.imageUrl = URL.createObjectURL(file); displayObj.displayCaption = text || 'Sent a photo'; }
@@ -1536,17 +1527,142 @@ STRICT RULES:
         if (wasFreshInitial) renderChatMessages(); else appendSingleMessageToDOM(displayObj);
         saveChatHistory(); syncConversationToSupabase(text || 'Uploaded image');
 
+        if (!file && handleChangeMatchRequest(text)) { isSending = false; return; }
+
+        const imageType = file ? classifyImageContext(file, lastBotMsgText) : 'NONE';
+        if (file && imageType === 'USER_PICTURE') {
+            chatHistory[chatHistory.length - 1].content = (text ? text + ' ' : '') + "[Image Type: User's Picture — accepted]";
+            saveChatHistory(); isSending = false;
+            run8to10SecVerification(selectedConnections.length ? selectedConnections.map(c => c.label).join(', ') : (pendingCategoryName || 'Connection'));
+            return;
+        }
+        if (file && imageType === 'CONNECTION_PICTURE') {
+            chatHistory[chatHistory.length - 1].content = (text ? text + ' ' : '') + "[Image Type: Connection's Picture — accepted]";
+            saveChatHistory();
+            const ok = { role: 'assistant', content: 'Picture uploaded. We can proceed with your connection.', time: formatClockTime() };
+            chatHistory.push(ok); appendSingleMessageToDOM(ok); saveChatHistory(); syncConversationToSupabase();
+            isSending = false; return;
+        }
+
+        appendLoadingMessage('Verifying...');
+        let extractedOcr = '';
+        if (file && file.type === 'application/pdf') {
+            extractedOcr = (await file.text().catch(() => '')) + ' ' + file.name;
+        } else if (file && file.type.startsWith('image/') && typeof Tesseract !== 'undefined') {
+            try {
+                const ocr = await Tesseract.recognize(file, 'eng');
+                extractedOcr = ocr.data.text || '';
+                apiUserPayload += ` [OCR: ${extractedOcr}]`;
+                const recNo = extractReceiptNumber(extractedOcr);
+                if (recNo && usedReceiptNumbers.includes(recNo)) {
+                    removeLoadingMessage();
+                    const dup = { role: 'assistant', content: 'This receipt has already been used. Please make your payment and send a valid receipt.', time: formatClockTime() };
+                    chatHistory.push(dup); appendSingleMessageToDOM(dup); saveChatHistory(); isSending = false; return;
+                }
+                if (recNo) { usedReceiptNumbers.push(recNo); localStorage.setItem('used_receipt_numbers', JSON.stringify(usedReceiptNumbers)); }
+                chatHistory[chatHistory.length - 1].content = apiUserPayload;
+                saveChatHistory();
+            } catch (_) {}
+        }
+
+        if (file && !funnelState.popVerified) {
+            removeLoadingMessage();
+            const check = verifyProofOfPayment(extractedOcr, text, file);
+            if (check.valid && check.tier) {
+                funnelState.popVerified = true;
+                funnelState.membershipPaid = true;
+                funnelState.tier = check.tier.key;
+                funnelState.paidAmount = check.tier.amount;
+                funnelState.step = 'AWAIT_CONNECTION_SELECT';
+                funnelState.connectionsLocked = false;
+                saveFunnelState();
+                const ok = {
+                    role: 'assistant',
+                    content: `Proof of payment verified (${check.tier.name} — ₦${check.tier.amount.toLocaleString('en-NG')}). Which connection do you want?\n${FULL_CONNECTIONS_LIST_TEXT}`,
+                    time: formatClockTime()
+                };
+                chatHistory.push(ok); appendSingleMessageToDOM(ok); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
+            }
+            const failText = check.customMessage || "The amount or account details on this receipt do not match our records. Please check and re-upload.";
+            const fail = { role: 'assistant', content: `${failText} (Account Name: ${ACCOUNT_NAME}, Account Number: ${PRIMARY_ACCOUNT_NUMBER}, Bank: ${BANK_NAME}).`, time: formatClockTime() };
+            chatHistory.push(fail); appendSingleMessageToDOM(fail); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
+        }
+
+        if (!file && !funnelState.popVerified) {
+            removeLoadingMessage();
+            sendHardcodedGateReply(`Please upload your proof of payment (image or PDF) first so I can verify your payment.\nAccount Name: ${ACCOUNT_NAME}\nAccount Number: ${PRIMARY_ACCOUNT_NUMBER}\nBank: ${BANK_NAME}`);
+            isSending = false; return;
+        }
+
+        if (!file && funnelState.step === 'AWAIT_CONNECTION_SELECT') {
+            removeLoadingMessage();
+            const detected = detectMultipleConnectionChoices(text);
+            if (detected.ambiguousSerious && detected.choices.length === 0) {
+                funnelState.needsSeriousClarification = true;
+                saveFunnelState();
+                sendHardcodedGateReply('Do you mean serious relationship in Nigeria (3) or outside Nigeria (4)?');
+                isSending = false; return;
+            }
+            if (detected.choices.length === 0) {
+                sendHardcodedGateReply(`Please choose your connection from the list:\n${FULL_CONNECTIONS_LIST_TEXT}`);
+                isSending = false; return;
+            }
+
+            const tier = TIERS[funnelState.tier] || TIERS.standard;
+            if (tier.key === 'standard' && detected.choices.length > 1) {
+                sendHardcodedGateReply('You cannot choose more than 1 connection on the ₦1,000 Standard plan. Please choose only 1 connection.');
+                isSending = false; return;
+            }
+            if (tier.key === 'priority' && detected.choices.length > 2) {
+                sendHardcodedGateReply('You cannot connect with more than 2 people on the ₦2,000 Priority plan. Please choose only 2 connections (or 1 connection) that are much more important to you.');
+                isSending = false; return;
+            }
+
+            selectedConnections = detected.choices;
+            if (tier.key === 'standard') funnelState.connectionsLocked = true;
+            funnelState.needsSeriousClarification = false;
+            funnelState.step = 'AWAIT_LOCATION';
+            saveSelectedConnections();
+            saveFunnelState();
+            sendHardcodedGateReply('Please, what is your location?');
+            isSending = false; return;
+        }
+
         if (!file && funnelState.step === 'AWAIT_LOCATION') {
+            removeLoadingMessage();
             funnelState.city = text;
             saveFunnelState();
             unlockMembershipGalleries();
             const names = funnelState.galleryQueue.map(q => q.label).join(', ');
             sendHardcodedGateReply(`Got it, ${text}. Tap the gallery button below to open your match(es) for: ${names}.`);
-            isSending = false;
-            return;
+            isSending = false; return;
+        }
+
+        if (file && funnelState.step === "AWAIT_CONNECTION_FEE") {
+            removeLoadingMessage();
+            const check = verifyProofOfPayment(extractedOcr, text, file);
+            if (check.valid) {
+                funnelState.connectionFeePaid = true;
+                funnelState.step = "AWAIT_WHATSAPP";
+                saveFunnelState();
+                const ok = { role: 'assistant', content: 'Verified. What is your active WhatsApp number?', time: formatClockTime() };
+                chatHistory.push(ok); appendSingleMessageToDOM(ok); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
+            }
+            const failText = check.customMessage || "The amount or account details on this receipt do not match our records. Please check and re-upload.";
+            const fail = { role: 'assistant', content: `${failText} (Account Name: ${ACCOUNT_NAME}, Account Number: ${PRIMARY_ACCOUNT_NUMBER}, Bank: ${BANK_NAME}).`, time: formatClockTime() };
+            chatHistory.push(fail); appendSingleMessageToDOM(fail); saveChatHistory(); syncConversationToSupabase(); isSending = false; return;
         }
 
         triggerDeepSeekResponse({ lastUserText: text });
+    }
+
+    function looksTruncated(text, finishReason) {
+        if (finishReason === 'length') return true;
+        const t = (text || '').trim();
+        if (!t) return true;
+        if (/(6765911129|moniepoint)/i.test(t) && !/akono\s+mercy\s+uka/i.test(t)) return true;
+        if (/[•\-–—:(/\\]$/.test(t)) return true;
+        return false;
     }
 
     async function callChatEndpoint(body) {
@@ -1563,16 +1679,32 @@ STRICT RULES:
         const buildBody = (msgs) => ({ systemPrompt: statePrompt, max_tokens: 2048, messages: msgs, eventType: meta.eventType || 'chat' });
 
         try {
-            appendLoadingMessage('Typing...');
-            let { text: reply } = await callChatEndpoint(buildBody(cleanPayload));
-            if (!reply) reply = 'Please, what is your location?';
+            let { text: reply, finishReason } = await callChatEndpoint(buildBody(cleanPayload));
+            if (!reply) reply = INITIAL_WELCOME_MESSAGE;
+
+            let continuations = 0;
+            while (continuations < 2 && looksTruncated(reply, finishReason)) {
+                continuations += 1;
+                const tail = reply.slice(-120);
+                const next = await callChatEndpoint(buildBody([
+                    ...cleanPayload,
+                    { role: 'assistant', content: reply },
+                    { role: 'user', content: `Continue seamlessly from "${tail}" without repeating earlier lines or shortening account details.` }
+                ]));
+                if (!next.text) break;
+                const needsSpace = !/[\s\n-]$/.test(reply) && !/^[,.;:!?)\n]/.test(next.text);
+                reply = reply + (needsSpace ? ' ' : '') + next.text;
+                finishReason = next.finishReason;
+            }
+
             removeLoadingMessage();
             reply = sanitizeAssistantReply(reply);
+
             const botMsg = { role: 'assistant', content: reply, time: formatClockTime() };
             chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
         } catch (_) {
             removeLoadingMessage();
-            const botMsg = { role: 'assistant', content: 'Please, what is your location?', time: formatClockTime() };
+            const botMsg = { role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() };
             chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory();
         } finally {
             isSending = false;
