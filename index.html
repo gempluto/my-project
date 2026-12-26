@@ -100,7 +100,6 @@
         .header-status { font-size: 12px; color: var(--wa-text-secondary); }
         #install-btn { background: var(--wa-green); border: none; color: #0b141a; padding: 5px 11px; border-radius: 14px; cursor: pointer; font-size: 12px; font-weight: 700; display: none; white-space: nowrap; }
 
-        /* Verification Overlay (No countdown, "Please wait") */
         .verify-overlay { position: fixed; inset: 0; background: var(--wa-bg); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
         .verify-overlay.show { display: flex; }
         .spinner { width: 48px; height: 48px; border: 3.5px solid rgba(37, 211, 102, 0.2); border-top-color: var(--wa-green); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 18px; }
@@ -109,7 +108,6 @@
         .verify-subtitle { font-size: 13.5px; color: var(--wa-text-secondary); line-height: 1.45; max-width: 330px; margin-bottom: 8px; }
         .verify-wait { font-size: 14px; font-weight: 700; color: var(--wa-green); letter-spacing: 0.3px; }
 
-        /* Connection Fee Scroll Picker Modal (Options 1 & 5) */
         .fee-modal-overlay { position: fixed; inset: 0; background: rgba(7, 12, 16, 0.94); backdrop-filter: blur(12px); z-index: 4500; display: none; align-items: center; justify-content: center; padding: 18px; }
         .fee-modal-overlay.show { display: flex; }
         .fee-modal-card { width: 100%; max-width: 410px; background: #121a20; border: 1px solid rgba(255,255,255,0.12); border-top: 4px solid var(--wa-gold); border-radius: 22px; padding: 22px 18px 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.72); display: flex; flex-direction: column; gap: 12px; }
@@ -342,7 +340,7 @@
     <div class="fee-modal-card">
         <div class="fee-modal-kicker">Connection Approved</div>
         <div id="feeModalTitle" class="fee-modal-title">Choose Your Connection Fee</div>
-        <div id="feeModalDesc" class="fee-modal-desc">Your match accepted to connect with you. Scroll and pick the fee amount you want to pay below.</div>
+        <div id="feeModalDesc" class="fee-modal-desc">Your connection has been approved and the person is interested in connecting with you. Scroll and pick the fee amount below.</div>
         <div id="feeScrollList" class="fee-scroll-list"></div>
         <div class="fee-payout-banner">
             <span class="fee-payout-label">Selected Fee Total</span>
@@ -393,14 +391,14 @@
     const WHATSAPP_ONLY_DIGITS = "2349059296020";
 
     const PRIVATE_RESET_CODE = "3334";
-    const FUNNEL_STATE_KEY = "cp_funnel_state_v7";
+    const FUNNEL_STATE_KEY = "cp_funnel_state_v8";
 
     const CONNECTION_OPTIONS = {
-        "1": { id: "1", label: "Sugar mommy or Sugar daddy", page: "sugar_mommy.html", feeAmount: 4500, feeText: "₦4,500–₦20,000", isCustomModal: true, modalMode: "sugar", usesWhatsappContact: true },
-        "2": { id: "2", label: "Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits", page: "media_exchange.html", feeAmount: 3000, feeText: "₦3,000", usesWhatsappContact: false },
-        "3": { id: "3", label: "Serious relationship in Nigeria", page: "serious_ng.html", feeAmount: 4000, feeText: "₦4,000", usesWhatsappContact: false },
-        "4": { id: "4", label: "Serious relationship outside Nigeria", page: "serious_int.html", feeAmount: 4000, feeText: "₦4,000", usesWhatsappContact: false },
-        "5": { id: "5", label: "Get paid for chatting with rich people abroad", page: "paid_chat.html", feeAmount: 8000, feeText: "$5–$40 (NGN)", isCustomModal: true, modalMode: "paid_chat", usesWhatsappContact: true }
+        "1": { id: "1", label: "Sugar mommy or Sugar daddy", page: "sugar_mommy.html", feeAmount: 4500, feeText: "₦4,500–₦20,000", isCustomModal: true, modalMode: "sugar", usesWhatsappContact: true, hasMembershipCard: true },
+        "2": { id: "2", label: "Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits", page: "media_exchange.html", feeAmount: 3000, feeText: "₦3,000", usesWhatsappContact: false, hasMembershipCard: false },
+        "3": { id: "3", label: "Serious relationship in Nigeria", page: "serious_ng.html", feeAmount: 4000, feeText: "₦4,000", usesWhatsappContact: false, hasMembershipCard: false },
+        "4": { id: "4", label: "Serious relationship outside Nigeria", page: "serious_int.html", feeAmount: 4000, feeText: "₦4,000", usesWhatsappContact: false, hasMembershipCard: false },
+        "5": { id: "5", label: "Get paid for chatting with rich people abroad", page: "paid_chat.html", feeAmount: 8000, feeText: "$5–$40 (NGN)", isCustomModal: true, modalMode: "paid_chat", usesWhatsappContact: true, hasMembershipCard: true }
     };
 
     const FULL_CONNECTIONS_LIST_TEXT = [
@@ -440,7 +438,19 @@ Which tier works for you?`;
     const SUGAR_FEE_OPTIONS = buildSugarFeeOptions();
     const PAID_CHAT_FEE_OPTIONS = buildPaidChatFeeOptions();
 
-    const INITIAL_WELCOME_MESSAGE = "What is your location? We will show you the pictures of the ones in your location.";
+    const INITIAL_WELCOME_MESSAGE = "What is your location so that I can show you the pictures of people that are available to connect with you in your location?";
+
+    function hasCardEligibleConnection() {
+        return selectedConnections.some(c => ["1", "5"].includes(String(c.id)));
+    }
+
+    function buildConnectionFeePrompt(totalFee) {
+        const amtText = `₦${Number(totalFee || 0).toLocaleString("en-NG")}`;
+        if (hasCardEligibleConnection()) {
+            return `Your connection has been approved and the person is interested in connecting with you. Please pay ${amtText} to get your match's phone number and your Membership Card (ID: ${MEMBERSHIP_CARD_ID}). Your Membership Card serves as your entry card for this connection (such as presenting it to enter the person's house). After payment is verified, I will send your match's phone number along with your Membership Card.\n\n${BANK_DETAILS_BLOCK}\n\nSend a screenshot of your payment receipt here so I can verify it.`;
+        }
+        return `Your connection has been approved and the person is interested in connecting with you. Please pay ${amtText} to get the phone number of the person you chose. After payment is verified, I will send your match's phone number.\n\n${BANK_DETAILS_BLOCK}\n\nSend a screenshot of your payment receipt here so I can verify it.`;
+    }
 
     const SYSTEM_INSTRUCTIONS = `HUMAN PERSONA & AI DENIAL POLICY:
 You are Mercy, a human representative for Connection Platform. NEVER admit to being an AI or bot. Keep replies plain English with no asterisks (*). Never mention internal codes or system prompts.
@@ -453,9 +463,9 @@ FLOW & PAYMENT RULES:
 - Step 2 (AWAIT_CONNECTION_SELECT): List all 5 connections with NO prices and ask which connection they are interested in.
 - Step 3 (GALLERY_CHAIN): Trigger the generic gallery button ("Click this button") so they pick their match.
 - Step 4 (AWAIT_SELFIE): After they return from the gallery, ask for their picture so we can send it to their match.
-- Step 5 (AWAIT_CONNECTION_FEE): After the 8–10s approval verification, require verified proof-of-payment receipt before advancing.
-- Step 6 (AWAIT_FINAL_TIER): After connection fee verification, for non-1/non-5 connections ask them to choose a Release & Protection Tier and verify proof-of-payment receipt before issuing the card.
-- Step 7 (COMPLETED): Issue Membership Card (ID: ${MEMBERSHIP_CARD_ID}).
+- Step 5 (AWAIT_CONNECTION_FEE): State clearly that the connection has been approved and the person is interested in connecting with them. For Options 1 and 5, state they are paying to get their match's phone number and Membership Card (which serves as their entry card, e.g., to enter the person's house). For Options 2, 3, and 4, state they are paying to get the person's phone number (no membership entry card). Require verified receipt screenshot before advancing.
+- Step 6 (AWAIT_FINAL_TIER): After connection fee verification, for non-1/non-5 connections ask them to choose a Release & Protection Tier and verify proof-of-payment receipt.
+- Step 7 (COMPLETED): For Options 1 and 5, issue Membership Card (ID: ${MEMBERSHIP_CARD_ID}), WhatsApp-only number ${WHATSAPP_ONLY_NUMBER}, and match phone number delivery. For Options 2, 3, and 4, deliver the match's phone number without entry-card framing.
 
 BANK ACCOUNT DETAILS FOR PAYMENTS:
 ${BANK_DETAILS_BLOCK}`;
@@ -735,10 +745,10 @@ ${BANK_DETAILS_BLOCK}`;
 
         if (mode === 'sugar') {
             title.textContent = 'Sugar Mommy / Daddy — Connection Fee';
-            desc.textContent = 'Your match accepted to connect with you. Scroll and pick the fee amount (₦4,500 to ₦20,000) you want to pay below.';
+            desc.textContent = 'Your connection has been approved and the person is interested in connecting with you. Pick the fee amount (₦4,500 to ₦20,000) to get their phone number and your entry Membership Card.';
         } else {
             title.textContent = 'Paid Chat — Connection Fee';
-            desc.textContent = 'Your match accepted to connect with you. Scroll and pick the fee amount ($5 to $40, Naira shown below) you want to pay.';
+            desc.textContent = 'Your connection has been approved and the person is interested in connecting with you. Pick the fee amount ($5 to $40, Naira shown below) to get their phone number and your entry Membership Card.';
         }
 
         function renderFeeChoices() {
@@ -803,11 +813,7 @@ ${BANK_DETAILS_BLOCK}`;
         saveChatHistory();
         syncConversationToSupabase(userChoiceMsg.content);
 
-        isSending = true;
-        appendLoadingMessage('Typing...');
-        triggerDeepSeekResponse({
-            lastUserText: `${userChoiceMsg.content} Reply with the bank account details to pay ₦${totalNgn.toLocaleString('en-NG')} and ask for a receipt screenshot to verify payment.`
-        });
+        sendHardcodedGateReply(buildConnectionFeePrompt(totalNgn));
     }
 
     function requiresThirdTierPayment() {
@@ -830,7 +836,7 @@ ${BANK_DETAILS_BLOCK}`;
         ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = '#f3efe6'; ctx.font = '900 32px sans-serif'; ctx.fillText('CONNECTION PLATFORM', 56, 86);
         ctx.fillStyle = '#d8d0c0'; ctx.font = '700 22px sans-serif'; ctx.fillText(`Location: ${(funnelState.city || 'Nigeria').slice(0, 32)}`, 56, 530);
-        if (selectedConnections.some(c => ["1", "5"].includes(String(c.id)))) {
+        if (hasCardEligibleConnection()) {
             ctx.fillStyle = '#d8d0c0'; ctx.font = '700 22px sans-serif'; ctx.fillText('WhatsApp Only: ' + WHATSAPP_ONLY_NUMBER, 56, 568);
         }
         ctx.textAlign = 'right';
@@ -903,16 +909,16 @@ ${BANK_DETAILS_BLOCK}`;
             div.innerHTML = `<div class="wa-collage c-1"><div class="wa-collage-tile" onclick="openPhotoViewer('${escapeHtml(msg.imageUrl)}')"><img src="${escapeHtml(msg.imageUrl)}" alt="Photo"></div></div><span class="msg-body">${formatText(msg.displayCaption || '')}</span>${metaHtml}`;
         } else {
             let extra = '';
-            if (!isUser && funnelState.completed && (msg.content || '').includes(MEMBERSHIP_CARD_ID)) {
-                const showWa = selectedConnections.some(c => ["1", "5"].includes(String(c.id)));
-                const connLabel = escapeHtml(selectedConnections.map(c => c.label).join(' & ') || 'Connection');
+            const showCard = !isUser && funnelState.completed && hasCardEligibleConnection() && (msg.content || '').includes(MEMBERSHIP_CARD_ID);
+            if (showCard) {
+                const connLabel = escapeHtml(selectedConnections.filter(c => ["1", "5"].includes(String(c.id))).map(c => c.label).join(' & ') || 'Connection');
                 const locLabel = escapeHtml(funnelState.city || 'Nigeria');
                 extra = `
                     <div class="membership-card-visual">
                         <div class="card-left-col">
                             <div style="font-weight:900;font-size:12px;">CONNECTION PLATFORM</div>
                             <div>
-                                <div style="font-weight:800;font-size:13px;">Member</div>
+                                <div style="font-weight:800;font-size:13px;">Entry Membership Card</div>
                                 <div style="font-size:11px;color:#d8d0c0;">${locLabel}</div>
                             </div>
                         </div>
@@ -923,7 +929,7 @@ ${BANK_DETAILS_BLOCK}`;
                         </div>
                     </div>
                     <button type="button" class="card-download-btn" onclick="downloadMembershipCardPng()">Save / Download Card (${MEMBERSHIP_CARD_ID})</button>
-                    ${showWa ? `<button type="button" class="card-wa-btn" onclick="openWhatsAppContact()">Chat on WhatsApp (${WHATSAPP_ONLY_NUMBER})</button>` : ''}
+                    <button type="button" class="card-wa-btn" onclick="openWhatsAppContact()">Chat on WhatsApp (${WHATSAPP_ONLY_NUMBER})</button>
                 `;
             }
             div.innerHTML = `<span class="msg-body">${formatText(msg.content)}</span>${extra}${metaHtml}`;
@@ -1348,11 +1354,7 @@ ${BANK_DETAILS_BLOCK}`;
             funnelState.step = "AWAIT_CONNECTION_FEE";
             saveFunnelState();
 
-            isSending = true;
-            appendLoadingMessage('Typing...');
-            triggerDeepSeekResponse({
-                lastUserText: `Connection approved. Ask the user to pay the connection fee of ₦${totalFee.toLocaleString('en-NG')} for ${activeList.map(c => c.label).join(' & ')}, give the bank account details, and instruct them to upload a screenshot of their payment receipt to verify.`
-            });
+            sendHardcodedGateReply(buildConnectionFeePrompt(totalFee));
         }, delayMs);
     }
 
@@ -1508,7 +1510,7 @@ ${BANK_DETAILS_BLOCK}`;
         // Step 5: Connection Fee (Second Payment) — MUST verify receipt before advancing
         if (funnelState.step === 'AWAIT_CONNECTION_FEE' && !funnelState.connectionFeeVerified) {
             if (!file) {
-                sendHardcodedGateReply(`Payment is not verified yet. Please transfer ₦${Number(funnelState.connectionFeeTotal || 0).toLocaleString('en-NG')} and upload a screenshot of your payment receipt:\n\n${BANK_DETAILS_BLOCK}`);
+                sendHardcodedGateReply(`Payment is not verified yet. ${buildConnectionFeePrompt(funnelState.connectionFeeTotal)}`);
                 isSending = false; return;
             }
             appendLoadingMessage('Verifying payment receipt...');
@@ -1522,34 +1524,26 @@ ${BANK_DETAILS_BLOCK}`;
             if (requiresThirdTierPayment()) {
                 funnelState.step = 'AWAIT_FINAL_TIER';
                 saveFunnelState();
-                appendLoadingMessage('Typing...');
-                triggerDeepSeekResponse({
-                    lastUserText: `Payment receipt verified for connection fee. Now ask them to choose one of the Release & Protection Tiers:\n${RELEASE_TIERS_TEXT}`
-                });
+                sendHardcodedGateReply(`Connection fee verified. I will now send your match's phone number once your release tier is completed.\n\n${RELEASE_TIERS_TEXT}`);
+                isSending = false; return;
             } else {
                 funnelState.step = 'COMPLETED';
                 funnelState.completed = true;
                 saveFunnelState();
-                appendLoadingMessage('Typing...');
-                triggerDeepSeekResponse({
-                    lastUserText: `Payment receipt verified. Issue their Membership Card with ID ${MEMBERSHIP_CARD_ID} and give WhatsApp-only number ${WHATSAPP_ONLY_NUMBER}.`
-                });
+                sendHardcodedGateReply(`Payment verified. Your match's phone number is being dispatched, and here is your Entry Membership Card (ID: ${MEMBERSHIP_CARD_ID}) to present for entry on this connection. WhatsApp-only routing: ${WHATSAPP_ONLY_NUMBER}`);
+                isSending = false; return;
             }
-            return;
         }
 
-        // Step 6: Release & Protection Tier (Third Payment) — MUST verify receipt before issuing card
+        // Step 6: Release & Protection Tier (Third Payment) — MUST verify receipt before completing
         if (funnelState.step === 'AWAIT_FINAL_TIER') {
             const pickedTier = !file ? detectTierChoice(text) : null;
             if (pickedTier && !funnelState.selectedTier) {
                 funnelState.selectedTier = pickedTier;
                 funnelState.tierFeeVerified = false;
                 saveFunnelState();
-                appendLoadingMessage('Typing...');
-                triggerDeepSeekResponse({
-                    lastUserText: `The user selected ${pickedTier.name} for ₦${pickedTier.amount.toLocaleString('en-NG')}. Give the bank account details and ask them to upload a screenshot of their payment receipt to verify.`
-                });
-                return;
+                sendHardcodedGateReply(`You selected ${pickedTier.name}. Please pay ₦${pickedTier.amount.toLocaleString('en-NG')} to get your match's phone number and upload a screenshot of your payment receipt:\n\n${BANK_DETAILS_BLOCK}`);
+                isSending = false; return;
             }
             if (!funnelState.selectedTier) {
                 sendHardcodedGateReply(RELEASE_TIERS_TEXT);
@@ -1557,7 +1551,7 @@ ${BANK_DETAILS_BLOCK}`;
             }
             if (!funnelState.tierFeeVerified) {
                 if (!file) {
-                    sendHardcodedGateReply(`Tier payment is not verified yet. Please transfer ₦${Number(funnelState.selectedTier.amount || 0).toLocaleString('en-NG')} and upload a screenshot of your payment receipt:\n\n${BANK_DETAILS_BLOCK}`);
+                    sendHardcodedGateReply(`Tier payment is not verified yet. Please pay ₦${Number(funnelState.selectedTier.amount || 0).toLocaleString('en-NG')} and upload a screenshot of your payment receipt:\n\n${BANK_DETAILS_BLOCK}`);
                     isSending = false; return;
                 }
                 appendLoadingMessage('Verifying tier payment receipt...');
@@ -1571,11 +1565,8 @@ ${BANK_DETAILS_BLOCK}`;
                 funnelState.step = 'COMPLETED';
                 funnelState.completed = true;
                 saveFunnelState();
-                appendLoadingMessage('Typing...');
-                triggerDeepSeekResponse({
-                    lastUserText: `Final tier payment receipt verified. Issue their Membership Card with ID ${MEMBERSHIP_CARD_ID}.`
-                });
-                return;
+                sendHardcodedGateReply(`Payment verified. Your match's phone number is now ready to be sent to you.`);
+                isSending = false; return;
             }
         }
 
@@ -1602,7 +1593,7 @@ ${BANK_DETAILS_BLOCK}`;
             cleanPayload[cleanPayload.length - 1] = { role: 'user', content: stripAsterisks(meta.lastUserText) };
         }
         const activeConns = (selectedConnections.length ? selectedConnections : (funnelState.connections || []));
-        const statePrompt = `${SYSTEM_INSTRUCTIONS}\nCURRENT_STATE: step=${funnelState.step}, city=${funnelState.city || 'none'}, connections=${activeConns.map(c => c.label).join(' + ') || 'none'}, connectionFeeTotal=₦${Number(funnelState.connectionFeeTotal || 0).toLocaleString('en-NG')}, selectedTier=${funnelState.selectedTier ? `${funnelState.selectedTier.name} (₦${funnelState.selectedTier.amount.toLocaleString('en-NG')})` : 'none'}`;
+        const statePrompt = `${SYSTEM_INSTRUCTIONS}\nCURRENT_STATE: step=${funnelState.step}, city=${funnelState.city || 'none'}, connections=${activeConns.map(c => c.label).join(' + ') || 'none'}, hasEntryMembershipCard=${hasCardEligibleConnection()}, connectionFeeTotal=₦${Number(funnelState.connectionFeeTotal || 0).toLocaleString('en-NG')}, selectedTier=${funnelState.selectedTier ? `${funnelState.selectedTier.name} (₦${funnelState.selectedTier.amount.toLocaleString('en-NG')})` : 'none'}`;
         const buildBody = (msgs) => ({ systemPrompt: statePrompt, max_tokens: 2048, messages: msgs, eventType: meta.eventType || 'chat' });
 
         try {
@@ -1616,13 +1607,15 @@ ${BANK_DETAILS_BLOCK}`;
             removeLoadingMessage();
             let fallback = 'Please proceed with your current step.';
             if (funnelState.step === 'AWAIT_CONNECTION_FEE') {
-                fallback = `Your connection is approved. Please pay your connection fee of ₦${Number(funnelState.connectionFeeTotal || 0).toLocaleString('en-NG')} into the account below and send a receipt screenshot:\n\n${BANK_DETAILS_BLOCK}`;
+                fallback = buildConnectionFeePrompt(funnelState.connectionFeeTotal);
             } else if (funnelState.step === 'AWAIT_FINAL_TIER') {
                 fallback = funnelState.selectedTier
-                    ? `Please pay ₦${funnelState.selectedTier.amount.toLocaleString('en-NG')} for ${funnelState.selectedTier.name} into the account below and send a receipt screenshot:\n\n${BANK_DETAILS_BLOCK}`
+                    ? `Please pay ₦${funnelState.selectedTier.amount.toLocaleString('en-NG')} for ${funnelState.selectedTier.name} to get your match's phone number and send a receipt screenshot:\n\n${BANK_DETAILS_BLOCK}`
                     : RELEASE_TIERS_TEXT;
             } else if (funnelState.step === 'COMPLETED') {
-                fallback = `Your Membership Card is ready. Membership ID: ${MEMBERSHIP_CARD_ID}`;
+                fallback = hasCardEligibleConnection()
+                    ? `Your Membership Card is ready (ID: ${MEMBERSHIP_CARD_ID}) along with your match's phone number routing.`
+                    : `Your match's phone number is ready to be sent to you.`;
             }
             const botMsg = { role: 'assistant', content: fallback, time: formatClockTime() };
             chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory();
