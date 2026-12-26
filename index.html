@@ -350,7 +350,7 @@
         </div>
         <div class="fee-breakdown-box">
             <div class="fee-breakdown-row">
-                <span>This is the amount you'll be paid per sex</span>
+                <span id="feePerServiceLabel">This is the amount you'll be paid per sex</span>
                 <strong id="feePerServiceTotal">₦0</strong>
             </div>
             <div class="fee-breakdown-row">
@@ -488,6 +488,8 @@ ${BANK_DETAILS_BLOCK}`;
             autoChainPending: false,
             pendingModalQueue: [],
             modalEntries: [],
+            feeModalOpen: false,
+            activeFeeModalMode: null,
             connectionFeeTotal: 0,
             connectionFeeVerified: false,
             selectedTier: null,
@@ -566,6 +568,10 @@ ${BANK_DETAILS_BLOCK}`;
             window.visualViewport.addEventListener('scroll', syncVisualViewport);
         }
         syncVisualViewport();
+
+        if (funnelState.feeModalOpen && (funnelState.activeFeeModalMode === 'sugar' || funnelState.activeFeeModalMode === 'paid_chat')) {
+            setTimeout(() => openFeeModal(funnelState.activeFeeModalMode), 120);
+        }
     });
 
     function scrollToBottom(smooth = true) {
@@ -737,6 +743,7 @@ ${BANK_DETAILS_BLOCK}`;
                 unit: 'NGN',
                 label: 'Enter Sugar Mommy / Daddy amount (₦4,500 – ₦20,000)',
                 hint: 'Minimum: ₦4,500 • Maximum: ₦20,000',
+                perUnitLabel: "This is the amount you'll be paid per sex",
                 connLabel: 'Sugar mommy or Sugar daddy'
             };
         }
@@ -746,6 +753,7 @@ ${BANK_DETAILS_BLOCK}`;
             unit: 'USD',
             label: 'Enter Paid Chat amount ($5 – $40)',
             hint: 'Minimum: $5 • Maximum: $40',
+            perUnitLabel: "This is the amount you'll be paid per service",
             connLabel: 'Get paid for chatting with rich people abroad'
         };
     }
@@ -765,6 +773,10 @@ ${BANK_DETAILS_BLOCK}`;
     // Connection Fee Typed Input Modal (Options 1 & 5)
     function openFeeModal(mode) {
         activeFeeModalMode = mode;
+        funnelState.feeModalOpen = true;
+        funnelState.activeFeeModalMode = mode;
+        saveFunnelState();
+
         const bounds = getFeeBounds(mode);
         const overlay = document.getElementById('feeModalOverlay');
         const input = document.getElementById('feeAmountInput');
@@ -776,6 +788,7 @@ ${BANK_DETAILS_BLOCK}`;
             'Your connection has been approved and the person is interested in connecting with you. Type your amount below.';
         document.getElementById('feeInputLabel').textContent = bounds.label;
         document.getElementById('feeRangeHint').textContent = bounds.hint;
+        document.getElementById('feePerServiceLabel').textContent = bounds.perUnitLabel;
 
         input.min = String(bounds.min);
         input.max = String(bounds.max);
@@ -840,6 +853,8 @@ ${BANK_DETAILS_BLOCK}`;
             ngn: calc.ngn
         });
         const nextModal = Array.isArray(funnelState.pendingModalQueue) ? funnelState.pendingModalQueue.shift() : null;
+        funnelState.feeModalOpen = Boolean(nextModal);
+        funnelState.activeFeeModalMode = nextModal || null;
         saveFunnelState();
         document.getElementById('feeModalOverlay').classList.remove('show');
 
@@ -1396,6 +1411,8 @@ ${BANK_DETAILS_BLOCK}`;
             if (modalQueue.length > 0) {
                 const firstModal = modalQueue.shift();
                 funnelState.pendingModalQueue = modalQueue;
+                funnelState.feeModalOpen = true;
+                funnelState.activeFeeModalMode = firstModal;
                 saveFunnelState();
                 openFeeModal(firstModal);
                 return;
