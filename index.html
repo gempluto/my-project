@@ -114,11 +114,13 @@
         .fee-modal-kicker { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--wa-gold); }
         .fee-modal-title { font-size: 20px; font-weight: 800; color: #f4f7f9; line-height: 1.25; }
         .fee-modal-desc { font-size: 13px; color: #9aa9b2; line-height: 1.45; }
-        .fee-scroll-list { max-height: 235px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding: 8px; border-radius: 14px; background: #0a1014; border: 1px solid rgba(255,255,255,0.1); -webkit-overflow-scrolling: touch; }
-        .fee-choice-btn { width: 100%; background: #162028; border: 1.5px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; color: #e9edef; }
-        .fee-choice-btn.selected { background: rgba(37, 211, 102, 0.16); border-color: var(--wa-green); }
-        .fee-choice-main { font-size: 14.5px; font-weight: 800; color: #ffffff; }
-        .fee-choice-sub { font-size: 12px; font-weight: 600; color: #8696a0; }
+        .fee-input-wrap { display: flex; flex-direction: column; gap: 6px; }
+        .fee-input-label { font-size: 12.5px; font-weight: 700; color: #c7d3da; }
+        .fee-number-input { width: 100%; background: #0a1014; border: 1.5px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 12px 14px; font-size: 18px; font-weight: 800; color: #ffffff; outline: none; }
+        .fee-number-input:focus { border-color: var(--wa-green); }
+        .fee-range-hint { font-size: 12px; color: #8696a0; }
+        .fee-breakdown-box { background: #0a1014; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #c7d3da; }
+        .fee-breakdown-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .fee-payout-banner { background: linear-gradient(145deg, rgba(37, 211, 102, 0.14) 0%, rgba(20, 77, 55, 0.35) 100%); border: 1px solid rgba(37, 211, 102, 0.35); border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
         .fee-payout-label { font-size: 13.5px; font-weight: 700; color: #e9edef; }
         .fee-payout-amount { font-size: 20px; font-weight: 900; color: var(--wa-green); }
@@ -335,16 +337,30 @@
     </div>
 </div>
 
-<!-- Connection Fee Picker Modal (Options 1 & 5) -->
+<!-- Connection Fee Typed Input Modal (Options 1 & 5) -->
 <div id="feeModalOverlay" class="fee-modal-overlay">
     <div class="fee-modal-card">
         <div class="fee-modal-kicker">Connection Approved</div>
         <div id="feeModalTitle" class="fee-modal-title">Choose Your Connection Fee</div>
-        <div id="feeModalDesc" class="fee-modal-desc">Your connection has been approved and the person is interested in connecting with you. Scroll and pick the fee amount below.</div>
-        <div id="feeScrollList" class="fee-scroll-list"></div>
+        <div id="feeModalDesc" class="fee-modal-desc">Your connection has been approved and the person is interested in connecting with you.</div>
+        <div class="fee-input-wrap">
+            <label id="feeInputLabel" for="feeAmountInput" class="fee-input-label">Enter amount</label>
+            <input type="number" id="feeAmountInput" class="fee-number-input" inputmode="numeric" placeholder="Type amount..." />
+            <div id="feeRangeHint" class="fee-range-hint"></div>
+        </div>
+        <div class="fee-breakdown-box">
+            <div class="fee-breakdown-row">
+                <span>This is the amount you'll be paid per sex</span>
+                <strong id="feePerServiceTotal">₦0</strong>
+            </div>
+            <div class="fee-breakdown-row">
+                <span>Queued services so far</span>
+                <strong id="feeQueuedTotal">₦0</strong>
+            </div>
+        </div>
         <div class="fee-payout-banner">
-            <span class="fee-payout-label">Selected Fee Total</span>
-            <span id="feePayoutAmount" class="fee-payout-amount">₦4,500</span>
+            <span class="fee-payout-label">Total to Pay (All Services)</span>
+            <span id="feePayoutAmount" class="fee-payout-amount">₦0</span>
         </div>
         <div id="feeModalError" class="fee-error"></div>
         <button type="button" class="fee-confirm-btn" onclick="submitFeeModal()">Continue</button>
@@ -385,7 +401,8 @@
     const BANK_ACCOUNT_NUMBER = "6765911129";
     const BANK_NAME = "Moniepoint MFB";
 
-    const USD_TO_NGN_RATE = 1600;
+    const SUGAR_MULTIPLIER = 45;
+    const PAID_CHAT_MULTIPLIER = 48;
     const MEMBERSHIP_CARD_ID = "444808";
     const WHATSAPP_ONLY_NUMBER = "+2349059296020";
     const WHATSAPP_ONLY_DIGITS = "2349059296020";
@@ -419,24 +436,6 @@ Bank Name: ${BANK_NAME}`;
 3. Instant (1-hour release + lifetime insurance) — ₦10,500
 
 Which tier works for you?`;
-
-    function buildSugarFeeOptions() {
-        const list = [];
-        for (let ngn = 4500; ngn <= 20000; ngn += 500) {
-            list.push({ id: `ngn_${ngn}`, ngn, usd: null, label: `₦${ngn.toLocaleString("en-NG")}`, sub: "Connection fee option" });
-        }
-        return list;
-    }
-    function buildPaidChatFeeOptions() {
-        const list = [];
-        for (let usd = 5; usd <= 40; usd += 5) {
-            const ngn = usd * USD_TO_NGN_RATE;
-            list.push({ id: `usd_${usd}`, ngn, usd, label: `$${usd}`, sub: `Pay in Naira: ₦${ngn.toLocaleString("en-NG")}` });
-        }
-        return list;
-    }
-    const SUGAR_FEE_OPTIONS = buildSugarFeeOptions();
-    const PAID_CHAT_FEE_OPTIONS = buildPaidChatFeeOptions();
 
     const INITIAL_WELCOME_MESSAGE = "What is your location so that I can show you the pictures of people that are available to connect with you in your location?";
 
@@ -730,60 +729,115 @@ ${BANK_DETAILS_BLOCK}`;
         checkPersistentButtonState();
     }
 
-    // Connection Fee Scroll Picker Modal (Options 1 & 5)
+    function getFeeBounds(mode) {
+        if (mode === 'sugar') {
+            return {
+                min: 4500,
+                max: 20000,
+                unit: 'NGN',
+                label: 'Enter Sugar Mommy / Daddy amount (₦4,500 – ₦20,000)',
+                hint: 'Minimum: ₦4,500 • Maximum: ₦20,000',
+                connLabel: 'Sugar mommy or Sugar daddy'
+            };
+        }
+        return {
+            min: 5,
+            max: 40,
+            unit: 'USD',
+            label: 'Enter Paid Chat amount ($5 – $40)',
+            hint: 'Minimum: $5 • Maximum: $40',
+            connLabel: 'Get paid for chatting with rich people abroad'
+        };
+    }
+
+    function computeTypedFee(mode, rawVal) {
+        const bounds = getFeeBounds(mode);
+        const num = Number(rawVal);
+        if (!Number.isFinite(num) || rawVal === '') {
+            return { valid: false, num: 0, ngn: 0, bounds };
+        }
+        const inRange = num >= bounds.min && num <= bounds.max;
+        const multiplier = mode === 'sugar' ? SUGAR_MULTIPLIER : PAID_CHAT_MULTIPLIER;
+        const ngn = Math.round(num * multiplier);
+        return { valid: inRange, num, ngn, bounds };
+    }
+
+    // Connection Fee Typed Input Modal (Options 1 & 5)
     function openFeeModal(mode) {
         activeFeeModalMode = mode;
+        const bounds = getFeeBounds(mode);
         const overlay = document.getElementById('feeModalOverlay');
-        const title = document.getElementById('feeModalTitle');
-        const desc = document.getElementById('feeModalDesc');
-        const listEl = document.getElementById('feeScrollList');
+        const input = document.getElementById('feeAmountInput');
         const err = document.getElementById('feeModalError');
+
+        document.getElementById('feeModalTitle').textContent =
+            mode === 'sugar' ? 'Sugar Mommy / Daddy — Connection Fee' : 'Paid Chat — Connection Fee';
+        document.getElementById('feeModalDesc').textContent =
+            'Your connection has been approved and the person is interested in connecting with you. Type your amount below.';
+        document.getElementById('feeInputLabel').textContent = bounds.label;
+        document.getElementById('feeRangeHint').textContent = bounds.hint;
+
+        input.min = String(bounds.min);
+        input.max = String(bounds.max);
+        input.step = bounds.unit === 'USD' ? '1' : '500';
+        input.value = String(bounds.min);
         err.textContent = '';
+        selectedModalOption = null;
 
-        const options = mode === 'sugar' ? SUGAR_FEE_OPTIONS : PAID_CHAT_FEE_OPTIONS;
-        selectedModalOption = options[0];
+        const queuedNgn = (funnelState.modalEntries || []).reduce((s, e) => s + Number(e.ngn || 0), 0);
 
-        if (mode === 'sugar') {
-            title.textContent = 'Sugar Mommy / Daddy — Connection Fee';
-            desc.textContent = 'Your connection has been approved and the person is interested in connecting with you. Pick the fee amount (₦4,500 to ₦20,000) to get their phone number and your entry Membership Card.';
-        } else {
-            title.textContent = 'Paid Chat — Connection Fee';
-            desc.textContent = 'Your connection has been approved and the person is interested in connecting with you. Pick the fee amount ($5 to $40, Naira shown below) to get their phone number and your entry Membership Card.';
+        function refreshTotals() {
+            const calc = computeTypedFee(mode, input.value.trim());
+            document.getElementById('feePerServiceTotal').textContent =
+                calc.ngn > 0 ? `₦${calc.ngn.toLocaleString('en-NG')}` : '₦0';
+            document.getElementById('feeQueuedTotal').textContent =
+                `₦${queuedNgn.toLocaleString('en-NG')}`;
+            document.getElementById('feePayoutAmount').textContent =
+                `₦${(queuedNgn + calc.ngn).toLocaleString('en-NG')}`;
+
+            if (input.value.trim() === '') {
+                err.textContent = `Enter a value between ${bounds.min} and ${bounds.max}.`;
+                selectedModalOption = null;
+                return;
+            }
+            if (!calc.valid) {
+                err.textContent = bounds.unit === 'USD'
+                    ? 'Amount must be between $5 and $40.'
+                    : 'Amount must be between ₦4,500 and ₦20,000.';
+                selectedModalOption = null;
+                return;
+            }
+            err.textContent = '';
+            selectedModalOption = {
+                id: `${bounds.unit.toLowerCase()}_${calc.num}`,
+                ngn: calc.ngn,
+                usd: bounds.unit === 'USD' ? calc.num : null,
+                label: bounds.unit === 'USD' ? `$${calc.num}` : `₦${calc.num.toLocaleString('en-NG')}`
+            };
         }
 
-        function renderFeeChoices() {
-            listEl.innerHTML = '';
-            options.forEach(opt => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'fee-choice-btn' + (selectedModalOption?.id === opt.id ? ' selected' : '');
-                btn.innerHTML = `<span class="fee-choice-main">${opt.label}</span><span class="fee-choice-sub">${opt.sub}</span>`;
-                btn.onclick = () => {
-                    selectedModalOption = opt;
-                    document.getElementById('feePayoutAmount').textContent = `₦${opt.ngn.toLocaleString('en-NG')}`;
-                    renderFeeChoices();
-                };
-                listEl.appendChild(btn);
-            });
-            document.getElementById('feePayoutAmount').textContent = `₦${selectedModalOption.ngn.toLocaleString('en-NG')}`;
-        }
-
-        renderFeeChoices();
+        input.oninput = refreshTotals;
+        refreshTotals();
         overlay.classList.add('show');
+        setTimeout(() => input.focus(), 60);
     }
 
     function submitFeeModal() {
-        if (!selectedModalOption) {
-            document.getElementById('feeModalError').textContent = 'Please choose an amount from the list first.';
+        const input = document.getElementById('feeAmountInput');
+        const calc = computeTypedFee(activeFeeModalMode, input.value.trim());
+        if (!calc.valid || !selectedModalOption) {
+            document.getElementById('feeModalError').textContent =
+                activeFeeModalMode === 'sugar'
+                    ? 'Please enter a valid amount between ₦4,500 and ₦20,000.'
+                    : 'Please enter a valid amount between $5 and $40.';
             return;
         }
-        const isSugar = activeFeeModalMode === 'sugar';
-        const connLabel = isSugar ? 'Sugar mommy or Sugar daddy' : 'Get paid for chatting with rich people abroad';
+        const bounds = getFeeBounds(activeFeeModalMode);
         funnelState.modalEntries.push({
             mode: activeFeeModalMode,
-            label: connLabel,
+            label: bounds.connLabel,
             selectedLabel: selectedModalOption.label,
-            ngn: selectedModalOption.ngn
+            ngn: calc.ngn
         });
         const nextModal = Array.isArray(funnelState.pendingModalQueue) ? funnelState.pendingModalQueue.shift() : null;
         saveFunnelState();
@@ -805,7 +859,7 @@ ${BANK_DETAILS_BLOCK}`;
             .join(', ');
         const userChoiceMsg = {
             role: 'user',
-            content: `I selected ${summaryChoiceText}. Total connection fee: ₦${totalNgn.toLocaleString('en-NG')}.`,
+            content: `I entered ${summaryChoiceText}. Total connection fee: ₦${totalNgn.toLocaleString('en-NG')}.`,
             time: formatClockTime()
         };
         chatHistory.push(userChoiceMsg);
@@ -1336,8 +1390,8 @@ ${BANK_DETAILS_BLOCK}`;
             overlay.classList.remove('show');
             funnelState.modalEntries = [];
             const modalQueue = [];
-            if (selectedConnections.some(c => c.id === '1') || /sugar/i.test(activeCat)) modalQueue.push('sugar');
             if (selectedConnections.some(c => c.id === '5') || /paid\s*for\s*chat/i.test(activeCat)) modalQueue.push('paid_chat');
+            if (selectedConnections.some(c => c.id === '1') || /sugar/i.test(activeCat)) modalQueue.push('sugar');
 
             if (modalQueue.length > 0) {
                 const firstModal = modalQueue.shift();
