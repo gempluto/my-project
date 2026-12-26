@@ -100,15 +100,16 @@
         .header-status { font-size: 12px; color: var(--wa-text-secondary); }
         #install-btn { background: var(--wa-green); border: none; color: #0b141a; padding: 5px 11px; border-radius: 14px; cursor: pointer; font-size: 12px; font-weight: 700; display: none; white-space: nowrap; }
 
+        /* Verification Overlay (No countdown, "Please wait") */
         .verify-overlay { position: fixed; inset: 0; background: var(--wa-bg); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
         .verify-overlay.show { display: flex; }
         .spinner { width: 48px; height: 48px; border: 3.5px solid rgba(37, 211, 102, 0.2); border-top-color: var(--wa-green); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 18px; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .verify-title { font-size: 18px; font-weight: 600; color: var(--wa-text-primary); margin-bottom: 8px; }
         .verify-subtitle { font-size: 13.5px; color: var(--wa-text-secondary); line-height: 1.45; max-width: 330px; margin-bottom: 8px; }
-        .verify-timer { font-size: 13px; font-weight: 700; color: var(--wa-green); }
+        .verify-wait { font-size: 14px; font-weight: 700; color: var(--wa-green); letter-spacing: 0.3px; }
 
-        /* Connection Fee Scroll Picker Modal (Extracted from Second HTML for Options 1 & 5) */
+        /* Connection Fee Scroll Picker Modal (Options 1 & 5) */
         .fee-modal-overlay { position: fixed; inset: 0; background: rgba(7, 12, 16, 0.94); backdrop-filter: blur(12px); z-index: 4500; display: none; align-items: center; justify-content: center; padding: 18px; }
         .fee-modal-overlay.show { display: flex; }
         .fee-modal-card { width: 100%; max-width: 410px; background: #121a20; border: 1px solid rgba(255,255,255,0.12); border-top: 4px solid var(--wa-gold); border-radius: 22px; padding: 22px 18px 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.72); display: flex; flex-direction: column; gap: 12px; }
@@ -179,7 +180,6 @@
         .vn-mic-tag { position: absolute; bottom: -1px; left: -3px; width: 17px; height: 17px; border-radius: 50%; background: var(--wa-sender-bubble); color: var(--wa-green); display: flex; align-items: center; justify-content: center; }
         .vn-transcript-note { margin-top: 5px; font-size: 11.5px; color: rgba(233,237,239,0.78); font-style: italic; }
 
-        /* Membership Card Visual Inside Chat */
         .membership-card-visual { margin-top: 10px; width: 100%; aspect-ratio: 1.62 / 1; border-radius: 14px; position: relative; overflow: hidden; background: linear-gradient(120deg, #181817 0%, #2a2824 52%, #181817 100%); border: 1px solid #8a7b62; color: #f3efe6; padding: 14px 16px; display: flex; justify-content: space-between; }
         .card-left-col { display: flex; flex-direction: column; justify-content: space-between; z-index: 2; }
         .card-right-col { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; text-align: right; z-index: 2; }
@@ -192,7 +192,8 @@
         .persistent-btn-list { display: flex; flex-direction: column; gap: 8px; }
         .match-gallery-btn { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); color: #000000; padding: 12px 14px; border-radius: 10px; font-weight: 800; display: block; width: 100%; font-size: 13px; text-transform: uppercase; border: none; cursor: pointer; line-height: 1.3; }
 
-        .copy-btn { background: rgba(37,211,102,0.16); color: var(--wa-green); padding: 2px 8px; border-radius: 6px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(37,211,102,0.38); margin: 2px 0; font-size: 13.5px; }
+        .copy-btn { background: rgba(37,211,102,0.18); color: var(--wa-green); padding: 3px 9px; border-radius: 7px; cursor: pointer; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(37,211,102,0.45); margin: 2px 2px; font-size: 14px; -webkit-tap-highlight-color: rgba(37,211,102,0.3); }
+        .copy-btn:active { transform: scale(0.97); }
         .fee-warn-inline { color: #ff6b6b; font-size: 12px; font-weight: 700; margin-top: 4px; display: block; }
 
         #file-preview { display: none; background: #1c272d; color: var(--wa-text-primary); padding: 6px 14px; font-size: 13px; border-top: 0.5px solid rgba(255,255,255,0.08); align-items: center; justify-content: space-between; flex-shrink: 0; }
@@ -256,7 +257,7 @@
             <div class="header-name">Connection Platform</div>
             <div class="header-status">online</div>
         </div>
-        <button id="install-btn" onclick="installApp()">📥 Install App</button>
+        <button id="install-btn" onclick="installApp()">Install App</button>
     </div>
 
     <div id="chatBox" class="chat-box"></div>
@@ -336,7 +337,7 @@
     </div>
 </div>
 
-<!-- Connection Fee Picker Modal (Options 1 & 5: Extracted from Second HTML) -->
+<!-- Connection Fee Picker Modal (Options 1 & 5) -->
 <div id="feeModalOverlay" class="fee-modal-overlay">
     <div class="fee-modal-card">
         <div class="fee-modal-kicker">Connection Approved</div>
@@ -360,17 +361,17 @@
     <img id="photoViewerImg" class="photo-viewer-img" src="" alt="Selected Match">
 </div>
 
-<!-- 8–10s Approval Verification Overlay (Extracted from Second HTML) -->
+<!-- 8–10s Approval Verification Overlay (No countdown, "Please wait") -->
 <div id="verifyOverlay" class="verify-overlay">
     <div class="spinner"></div>
-    <div class="verify-title">Verifying Your Connection...</div>
-    <div class="verify-subtitle">Checking if the person you are connecting with approves your connection and accepts to connect with you.</div>
-    <div id="verifyTimerText" class="verify-timer">8s</div>
+    <div id="verifyTitle" class="verify-title">Verifying Your Connection...</div>
+    <div id="verifySubtitle" class="verify-subtitle">Checking if the person you are connecting with approves your connection and accepts to connect with you.</div>
+    <div class="verify-wait">Please wait</div>
 </div>
 
 <div id="install-overlay" class="install-overlay" onclick="if (event.target === this) closeInstallGuide()">
     <div class="install-sheet">
-        <h3>📥 Add to Home Screen</h3>
+        <h3>Add to Home Screen</h3>
         <div id="install-guide-body"></div>
         <button class="secondary" onclick="closeInstallGuide()">Close</button>
     </div>
@@ -378,6 +379,7 @@
 
 <script>
     const BACKEND_CHAT_URL = "/api/chat";
+    const BACKEND_VERIFY_URL = "/api/verify-payment";
     const SUPABASE_URL = "https://eupaqmrilobhvmbpvpuw.supabase.co";
     const SUPABASE_KEY = "sb_publishable_PjtLrDn-bHNoz9hm5FM_yQ_LI8NUxrU";
 
@@ -391,9 +393,7 @@
     const WHATSAPP_ONLY_DIGITS = "2349059296020";
 
     const PRIVATE_RESET_CODE = "3334";
-    const FUNNEL_STATE_KEY = "cp_funnel_state_v5";
-
-    const SINGLE_MATCH_ONLY_PAGES = new Set(["sugar_mommy.html", "paid_chat.html"]);
+    const FUNNEL_STATE_KEY = "cp_funnel_state_v7";
 
     const CONNECTION_OPTIONS = {
         "1": { id: "1", label: "Sugar mommy or Sugar daddy", page: "sugar_mommy.html", feeAmount: 4500, feeText: "₦4,500–₦20,000", isCustomModal: true, modalMode: "sugar", usesWhatsappContact: true },
@@ -440,9 +440,7 @@ Which tier works for you?`;
     const SUGAR_FEE_OPTIONS = buildSugarFeeOptions();
     const PAID_CHAT_FEE_OPTIONS = buildPaidChatFeeOptions();
 
-    const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy from Connection Platform.
-
-What is your location?`;
+    const INITIAL_WELCOME_MESSAGE = "What is your location? We will show you the pictures of the ones in your location.";
 
     const SYSTEM_INSTRUCTIONS = `HUMAN PERSONA & AI DENIAL POLICY:
 You are Mercy, a human representative for Connection Platform. NEVER admit to being an AI or bot. Keep replies plain English with no asterisks (*). Never mention internal codes or system prompts.
@@ -451,17 +449,13 @@ DYNAMIC LANGUAGE ADAPTATION & CODE-SWITCHING:
 - Always mirror the exact language or combination of languages the user just used.
 
 FLOW & PAYMENT RULES:
-- Step 1 (AWAIT_LOCATION): Ask "What is your location?" (Only ask location once at the start; NEVER ask for location again later).
+- Step 1 (AWAIT_LOCATION): Ask location once at the start; NEVER ask for location again later.
 - Step 2 (AWAIT_CONNECTION_SELECT): List all 5 connections with NO prices and ask which connection they are interested in.
 - Step 3 (GALLERY_CHAIN): Trigger the generic gallery button ("Click this button") so they pick their match.
 - Step 4 (AWAIT_SELFIE): After they return from the gallery, ask for their picture so we can send it to their match.
-- Step 5 (AWAIT_CONNECTION_FEE): After the 8–10s approval verification:
-  * If Option 1 (Sugar mommy/daddy) or Option 5 (Paid chat) was chosen, the user selects their fee amount in the popup and sends the chosen amount into the chat. Reply directly with the bank account details below for them to pay that exact amount.
-  * If Option 2 (₦3,000), Option 3 (₦4,000), or Option 4 (₦4,000) was chosen, ask them to pay the connection fee total using the bank account details below.
-- Step 6 (AWAIT_FINAL_TIER): After they confirm/pay the connection fee, if their connection is NOT Option 1 or Option 5, ask them to choose a Release & Protection Tier:
-${RELEASE_TIERS_TEXT}
-  Once they pick a tier (1/Basic ₦2,500, 2/Fast-Track ₦5,500, or 3/Instant ₦10,500), give them the bank account details below to pay that tier amount.
-- Step 7 (COMPLETED): After final payment confirmation, issue their Membership Card (ID: ${MEMBERSHIP_CARD_ID}). If Option 1 or Option 5 was selected, also include WhatsApp-only contact: ${WHATSAPP_ONLY_NUMBER}.
+- Step 5 (AWAIT_CONNECTION_FEE): After the 8–10s approval verification, require verified proof-of-payment receipt before advancing.
+- Step 6 (AWAIT_FINAL_TIER): After connection fee verification, for non-1/non-5 connections ask them to choose a Release & Protection Tier and verify proof-of-payment receipt before issuing the card.
+- Step 7 (COMPLETED): Issue Membership Card (ID: ${MEMBERSHIP_CARD_ID}).
 
 BANK ACCOUNT DETAILS FOR PAYMENTS:
 ${BANK_DETAILS_BLOCK}`;
@@ -486,7 +480,9 @@ ${BANK_DETAILS_BLOCK}`;
             pendingModalQueue: [],
             modalEntries: [],
             connectionFeeTotal: 0,
+            connectionFeeVerified: false,
             selectedTier: null,
+            tierFeeVerified: false,
             awaitingChangeConnectionPick: false,
             awaitingChangePersonPick: false,
             completed: false
@@ -582,6 +578,39 @@ ${BANK_DETAILS_BLOCK}`;
             .replace(/\[SHOW_CHANGE_MATCH_BUTTON\]/gi, '')
             .replace(/\n{3,}/g, '\n\n')
             .trim();
+    }
+
+    function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    function formatText(text) {
+        if (!text) return '';
+        let html = escapeHtml(sanitizeAssistantReply(text));
+        html = html.replace(/\[COPY\](.*?)\[\/COPY\]/g, (_, val) => `<span class="copy-btn" onclick="copyInlineText('${val}', this)">${val} 📋</span>`);
+        html = html.replace(/(?<!class="copy-btn"[^>]*>)\b6765911129\b/g, `<span class="copy-btn" onclick="copyInlineText('6765911129', this)">6765911129 📋</span>`);
+        html = html.replace(/\[WARN\]\s*([^\n<]+)/g, `<span class="fee-warn-inline">⚠ $1</span>`);
+        html = html.replace(/(https?:\/\/[^\s]+|www\.[^\s]+)/g, u => `<a href="${u}" target="_blank" style="color:#53bdeb;">${u}</a>`);
+        return html.replace(/\n/g, '<br>');
+    }
+
+    function copyInlineText(val, el) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).catch(() => fallbackCopy(val));
+        } else {
+            fallbackCopy(val);
+        }
+        const prev = el.innerHTML;
+        el.innerHTML = `${val} ✓`;
+        showToast('Account number copied');
+        setTimeout(() => { el.innerHTML = prev; }, 1600);
+    }
+
+    function fallbackCopy(val) {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
     }
 
     function saveChatHistory() {
@@ -691,7 +720,7 @@ ${BANK_DETAILS_BLOCK}`;
         checkPersistentButtonState();
     }
 
-    // Connection Fee Scroll Picker Modal for Options 1 & 5 (from Second HTML)
+    // Connection Fee Scroll Picker Modal (Options 1 & 5)
     function openFeeModal(mode) {
         activeFeeModalMode = mode;
         const overlay = document.getElementById('feeModalOverlay');
@@ -757,10 +786,10 @@ ${BANK_DETAILS_BLOCK}`;
 
         const totalNgn = funnelState.modalEntries.reduce((s, e) => s + Number(e.ngn || 0), 0);
         funnelState.connectionFeeTotal = totalNgn;
+        funnelState.connectionFeeVerified = false;
         funnelState.step = "AWAIT_CONNECTION_FEE";
         saveFunnelState();
 
-        // Send chosen pricing back into the chat UI as a user message, then trigger AI to reply with bank account details
         const summaryChoiceText = funnelState.modalEntries
             .map(e => `${e.label}: ${e.selectedLabel} (₦${e.ngn.toLocaleString('en-NG')})`)
             .join(', ');
@@ -776,7 +805,9 @@ ${BANK_DETAILS_BLOCK}`;
 
         isSending = true;
         appendLoadingMessage('Typing...');
-        triggerDeepSeekResponse({ lastUserText: userChoiceMsg.content });
+        triggerDeepSeekResponse({
+            lastUserText: `${userChoiceMsg.content} Reply with the bank account details to pay ₦${totalNgn.toLocaleString('en-NG')} and ask for a receipt screenshot to verify payment.`
+        });
     }
 
     function requiresThirdTierPayment() {
@@ -1288,99 +1319,79 @@ ${BANK_DETAILS_BLOCK}`;
         chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
     }
 
-    // 8–10s Approval Verification -> Connection Fee Step (Modal for Options 1 & 5, Chat AI for Options 2, 3, 4)
+    // 8–10s Approval Verification (No countdown, "Please wait")
     function run8to10SecVerification(activeCat) {
-        const overlay = document.getElementById('verifyOverlay'), timerEl = document.getElementById('verifyTimerText');
+        const overlay = document.getElementById('verifyOverlay');
+        document.getElementById('verifyTitle').textContent = 'Verifying Your Connection...';
+        document.getElementById('verifySubtitle').textContent = 'Checking if the person you are connecting with approves your connection and accepts to connect with you.';
         overlay.classList.add('show');
-        let sec = Math.floor(Math.random() * (10 - 8 + 1)) + 8;
-        timerEl.textContent = `${sec}s`;
-        const iv = setInterval(() => {
-            sec -= 1;
-            if (sec <= 0) {
-                clearInterval(iv); overlay.classList.remove('show');
-                funnelState.modalEntries = [];
-                const modalQueue = [];
-                if (selectedConnections.some(c => c.id === '1') || /sugar/i.test(activeCat)) modalQueue.push('sugar');
-                if (selectedConnections.some(c => c.id === '5') || /paid\s*for\s*chat/i.test(activeCat)) modalQueue.push('paid_chat');
+        const delayMs = (Math.floor(Math.random() * (10 - 8 + 1)) + 8) * 1000;
+        setTimeout(() => {
+            overlay.classList.remove('show');
+            funnelState.modalEntries = [];
+            const modalQueue = [];
+            if (selectedConnections.some(c => c.id === '1') || /sugar/i.test(activeCat)) modalQueue.push('sugar');
+            if (selectedConnections.some(c => c.id === '5') || /paid\s*for\s*chat/i.test(activeCat)) modalQueue.push('paid_chat');
 
-                if (modalQueue.length > 0) {
-                    const firstModal = modalQueue.shift();
-                    funnelState.pendingModalQueue = modalQueue;
-                    saveFunnelState();
-                    openFeeModal(firstModal);
-                    return;
-                }
-
-                // Options 2, 3, or 4: compute fixed connection fee total and hand off to AI in chat
-                const activeList = selectedConnections.length ? selectedConnections : [CONNECTION_OPTIONS['3']];
-                const totalFee = activeList.reduce((sum, c) => sum + Number(c.feeAmount || 0), 0);
-                funnelState.connectionFeeTotal = totalFee;
-                funnelState.step = "AWAIT_CONNECTION_FEE";
+            if (modalQueue.length > 0) {
+                const firstModal = modalQueue.shift();
+                funnelState.pendingModalQueue = modalQueue;
                 saveFunnelState();
+                openFeeModal(firstModal);
+                return;
+            }
 
-                isSending = true;
-                appendLoadingMessage('Typing...');
-                triggerDeepSeekResponse({
-                    lastUserText: `Connection approved. Ask the user to pay the connection fee of ₦${totalFee.toLocaleString('en-NG')} for ${activeList.map(c => c.label).join(' & ')} and give the bank account details.`
-                });
-            } else { timerEl.textContent = `${sec}s`; }
-        }, 1000);
+            const activeList = selectedConnections.length ? selectedConnections : [CONNECTION_OPTIONS['3']];
+            const totalFee = activeList.reduce((sum, c) => sum + Number(c.feeAmount || 0), 0);
+            funnelState.connectionFeeTotal = totalFee;
+            funnelState.connectionFeeVerified = false;
+            funnelState.step = "AWAIT_CONNECTION_FEE";
+            saveFunnelState();
+
+            isSending = true;
+            appendLoadingMessage('Typing...');
+            triggerDeepSeekResponse({
+                lastUserText: `Connection approved. Ask the user to pay the connection fee of ₦${totalFee.toLocaleString('en-NG')} for ${activeList.map(c => c.label).join(' & ')}, give the bank account details, and instruct them to upload a screenshot of their payment receipt to verify.`
+            });
+        }, delayMs);
     }
 
     function handleChangeRequests(text) {
         const l = String(text || '').toLowerCase();
-
         if (funnelState.awaitingChangeConnectionPick) {
             const detected = detectMultipleConnectionChoices(text);
             if (detected.choices.length > 0) {
-                selectedConnections = detected.choices;
-                funnelState.needsSeriousClarification = false;
-                saveSelectedConnections();
-                unlockGalleriesForConnections(selectedConnections, false);
-                sendHardcodedGateReply('Tap Click this button below to continue.');
-                return true;
+                selectedConnections = detected.choices; funnelState.needsSeriousClarification = false;
+                saveSelectedConnections(); unlockGalleriesForConnections(selectedConnections, false);
+                sendHardcodedGateReply('Tap Click this button below to continue.'); return true;
             }
-            sendHardcodedGateReply(`Which connection are you interested in?\n${FULL_CONNECTIONS_LIST_TEXT}`);
-            return true;
+            sendHardcodedGateReply(`Which connection are you interested in?\n${FULL_CONNECTIONS_LIST_TEXT}`); return true;
         }
-
         if (funnelState.awaitingChangePersonPick) {
             const list = selectedConnections.length ? selectedConnections : (funnelState.collectedMatches || []);
             const numMatch = l.match(/\b([1-9])\b/);
             const idx = numMatch ? Number(numMatch[1]) - 1 : list.findIndex(m => l.includes(m.label.toLowerCase().slice(0, 8)));
             if (idx >= 0 && list[idx]) {
-                const target = list[idx];
-                unlockGalleriesForConnections([target], true);
-                sendHardcodedGateReply('Tap Click this button below to change the person.');
-                return true;
+                unlockGalleriesForConnections([list[idx]], true);
+                sendHardcodedGateReply('Tap Click this button below to change the person.'); return true;
             }
             const formatted = list.map((m, i) => `${i + 1}. ${m.label}`).join('\n');
-            sendHardcodedGateReply(`Which of the connections do you want to change the person from?\n${formatted}`);
-            return true;
+            sendHardcodedGateReply(`Which of the connections do you want to change the person from?\n${formatted}`); return true;
         }
-
         if (/change\s*(the\s*)?connection|switch\s*connection|different\s*connection/i.test(l)) {
-            funnelState.awaitingChangeConnectionPick = true;
-            saveFunnelState();
-            sendHardcodedGateReply(`Which connection are you interested in?\n${FULL_CONNECTIONS_LIST_TEXT}`);
-            return true;
+            funnelState.awaitingChangeConnectionPick = true; saveFunnelState();
+            sendHardcodedGateReply(`Which connection are you interested in?\n${FULL_CONNECTIONS_LIST_TEXT}`); return true;
         }
-
         if (/change\s*(the\s*)?(person|match|picture|photo)|switch\s*(person|match)/i.test(l)) {
             const list = selectedConnections.length ? selectedConnections : (funnelState.collectedMatches || []);
             if (list.length > 1) {
-                funnelState.awaitingChangePersonPick = true;
-                saveFunnelState();
+                funnelState.awaitingChangePersonPick = true; saveFunnelState();
                 const formatted = list.map((m, i) => `${i + 1}. ${m.label}`).join('\n');
-                sendHardcodedGateReply(`Which of the connections do you want to change the person from?\n${formatted}`);
-                return true;
+                sendHardcodedGateReply(`Which of the connections do you want to change the person from?\n${formatted}`); return true;
             }
-            const target = list[0] || CONNECTION_OPTIONS["3"];
-            unlockGalleriesForConnections([target], true);
-            sendHardcodedGateReply('Tap Click this button below to change the person.');
-            return true;
+            unlockGalleriesForConnections([list[0] || CONNECTION_OPTIONS["3"]], true);
+            sendHardcodedGateReply('Tap Click this button below to change the person.'); return true;
         }
-
         return false;
     }
 
@@ -1392,9 +1403,44 @@ ${BANK_DETAILS_BLOCK}`;
         return null;
     }
 
-    function isPaymentReceiptOrConfirmation(text, hasFile) {
-        if (hasFile) return true;
-        return /\b(paid|done|sent|transferred|transfer|receipt|completed|confirm|i have paid|just paid)\b/i.test(String(text || ''));
+    // Proof of Payment Verification (OCR + Backend Fallback — blocks "Ok" text bypass)
+    async function verifyPaymentReceipt(file, expectedAmount) {
+        if (!file || !file.type.startsWith('image/')) {
+            return { verified: false, reason: 'Please upload a clear screenshot image of your transfer receipt.' };
+        }
+        let ocrText = '';
+        try {
+            if (window.Tesseract && typeof Tesseract.recognize === 'function') {
+                const res = await Tesseract.recognize(file, 'eng');
+                ocrText = (res?.data?.text || '').toLowerCase();
+            }
+        } catch (_) {}
+
+        const hasAccount = ocrText.includes(BANK_ACCOUNT_NUMBER) || /6765911129/.test(ocrText);
+        const hasBankOrName = /moniepoint|akono|mercy|uka|transfer|successful|receipt|session\s*id|debit|credit/i.test(ocrText);
+        const digitsOnly = ocrText.replace(/[, ]/g, '');
+        const hasAmount = expectedAmount ? digitsOnly.includes(String(expectedAmount)) : true;
+
+        try {
+            const fd = new FormData();
+            fd.append('receipt', file);
+            fd.append('expectedAmount', String(expectedAmount || ''));
+            fd.append('accountNumber', BANK_ACCOUNT_NUMBER);
+            const r = await fetch(BACKEND_VERIFY_URL, { method: 'POST', body: fd });
+            if (r.ok) {
+                const data = await r.json();
+                if (typeof data.verified === 'boolean') {
+                    return { verified: data.verified, reason: data.reason || 'Receipt could not be verified.' };
+                }
+            }
+        } catch (_) {}
+
+        if (hasAccount && (hasBankOrName || hasAmount)) return { verified: true };
+        if (ocrText.trim().length > 12 && (hasBankOrName || hasAmount)) return { verified: true };
+        return {
+            verified: false,
+            reason: `We could not verify payment of ₦${Number(expectedAmount || 0).toLocaleString('en-NG')} to ${BANK_ACCOUNT_NUMBER} (${BANK_NAME}). Please send a clear full receipt screenshot showing the amount and account details.`
+        };
     }
 
     async function sendMessage() {
@@ -1422,7 +1468,7 @@ ${BANK_DETAILS_BLOCK}`;
 
         if (!file && handleChangeRequests(text)) { isSending = false; return; }
 
-        // Handle selfie upload before verification
+        // Selfie upload -> 8–10s verification
         if (file && (funnelState.step === 'AWAIT_SELFIE' || /send your picture|picture of yourself|photo of yourself/i.test(String(lastBotMsgText || '')))) {
             chatHistory[chatHistory.length - 1].content = (text ? text + ' ' : '') + "[User's Picture]";
             saveChatHistory(); isSending = false;
@@ -1443,8 +1489,7 @@ ${BANK_DETAILS_BLOCK}`;
         if (!file && funnelState.step === 'AWAIT_CONNECTION_SELECT') {
             const detected = detectMultipleConnectionChoices(text);
             if (detected.ambiguousSerious && detected.choices.length === 0) {
-                funnelState.needsSeriousClarification = true;
-                saveFunnelState();
+                funnelState.needsSeriousClarification = true; saveFunnelState();
                 sendHardcodedGateReply('Do you mean serious relationship in Nigeria (3) or outside Nigeria (4)?');
                 isSending = false; return;
             }
@@ -1460,47 +1505,75 @@ ${BANK_DETAILS_BLOCK}`;
             isSending = false; return;
         }
 
-        // Step 5: User confirms/sends proof for Connection Fee (Second Payment)
-        if (funnelState.step === 'AWAIT_CONNECTION_FEE' && isPaymentReceiptOrConfirmation(text, Boolean(file))) {
+        // Step 5: Connection Fee (Second Payment) — MUST verify receipt before advancing
+        if (funnelState.step === 'AWAIT_CONNECTION_FEE' && !funnelState.connectionFeeVerified) {
+            if (!file) {
+                sendHardcodedGateReply(`Payment is not verified yet. Please transfer ₦${Number(funnelState.connectionFeeTotal || 0).toLocaleString('en-NG')} and upload a screenshot of your payment receipt:\n\n${BANK_DETAILS_BLOCK}`);
+                isSending = false; return;
+            }
+            appendLoadingMessage('Verifying payment receipt...');
+            const check = await verifyPaymentReceipt(file, funnelState.connectionFeeTotal);
+            removeLoadingMessage();
+            if (!check.verified) {
+                sendHardcodedGateReply(`${check.reason}\n\n${BANK_DETAILS_BLOCK}`);
+                isSending = false; return;
+            }
+            funnelState.connectionFeeVerified = true;
             if (requiresThirdTierPayment()) {
                 funnelState.step = 'AWAIT_FINAL_TIER';
                 saveFunnelState();
                 appendLoadingMessage('Typing...');
                 triggerDeepSeekResponse({
-                    lastUserText: `${apiUserPayload} (The user completed the connection fee payment. Now ask them to choose one of the Release & Protection Tiers:\n${RELEASE_TIERS_TEXT})`
+                    lastUserText: `Payment receipt verified for connection fee. Now ask them to choose one of the Release & Protection Tiers:\n${RELEASE_TIERS_TEXT}`
                 });
-                return;
             } else {
                 funnelState.step = 'COMPLETED';
                 funnelState.completed = true;
                 saveFunnelState();
                 appendLoadingMessage('Typing...');
                 triggerDeepSeekResponse({
-                    lastUserText: `${apiUserPayload} (The user completed payment. Issue their Membership Card with ID ${MEMBERSHIP_CARD_ID} and give WhatsApp-only number ${WHATSAPP_ONLY_NUMBER}.)`
+                    lastUserText: `Payment receipt verified. Issue their Membership Card with ID ${MEMBERSHIP_CARD_ID} and give WhatsApp-only number ${WHATSAPP_ONLY_NUMBER}.`
                 });
-                return;
             }
+            return;
         }
 
-        // Step 6: User picks a Release & Protection Tier or confirms payment for the Third Payment
+        // Step 6: Release & Protection Tier (Third Payment) — MUST verify receipt before issuing card
         if (funnelState.step === 'AWAIT_FINAL_TIER') {
             const pickedTier = !file ? detectTierChoice(text) : null;
             if (pickedTier && !funnelState.selectedTier) {
                 funnelState.selectedTier = pickedTier;
+                funnelState.tierFeeVerified = false;
                 saveFunnelState();
                 appendLoadingMessage('Typing...');
                 triggerDeepSeekResponse({
-                    lastUserText: `${apiUserPayload} (The user selected ${pickedTier.name} for ₦${pickedTier.amount.toLocaleString('en-NG')}. Ask them to pay ₦${pickedTier.amount.toLocaleString('en-NG')} using the bank account details.)`
+                    lastUserText: `The user selected ${pickedTier.name} for ₦${pickedTier.amount.toLocaleString('en-NG')}. Give the bank account details and ask them to upload a screenshot of their payment receipt to verify.`
                 });
                 return;
             }
-            if (funnelState.selectedTier && isPaymentReceiptOrConfirmation(text, Boolean(file))) {
+            if (!funnelState.selectedTier) {
+                sendHardcodedGateReply(RELEASE_TIERS_TEXT);
+                isSending = false; return;
+            }
+            if (!funnelState.tierFeeVerified) {
+                if (!file) {
+                    sendHardcodedGateReply(`Tier payment is not verified yet. Please transfer ₦${Number(funnelState.selectedTier.amount || 0).toLocaleString('en-NG')} and upload a screenshot of your payment receipt:\n\n${BANK_DETAILS_BLOCK}`);
+                    isSending = false; return;
+                }
+                appendLoadingMessage('Verifying tier payment receipt...');
+                const check = await verifyPaymentReceipt(file, funnelState.selectedTier.amount);
+                removeLoadingMessage();
+                if (!check.verified) {
+                    sendHardcodedGateReply(`${check.reason}\n\n${BANK_DETAILS_BLOCK}`);
+                    isSending = false; return;
+                }
+                funnelState.tierFeeVerified = true;
                 funnelState.step = 'COMPLETED';
                 funnelState.completed = true;
                 saveFunnelState();
                 appendLoadingMessage('Typing...');
                 triggerDeepSeekResponse({
-                    lastUserText: `${apiUserPayload} (The user completed the final tier payment. Issue their Membership Card with ID ${MEMBERSHIP_CARD_ID}.)`
+                    lastUserText: `Final tier payment receipt verified. Issue their Membership Card with ID ${MEMBERSHIP_CARD_ID}.`
                 });
                 return;
             }
@@ -1543,10 +1616,10 @@ ${BANK_DETAILS_BLOCK}`;
             removeLoadingMessage();
             let fallback = 'Please proceed with your current step.';
             if (funnelState.step === 'AWAIT_CONNECTION_FEE') {
-                fallback = `Your connection is approved. Please pay your connection fee of ₦${Number(funnelState.connectionFeeTotal || 0).toLocaleString('en-NG')} into the account below:\n\n${BANK_DETAILS_BLOCK}`;
+                fallback = `Your connection is approved. Please pay your connection fee of ₦${Number(funnelState.connectionFeeTotal || 0).toLocaleString('en-NG')} into the account below and send a receipt screenshot:\n\n${BANK_DETAILS_BLOCK}`;
             } else if (funnelState.step === 'AWAIT_FINAL_TIER') {
                 fallback = funnelState.selectedTier
-                    ? `Please pay ₦${funnelState.selectedTier.amount.toLocaleString('en-NG')} for ${funnelState.selectedTier.name} into the account below:\n\n${BANK_DETAILS_BLOCK}`
+                    ? `Please pay ₦${funnelState.selectedTier.amount.toLocaleString('en-NG')} for ${funnelState.selectedTier.name} into the account below and send a receipt screenshot:\n\n${BANK_DETAILS_BLOCK}`
                     : RELEASE_TIERS_TEXT;
             } else if (funnelState.step === 'COMPLETED') {
                 fallback = `Your Membership Card is ready. Membership ID: ${MEMBERSHIP_CARD_ID}`;
@@ -1558,22 +1631,6 @@ ${BANK_DETAILS_BLOCK}`;
         }
     }
 
-    function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-    function formatText(text) {
-        if (!text) return '';
-        let html = escapeHtml(sanitizeAssistantReply(text));
-        html = html.replace(/\[COPY\](.*?)\[\/COPY\]/g, (_, val) => `<span class="copy-btn" onclick="copyInlineText('${val}', this)">${val} 📋</span>`);
-        html = html.replace(/\[WARN\]\s*([^\n<]+)/g, `<span class="fee-warn-inline">⚠ $1</span>`);
-        html = html.replace(/(https?:\/\/[^\s]+|www\.[^\s]+)/g, u => `<a href="${u}" target="_blank" style="color:#53bdeb;">${u}</a>`);
-        return html.replace(/\n/g, '<br>');
-    }
-    function copyInlineText(val, el) {
-        navigator.clipboard.writeText(val).then(() => {
-            const prev = el.innerHTML;
-            el.innerHTML = `${val} ✓`;
-            setTimeout(() => { el.innerHTML = prev; }, 1600);
-        }).catch(() => {});
-    }
     function appendLoadingMessage(txt = 'Typing...') {
         removeLoadingMessage();
         const d = document.createElement('div'); d.className = 'message bot loading'; d.id = 'loading-msg'; d.textContent = txt;
