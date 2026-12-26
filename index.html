@@ -7,30 +7,52 @@
     <title>Connection Platform</title>
 
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#e8e2d5">
+    <meta name="theme-color" content="#0b141a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Connection Platform">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    <!-- Paystack Inline Checkout -->
-    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Connection Platform">
+    <meta property="og:title" content="Connection Platform">
+    <meta property="og:description" content="Tap to view all available connections and get matched immediately.">
+    <meta property="og:url" content="https://cplat.vercel.app/">
+    <meta property="og:image" content="https://cplat.vercel.app/preview.png">
 
-    <!-- ANTI-CACHE EVERY-CLICK AUTO-TRIGGER SCRIPT -->
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1714110230250778');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1714110230250778&ev=PageView&noscript=1"
+    /></noscript>
+
+    <!-- Client-side OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+
+    <!-- Social In-App Browser Redirect -->
     <script>
         (function() {
             const ua = navigator.userAgent || navigator.vendor || window.opera;
             const isSocialInApp = /FBAN|FBAV|FB_IAB|Instagram|TikTok|LinkedInApp|Twitter|WhatsApp/i.test(ua);
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
             if (isSocialInApp && !isStandalone) {
                 const urlParams = new URLSearchParams(window.location.search);
                 if (!urlParams.has('_r') && !urlParams.has('returned')) {
                     window.location.replace(window.location.pathname + '?_r=' + Date.now());
                     return;
                 }
-
                 const cleanUrl = window.location.host;
                 setTimeout(function() {
                     if (/android/i.test(ua)) {
@@ -43,1104 +65,1364 @@
         })();
     </script>
 
-    <!-- Mobile Config & Zoom Prevention -->
-    <script>
-        if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
-            document.documentElement.classList.add('platform-ios');
-        } else if (/android/i.test(navigator.userAgent)) {
-            document.documentElement.classList.add('platform-android');
-        }
-        document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
-        let lastTouchEnd = 0;
-        document.addEventListener('touchend', function (e) {
-            const now = (new Date()).getTime();
-            if (now - lastTouchEnd <= 300) e.preventDefault();
-            lastTouchEnd = now;
-        }, false);
-    </script>
-
     <style>
+        html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
         :root {
-            --bg-sand: #e8e2d5;
-            --bg-card: #f3efe6;
-            --bg-card-alt: #ddd5c5;
-            --border-sand: #c9c0ae;
-            --ink-dark: #181817;
-            --ink-muted: #57534b;
-            --accent-green: #16a34a;
-            --accent-green-soft: rgba(22, 163, 74, 0.14);
-            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --wa-bg: #0b141a;
+            --wa-header: #161d22;
+            --wa-header-border: rgba(255, 255, 255, 0.07);
+            --wa-sender-bubble: #144d37;
+            --wa-receiver-bubble: #202c33;
+            --wa-text-primary: #e9edef;
+            --wa-text-secondary: #8696a0;
+            --wa-time-sender: rgba(233, 237, 239, 0.68);
+            --wa-time-receiver: rgba(233, 237, 239, 0.55);
+            --wa-green: #25d366;
+            --wa-blue-tick: #53bdeb;
+            --wa-input-bar: #161d22;
+            --wa-input-pill: #242f36;
+            --wa-system-pill: #182229;
+            --wa-system-gold: #ffd279;
+            --wa-gold: #D4AF37;
+            --wa-red: #ff3b30;
+            --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
-        body.platform-ios { --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif; }
-        body.platform-android { --font-family: Roboto, "Segoe UI", sans-serif; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
-        html, body { width: 100%; height: 100%; background: var(--bg-sand); color: var(--ink-dark); overflow: hidden; position: fixed; inset: 0; overscroll-behavior: none; touch-action: pan-y; -webkit-text-size-adjust: 100%; }
-        body { display: flex; justify-content: center; align-items: center; }
-        .app-shell { width: 100%; max-width: 480px; height: 100%; background: var(--bg-sand); display: flex; flex-direction: column; position: fixed; top: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
-        @media (min-width: 500px) { .app-shell { position: relative; top: auto; left: auto; transform: none; height: 94vh; border-radius: 16px; border: 1px solid var(--border-sand); box-shadow: 0 12px 32px rgba(24, 24, 23, 0.14); } }
+        html, body { width: 100%; height: 100%; background: var(--wa-bg); color: var(--wa-text-primary); overflow: hidden; position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; }
+        .chat-container { width: 100%; max-width: 480px; height: 100%; height: 100dvh; background: var(--wa-bg); display: flex; flex-direction: column; position: fixed; top: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
+        @media (min-width: 500px) { .chat-container { position: relative; top: auto; left: auto; transform: none; height: 92vh; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 12px 36px rgba(0,0,0,0.45); } }
 
-        .floating-ai-wrap { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 1200; display: none; align-items: center; gap: 6px; }
-        .floating-ai-wrap.visible { display: inline-flex; }
-        .floating-ai-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(243, 239, 230, 0.96); color: var(--ink-dark); border: 1.5px solid var(--ink-dark); border-radius: 999px; padding: 8px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(24, 24, 23, 0.16); }
-        .floating-ai-btn.speaking { background: var(--ink-dark); color: #f7f4ed; }
-        .floating-ai-btn svg { width: 15px; height: 15px; fill: currentColor; }
+        .chat-header { background: rgba(22, 29, 34, 0.96); backdrop-filter: blur(12px); color: var(--wa-text-primary); padding: calc(8px + env(safe-area-inset-top)) 14px 9px; display: flex; align-items: center; gap: 10px; min-height: 58px; flex-shrink: 0; border-bottom: 0.5px solid var(--wa-header-border); z-index: 20; }
+        .avatar { width: 38px; height: 38px; border-radius: 50%; background: #2a3942; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .header-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .header-name { font-size: 16px; font-weight: 600; color: var(--wa-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .header-status { font-size: 12px; color: var(--wa-text-secondary); }
+        #install-btn { background: var(--wa-green); border: none; color: #0b141a; padding: 5px 11px; border-radius: 14px; cursor: pointer; font-size: 12px; font-weight: 700; display: none; white-space: nowrap; }
 
-        .siri-dock { position: absolute; left: 14px; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 1300; display: none; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
-        .siri-dock.show { display: flex; }
-        .siri-caption-pill { pointer-events: none; max-width: 94%; background: rgba(24, 24, 23, 0.92); color: #f7f4ed; border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 8px 16px; font-size: 13.5px; font-weight: 700; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
-        .siri-circle-btn { pointer-events: auto; position: relative; width: 84px; height: 84px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.85); background: #101010; overflow: hidden; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42); }
-        .siri-circle-glow { position: absolute; inset: -12px; border-radius: 999px; background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ec4899, #f59e0b, #22c55e, #38bdf8); filter: blur(7px); animation: siriSpin 2.6s linear infinite; }
-        .siri-circle-btn.listening .siri-circle-glow { animation: siriSpin 1.3s linear infinite, siriListenZoom 1.1s ease-in-out infinite alternate; }
-        .siri-circle-btn.reading .siri-circle-glow { animation: siriSpin 0.65s linear infinite, siriTalkZoom 0.45s ease-in-out infinite alternate, siriHueShift 2.2s linear infinite; }
-        .siri-circle-core { position: relative; z-index: 2; width: 66px; height: 66px; border-radius: 999px; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.94) 0%, #1d1b26 55%, #0d0d10 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 900; }
-        .siri-circle-btn.reading .siri-circle-core { animation: siriCoreTalk 0.45s ease-in-out infinite alternate; }
-        @keyframes siriSpin { to { transform: rotate(360deg); } }
-        @keyframes siriListenZoom { 0% { transform: scale(0.96); } 100% { transform: scale(1.14); } }
-        @keyframes siriTalkZoom { 0% { transform: scale(0.9); } 100% { transform: scale(1.3); } }
-        @keyframes siriHueShift { 0% { filter: blur(7px) hue-rotate(0deg); } 100% { filter: blur(7px) hue-rotate(360deg); } }
-        @keyframes siriCoreTalk { 0% { transform: scale(0.94); } 100% { transform: scale(1.12); } }
+        .verify-overlay { position: fixed; inset: 0; background: var(--wa-bg); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+        .verify-overlay.show { display: flex; }
+        .spinner { width: 48px; height: 48px; border: 3.5px solid rgba(37, 211, 102, 0.2); border-top-color: var(--wa-green); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 18px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .verify-title { font-size: 18px; font-weight: 600; color: var(--wa-text-primary); margin-bottom: 8px; }
+        .verify-subtitle { font-size: 13.5px; color: var(--wa-text-secondary); line-height: 1.45; max-width: 330px; margin-bottom: 8px; }
+        .verify-timer { font-size: 13px; font-weight: 700; color: var(--wa-green); }
 
-        .stage-screen { flex: 1; min-height: 0; display: none; flex-direction: column; padding: 62px 18px 124px 18px; overflow-y: auto; background: var(--bg-sand); -webkit-overflow-scrolling: touch; }
-        .stage-screen.active { display: flex; }
-        #screenWelcome { padding-top: 20px; }
-        .screen-inner { width: 100%; max-width: 410px; margin: 0 auto; display: flex; flex-direction: column; gap: 13px; }
-        .welcome-inner { margin: auto; text-align: center; gap: 16px; padding: 16px 4px; }
-        .welcome-title { font-size: 30px; font-weight: 800; }
-        .welcome-text { font-size: 16px; color: #2f2c26; line-height: 1.55; }
-        .welcome-sub-note { font-size: 14px; font-weight: 600; color: var(--ink-muted); }
-        .screen-title { text-align: center; font-size: 21px; font-weight: 800; line-height: 1.32; }
-        .screen-subtitle { text-align: center; font-size: 14px; color: var(--ink-muted); line-height: 1.45; }
-        .section-divider { width: 100%; height: 1px; background: var(--border-sand); margin: 2px 0; }
-        .connection-list { display: flex; flex-direction: column; gap: 9px; }
-        .connection-item-btn { width: 100%; background: var(--bg-card); border: 1.5px solid var(--border-sand); border-radius: 12px; padding: 13px 14px; color: var(--ink-dark); display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; }
-        .connection-item-btn.selected { background: var(--accent-green-soft); border-color: var(--accent-green); }
-        .conn-left { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 700; line-height: 1.32; }
-        .conn-check-box { width: 18px; height: 18px; border-radius: 5px; border: 1.8px solid #6b655a; display: inline-block; flex-shrink: 0; }
-        @keyframes heartPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.24); } }
-        .heart-pulse-svg { width: 18px; height: 18px; fill: #e11d48; animation: heartPulse 1s ease infinite; flex-shrink: 0; }
-        .summary-bar { background: var(--bg-card); border: 1px solid var(--border-sand); border-radius: 12px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; }
-        .primary-btn, .top-sex-video-btn { width: 100%; background: var(--ink-dark); color: #f7f4ed; border: 1px solid var(--ink-dark); border-radius: 12px; padding: 15px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
-        .secondary-btn { width: 100%; background: var(--bg-card-alt); color: var(--ink-dark); border: 1px solid var(--border-sand); border-radius: 12px; padding: 14px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
-        .error-text { color: #b91c1c; font-size: 13px; font-weight: 700; min-height: 16px; text-align: center; }
-        .info-panel { background: var(--bg-card); border: 1px solid var(--border-sand); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-        .info-panel-title { font-size: 15px; font-weight: 800; }
-        .info-panel-body { font-size: 13.5px; color: #3f3b34; line-height: 1.5; white-space: pre-line; }
-        .fee-reason-box { background: var(--bg-card-alt); border: 1px solid var(--border-sand); border-radius: 10px; padding: 11px 12px; font-size: 13px; line-height: 1.5; }
-        .kv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; padding: 6px 0; border-bottom: 1px solid var(--border-sand); }
-        .kv-row:last-child { border-bottom: none; }
-        .picked-group-block { background: var(--bg-card); border: 1px solid var(--border-sand); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
-        .picked-group-header { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 800; }
-        .picked-thumbs-row { display: flex; flex-wrap: wrap; gap: 8px; }
-        .picked-thumb-img { width: 66px; height: 66px; border-radius: 8px; object-fit: cover; border: 1.5px solid var(--ink-dark); }
-        .field-box { background: var(--bg-card); border: 1px solid var(--border-sand); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; }
-        .field-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); }
-        .dark-input { width: 100%; background: transparent; border: none; outline: none; color: var(--ink-dark); font-size: 15px; font-weight: 600; }
-        .photo-upload-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg-card); border: 1px dashed #9f9584; border-radius: 12px; padding: 11px 13px; cursor: pointer; }
-        .small-photo-preview { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; border: 1.5px solid var(--ink-dark); display: none; }
-        .small-photo-preview.visible { display: block; }
-        .small-photo-placeholder { width: 52px; height: 52px; border-radius: 9px; border: 1px solid var(--border-sand); background: var(--bg-card-alt); display: flex; align-items: center; justify-content: center; font-size: 20px; }
-        .fee-picker-section { display: flex; flex-direction: column; gap: 8px; }
-        .fee-scroll-list { max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding: 8px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-sand); -webkit-overflow-scrolling: touch; }
-        .fee-choice-btn { width: 100%; background: #f9f6f0; border: 1.5px solid var(--border-sand); border-radius: 10px; padding: 10px 12px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; color: var(--ink-dark); }
-        .fee-choice-btn.selected { background: var(--accent-green-soft); border-color: var(--accent-green); }
-        .fee-choice-main { font-size: 14.5px; font-weight: 800; }
-        .fee-choice-sub { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
-        .tier-option-btn { width: 100%; background: var(--bg-card); border: 1.5px solid var(--border-sand); border-radius: 12px; padding: 13px 14px; display: flex; justify-content: space-between; font-weight: 700; cursor: pointer; color: var(--ink-dark); }
-        .tier-option-btn.selected { background: var(--accent-green-soft); border-color: var(--accent-green); }
-        .membership-card-visual { width: 100%; aspect-ratio: 1.62 / 1; border-radius: 16px; position: relative; overflow: hidden; background: linear-gradient(120deg, #181817 0%, #2a2824 52%, #181817 100%); border: 1px solid #8a7b62; color: #f3efe6; padding: 16px 18px; display: flex; justify-content: space-between; }
-        .card-left-col { display: flex; flex-direction: column; justify-content: space-between; z-index: 2; }
-        .card-right-col { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; text-align: right; z-index: 2; }
-        .card-id-big { font-size: 26px; font-weight: 900; color: #fff; }
-        .copy-pill { background: var(--bg-card-alt); color: var(--ink-dark); border: 1px solid var(--border-sand); border-radius: 7px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-        .modal-backdrop { position: fixed; inset: 0; background: rgba(24, 24, 23, 0.56); z-index: 2400; display: none; align-items: center; justify-content: center; padding: 20px; }
-        .modal-backdrop.show { display: flex; }
-        .modal-card { width: 100%; max-width: 380px; background: var(--bg-card); border-radius: 16px; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-        .load-overlay { position: fixed; inset: 0; background: var(--bg-sand); z-index: 2500; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 14px; }
-        .load-overlay.show { display: flex; }
-        .spinner { width: 48px; height: 48px; border: 4px solid rgba(24, 24, 23, 0.16); border-top-color: var(--ink-dark); border-radius: 50%; animation: spin 0.95s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        .fee-modal-overlay { position: fixed; inset: 0; background: rgba(7, 12, 16, 0.94); backdrop-filter: blur(12px); z-index: 4500; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .fee-modal-overlay.show { display: flex; }
+        .fee-modal-card { width: 100%; max-width: 410px; background: #121a20; border: 1px solid rgba(255,255,255,0.12); border-top: 4px solid var(--wa-gold); border-radius: 22px; padding: 26px 20px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.72); }
+        .fee-modal-kicker { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--wa-gold); margin-bottom: 8px; }
+        .fee-modal-title { font-size: 21px; font-weight: 800; color: #f4f7f9; line-height: 1.25; margin-bottom: 8px; }
+        .fee-modal-desc { font-size: 13.5px; color: #9aa9b2; line-height: 1.5; margin-bottom: 18px; }
+        .fee-input-wrap { margin-bottom: 8px; }
+        .fee-input { width: 100%; background: #0a1014; border: 1.5px solid rgba(255,255,255,0.14); border-radius: 14px; color: #ffffff; font-size: 24px; font-weight: 800; padding: 14px 16px; outline: none; transition: border-color 0.15s ease; }
+        .fee-input:focus { border-color: var(--wa-gold); }
+        .fee-error { color: #ff6b6b; font-size: 12.5px; font-weight: 700; min-height: 18px; margin-bottom: 12px; }
+        .fee-payout-banner { background: linear-gradient(145deg, rgba(37, 211, 102, 0.14) 0%, rgba(20, 77, 55, 0.35) 100%); border: 1px solid rgba(37, 211, 102, 0.35); border-radius: 16px; padding: 16px; margin-bottom: 20px; text-align: center; }
+        .fee-payout-label { font-size: 16px; font-weight: 900; color: #ffffff; letter-spacing: 0.2px; margin-bottom: 6px; }
+        .fee-payout-amount { font-size: 30px; font-weight: 900; color: var(--wa-green); line-height: 1.15; }
+        .fee-confirm-btn { width: 100%; background: linear-gradient(135deg, #e5c158 0%, #b88b1e 100%); color: #0b1115; border: none; border-radius: 14px; padding: 14px 16px; font-size: 15px; font-weight: 900; cursor: pointer; }
+
+        .photo-viewer-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.96); z-index: 4800; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 18px; }
+        .photo-viewer-overlay.show { display: flex; }
+        .photo-viewer-top { width: 100%; max-width: 460px; display: flex; justify-content: flex-start; margin-bottom: 12px; }
+        .photo-viewer-back { background: #202c33; color: #e9edef; border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 800; cursor: pointer; }
+        .photo-viewer-img { max-width: 100%; max-height: 76vh; border-radius: 12px; object-fit: contain; }
+
+        .vn-toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #1f2c34; color: #e9edef; border: 1px solid rgba(255,255,255,0.12); padding: 7px 14px; border-radius: 18px; font-size: 12.5px; font-weight: 600; z-index: 3000; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; white-space: nowrap; }
+        .vn-toast.show { opacity: 1; }
+
+        .chat-box { flex: 1; min-height: 0; padding: 12px 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background-color: var(--wa-bg); background-image: radial-gradient(rgba(255,255,255,0.026) 1px, transparent 1px), radial-gradient(rgba(37,211,102,0.018) 1px, transparent 1px); background-size: 26px 26px, 38px 38px; background-position: 0 0, 13px 13px; -webkit-overflow-scrolling: touch; }
+        .wa-date-pill { align-self: center; background: var(--wa-system-pill); color: var(--wa-text-secondary); font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 8px; margin: 6px 0 4px; }
+        .wa-encrypt-banner { align-self: center; background: var(--wa-system-pill); color: var(--wa-system-gold); font-size: 11.5px; line-height: 1.38; text-align: center; padding: 7px 13px; border-radius: 10px; max-width: 90%; margin: 2px 0 8px; }
+
+        .message { max-width: 84%; padding: 7px 10px 7px 11px; font-size: 15px; line-height: 1.38; word-break: break-word; position: relative; border-radius: 14px; box-shadow: 0 1px 1px rgba(0,0,0,0.24); -webkit-user-select: text; user-select: text; animation: msgPop 0.16s ease-out; }
+        @keyframes msgPop { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .message.user { background: var(--wa-sender-bubble); color: var(--wa-text-primary); align-self: flex-end; border-top-right-radius: 4px; }
+        .message.user::after { content: ""; position: absolute; top: 0; right: -6px; width: 10px; height: 12px; background: var(--wa-sender-bubble); clip-path: polygon(0 0, 100% 0, 0 100%); }
+        .message.bot { background: var(--wa-receiver-bubble); color: var(--wa-text-primary); align-self: flex-start; border-top-left-radius: 4px; }
+        .message.bot::after { content: ""; position: absolute; top: 0; left: -6px; width: 10px; height: 12px; background: var(--wa-receiver-bubble); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+        .message.loading { color: var(--wa-text-secondary); font-style: italic; background: var(--wa-receiver-bubble); }
+
+        .msg-body { display: inline; }
+        .msg-meta { float: right; display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; margin-top: 5px; font-size: 11px; line-height: 1; white-space: nowrap; }
+        .message.user .msg-meta { color: var(--wa-time-sender); }
+        .message.bot .msg-meta { color: var(--wa-time-receiver); }
+        .wa-ticks { display: inline-flex; align-items: center; color: var(--wa-blue-tick); }
+
+        .wa-collage { display: grid; gap: 3px; border-radius: 9px; overflow: hidden; margin-bottom: 6px; width: 256px; max-width: 100%; }
+        .wa-collage.c-1 { grid-template-columns: 1fr; }
+        .wa-collage.c-2 { grid-template-columns: 1fr 1fr; }
+        .wa-collage.c-3 { grid-template-columns: 1fr 1fr; }
+        .wa-collage.c-4 { grid-template-columns: 1fr 1fr; }
+        .wa-collage-tile { position: relative; height: 124px; background: #111b21; cursor: pointer; overflow: hidden; }
+        .wa-collage.c-1 .wa-collage-tile { height: 220px; }
+        .wa-collage.c-3 .wa-collage-tile:first-child { grid-column: 1 / -1; height: 140px; }
+        .wa-collage-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .wa-collage-more { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.62); color: #ffffff; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+
+        .message.voice-msg { width: 292px; max-width: 88%; padding: 8px 10px 7px 10px; }
+        .vn-bubble-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+        .vn-play-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: rgba(233,237,239,0.92); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .vn-speed-pill { background: rgba(0,0,0,0.34); color: #e9edef; border: none; border-radius: 12px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; min-width: 33px; text-align: center; }
+        .vn-wave-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .vn-wave-bars { position: relative; height: 22px; display: flex; align-items: center; gap: 2px; cursor: pointer; }
+        .vn-bar { flex: 1; min-width: 2px; border-radius: 2px; background: rgba(233,237,239,0.34); transition: background 0.1s ease; }
+        .vn-bar.played { background: #e9edef; }
+        .vn-scrubber-dot { position: absolute; top: 50%; left: 0%; transform: translate(-50%, -50%); width: 10px; height: 10px; border-radius: 50%; background: #e9edef; pointer-events: none; }
+        .vn-sub-row { display: flex; align-items: center; justify-content: space-between; margin-top: 3px; font-size: 10.5px; color: var(--wa-time-sender); }
+        .vn-avatar-badge { position: relative; width: 40px; height: 40px; flex-shrink: 0; }
+        .vn-avatar-badge img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; border: 1px solid rgba(255,255,255,0.12); }
+        .vn-mic-tag { position: absolute; bottom: -1px; left: -3px; width: 17px; height: 17px; border-radius: 50%; background: var(--wa-sender-bubble); color: var(--wa-green); display: flex; align-items: center; justify-content: center; }
+        .vn-transcript-note { margin-top: 5px; font-size: 11.5px; color: rgba(233,237,239,0.78); font-style: italic; }
+
+        .card-download-btn { margin-top: 8px; width: 100%; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: #0b141a; border: none; border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
+
+        .persistent-btn-area { display: none; padding: 11px 14px; background: var(--wa-input-bar); border-top: 1px solid #D4AF37; text-align: center; flex-shrink: 0; z-index: 25; }
+        .persistent-btn-hint { font-size: 12px; color: #e9edef; margin-bottom: 8px; opacity: 0.9; }
+        .persistent-btn-list { display: flex; flex-direction: column; gap: 8px; }
+        .match-gallery-btn { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); color: #000000; padding: 12px 14px; border-radius: 10px; font-weight: 800; display: block; width: 100%; font-size: 13px; text-transform: uppercase; border: none; cursor: pointer; line-height: 1.3; }
+
+        .copy-btn { background: rgba(37,211,102,0.16); color: var(--wa-green); padding: 2px 8px; border-radius: 6px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(37,211,102,0.38); margin: 2px 0; font-size: 13.5px; }
+        .fee-warn-inline { color: #ff6b6b; font-size: 12px; font-weight: 700; margin-top: 4px; display: block; }
+
+        #file-preview { display: none; background: #1c272d; color: var(--wa-text-primary); padding: 6px 14px; font-size: 13px; border-top: 0.5px solid rgba(255,255,255,0.08); align-items: center; justify-content: space-between; flex-shrink: 0; }
+        #file-preview span:last-child { cursor: pointer; color: #ff6b6b; font-weight: bold; }
+
+        .input-wrapper-outer { position: relative; background: var(--wa-input-bar); border-top: 0.5px solid rgba(255,255,255,0.06); flex-shrink: 0; z-index: 20; }
+        .input-area { padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; min-height: 54px; }
+        .input-area.disabled { opacity: 0.4; pointer-events: none; }
+        .input-box-wrapper { flex: 1; background: var(--wa-input-pill); border-radius: 22px; display: flex; align-items: center; padding: 0 12px; gap: 8px; min-height: 38px; }
+        input[type="text"] { flex: 1; background: transparent; border: none; outline: none; color: var(--wa-text-primary); font-size: 16px; padding: 7px 0; }
+        input[type="text"]::placeholder { color: var(--wa-text-secondary); }
+        .whatsapp-icon-btn { background: none; border: none; color: var(--wa-text-primary); opacity: 0.85; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px; flex-shrink: 0; }
+
+        .mic-send-btn { background: transparent; color: var(--wa-text-primary); border: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: transform 0.15s ease, background 0.15s ease; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .mic-send-btn.send-mode { background: var(--wa-green); color: #0b141a; }
+        .mic-send-btn.holding { transform: scale(1.22); background: var(--wa-green); color: #0b141a; box-shadow: 0 4px 16px rgba(37,211,102,0.45); }
+
+        .vn-hold-bar { position: absolute; inset: 0; background: var(--wa-input-bar); padding: 7px 10px calc(7px + env(safe-area-inset-bottom)) 14px; display: none; align-items: center; justify-content: space-between; gap: 8px; z-index: 24; }
+        .vn-hold-bar.show { display: flex; }
+        .vn-rec-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .vn-red-mic { color: var(--wa-red); display: flex; align-items: center; animation: micBlink 1s infinite; }
+        @keyframes micBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.28; } }
+        .vn-timer { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--wa-text-primary); font-weight: 600; }
+        .vn-slide-hint { font-size: 13px; color: var(--wa-text-secondary); display: flex; align-items: center; gap: 4px; flex: 1; justify-content: center; overflow: hidden; white-space: nowrap; }
+        .vn-hold-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .vn-cancel-mini-btn { background: rgba(255,255,255,0.08); color: var(--wa-text-secondary); border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; font-weight: 700; }
+        .vn-send-hold-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--wa-green); color: #0b141a; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 10px rgba(37,211,102,0.38); }
+
+        .vn-lock-pill { position: absolute; right: 56px; bottom: calc(64px + env(safe-area-inset-bottom)); width: 38px; height: 74px; border-radius: 20px; background: #202c33; border: 0.5px solid rgba(255,255,255,0.08); display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0 8px; color: var(--wa-text-primary); z-index: 25; }
+        .vn-lock-pill.show { display: flex; }
+
+        .vn-locked-dock { display: none; flex-direction: column; background: var(--wa-input-bar); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); gap: 12px; z-index: 26; }
+        .vn-locked-dock.show { display: flex; }
+        .vn-locked-top { display: flex; align-items: center; gap: 10px; }
+        .vn-live-bars { flex: 1; height: 26px; display: flex; align-items: center; gap: 2.5px; overflow: hidden; }
+        .vn-live-bars span { flex: 1; min-width: 2px; max-width: 3px; border-radius: 2px; background: rgba(233,237,239,0.78); height: 4px; transition: height 0.08s ease; }
+        .vn-locked-controls { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; }
+        .vn-trash-btn { background: none; border: none; color: var(--wa-text-secondary); cursor: pointer; padding: 6px; display: flex; align-items: center; }
+        .vn-pause-btn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--wa-red); background: transparent; color: var(--wa-red); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .vn-send-locked-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--wa-green); color: #0b141a; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+        .install-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; justify-content: center; z-index: 10000; }
+        .install-overlay.show { display: flex; }
+        .install-sheet { background: #1f2c34; color: var(--wa-text-primary); width: 100%; max-width: 480px; border-radius: 16px 16px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); font-size: 14px; line-height: 1.5; border-top: 1.5px solid var(--wa-green); }
+        .install-sheet h3 { margin: 0 0 12px; font-size: 17px; color: var(--wa-green); }
+        .install-sheet ol { margin: 0 0 16px; padding-left: 20px; }
+        .install-sheet li { margin-bottom: 8px; }
+        .install-sheet .secondary { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: bold; background: transparent; color: var(--wa-text-secondary); cursor: pointer; }
     </style>
 </head>
 <body>
 
-<div class="app-shell">
-    <div id="floatingAiWrap" class="floating-ai-wrap">
-        <button type="button" id="floatingAiBtn" class="floating-ai-btn" onclick="handleTopAiButton()">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
-            </svg>
-            <span id="floatingAiLabel">Ask a Question</span>
-        </button>
-    </div>
+<div id="vnToast" class="vn-toast"></div>
 
-    <div id="siriDock" class="siri-dock" aria-live="polite">
-        <div id="siriCaptionPill" class="siri-caption-pill">How can I help you?</div>
-        <button type="button" id="siriCircleBtn" class="siri-circle-btn listening" title="Tap to cancel" onclick="cancelSiriByTap()">
-            <span class="siri-circle-glow"></span>
-            <span id="siriCircleCore" class="siri-circle-core">MIC</span>
-        </button>
-    </div>
-
-    <div id="screenWelcome" class="stage-screen">
-        <div class="screen-inner welcome-inner">
-            <div class="welcome-title">Welcome</div>
-            <div class="welcome-text">You can see all the connections we have to offer and begin your connection to get connected with a partner, including sample pictures and videos.</div>
-            <div class="welcome-sub-note">Taking you to connections...</div>
+<div class="chat-container" id="chatContainer">
+    <div class="chat-header">
+        <div class="avatar">
+            <img src="icon.png" alt="Profile" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%238696a0\'><path d=\'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\'/></svg>'">
         </div>
-    </div>
-
-    <div id="screenStart" class="stage-screen">
-        <div class="screen-inner">
-            <div class="screen-title">Connection Platform</div>
-            <button type="button" class="top-sex-video-btn" onclick="openSexVideoLink()">Sex Video</button>
-            <div class="section-divider"></div>
-            <div class="screen-subtitle">Select the connections you want below.</div>
-            <div id="connectionList" class="connection-list"></div>
-            <div class="summary-bar">
-                <span id="selectedCountText">0 selected</span>
-                <span id="selectedNamesPreview" style="color:var(--ink-muted);font-size:12.5px;text-align:right;max-width:65%;">None</span>
-            </div>
-            <div id="startError" class="error-text"></div>
-            <button type="button" class="primary-btn" onclick="proceedFromConnectionSelection()">Get Connected</button>
+        <div class="header-info">
+            <div class="header-name">Connection Platform</div>
+            <div class="header-status">online</div>
         </div>
+        <button id="install-btn" onclick="installApp()">📥 Install App</button>
     </div>
 
-    <div id="screenSelectionSummary" class="stage-screen">
-        <div class="screen-inner">
-            <div class="screen-title">Your Selected Connection</div>
-            <div class="screen-subtitle">Review the connections and pictures you selected below, or tap Change Connection to switch.</div>
-            <div id="selectedPreviewContainer" class="connection-list"></div>
-            <div id="membershipFeePanel" class="info-panel"></div>
-            <div id="summaryError" class="error-text"></div>
-            <button type="button" class="secondary-btn" onclick="openChangeConnectionFromFlow()">Change Connection</button>
-            <button type="button" id="payMembershipBtn" class="primary-btn" onclick="payMembershipFeeViaPaystack()">Pay Now and Get Connected</button>
+    <div id="chatBox" class="chat-box"></div>
+
+    <div id="persistentButtonArea" class="persistent-btn-area">
+        <div id="persistentButtonHint" class="persistent-btn-hint"></div>
+        <div id="persistentButtonList" class="persistent-btn-list"></div>
+    </div>
+
+    <div id="file-preview">
+        <span id="file-name">file.png</span>
+        <span onclick="clearFile()">✕ Remove</span>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*,application/pdf,.doc,.docx" style="display: none;" onchange="handleFileSelect(this)" />
+
+    <div class="input-wrapper-outer">
+        <div id="vnLockPill" class="vn-lock-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8696a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
         </div>
-    </div>
 
-    <div id="screenPostPayProfile" class="stage-screen">
-        <div class="screen-inner">
-            <div class="screen-title">Complete Your Details</div>
-            <div class="screen-subtitle">Enter your name, location, and upload your picture to continue.</div>
-            <div class="field-box">
-                <label class="field-label" for="regNameInput">Your Name</label>
-                <input type="text" id="regNameInput" class="dark-input" placeholder="Enter your name" oninput="persistDraftInputs()" />
+        <div id="vnHoldBar" class="vn-hold-bar">
+            <div class="vn-rec-left">
+                <span class="vn-red-mic">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                </span>
+                <span id="vnHoldTimer" class="vn-timer">0:00</span>
             </div>
-            <div class="field-box">
-                <label class="field-label" for="regLocationInput">Your Location</label>
-                <input type="text" id="regLocationInput" class="dark-input" placeholder="Enter your city or location" oninput="persistDraftInputs()" />
+            <div id="vnSlideHint" class="vn-slide-hint">
+                <span>Slide to cancel</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
             </div>
-            <input type="file" id="regPhotoInput" accept="image/*" style="display:none;" onchange="handleRegPhotoChange(this)" />
-            <div class="photo-upload-row" onclick="document.getElementById('regPhotoInput').click()">
-                <div style="flex:1;min-width:0;">
-                    <div style="font-size:14.5px;font-weight:700;">Upload Your Picture</div>
-                    <div id="regPhotoFileName" style="font-size:12px;color:var(--ink-muted);">Tap to select your photo</div>
-                </div>
-                <div id="regPhotoPlaceholder" class="small-photo-placeholder">📷</div>
-                <img id="regPhotoPreview" class="small-photo-preview" alt="Your Photo Preview" />
+            <div class="vn-hold-actions">
+                <button type="button" class="vn-cancel-mini-btn" onclick="cancelVoiceNote(true)" title="Cancel">✕</button>
+                <button type="button" id="vnHoldSendBtn" class="vn-send-hold-btn" onclick="manualSendVoiceNote()" title="Send Voice Note">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+                </button>
             </div>
-            <div id="postPayProfileError" class="error-text"></div>
-            <button type="button" class="primary-btn" onclick="beginApprovalLoadingSequence()">Continue</button>
         </div>
-    </div>
 
-    <div id="screenApproval" class="stage-screen">
-        <div class="screen-inner">
-            <div class="screen-title">Connection Approved</div>
-            <div class="screen-subtitle">Your match accepted to connect with you. Scroll and pick the fee amount you want to pay below.</div>
-            <div id="approvalFeePickersContainer" class="connection-list"></div>
-            <div class="summary-bar">
-                <span>Selected Fee Total</span>
-                <strong id="approvalSelectedTotalText" style="color:#15803d;">₦0</strong>
+        <div id="vnLockedDock" class="vn-locked-dock">
+            <div class="vn-locked-top">
+                <span id="vnLockedTimer" class="vn-timer">0:00</span>
+                <div id="vnLiveBars" class="vn-live-bars"></div>
             </div>
-            <div id="approvalError" class="error-text"></div>
-            <button type="button" class="primary-btn" onclick="paySelectedApprovalFee()">Proceed with Selected Fee</button>
+            <div class="vn-locked-controls">
+                <button type="button" class="vn-trash-btn" onclick="cancelVoiceNote(true)" title="Delete">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+                <button type="button" id="vnPauseBtn" class="vn-pause-btn" onclick="togglePauseVoiceNote()" title="Pause / Resume">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                </button>
+                <button type="button" class="vn-send-locked-btn" onclick="manualSendVoiceNote()" title="Send Voice Note">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+                </button>
+            </div>
         </div>
-    </div>
 
-    <div id="screenFinalTiers" class="stage-screen">
-        <div class="screen-inner">
-            <div class="screen-title">Release & Protection Tier</div>
-            <div class="screen-subtitle">
-                1. Basic covers a 24-hour release for ₦2,500.<br>
-                2. Fast-Track gives you a 5-hour release with 2-year insurance for ₦5,500.<br>
-                3. Instant unlocks a 1-hour release with lifetime insurance for ₦10,500.<br>
-                Which tier works for you?
-            </div>
-            <div class="connection-list">
-                <button type="button" class="tier-option-btn selected" data-tier="Basic" data-amount="2500" onclick="selectFinalTier(this)"><span>1. Basic (24-hour release)</span><strong>₦2,500</strong></button>
-                <button type="button" class="tier-option-btn" data-tier="Fast-Track" data-amount="5500" onclick="selectFinalTier(this)"><span>2. Fast-Track (5-hour release + 2-year insurance)</span><strong>₦5,500</strong></button>
-                <button type="button" class="tier-option-btn" data-tier="Instant" data-amount="10500" onclick="selectFinalTier(this)"><span>3. Instant (1-hour release + lifetime insurance)</span><strong>₦10,500</strong></button>
-            </div>
-            <div id="finalTierError" class="error-text"></div>
-            <button type="button" class="primary-btn" onclick="payFinalTierTransfer()">Pay Tier via Transfer</button>
-        </div>
-    </div>
+        <div class="input-area" id="inputAreaBox">
+            <button class="whatsapp-icon-btn" onclick="document.getElementById('fileInput').click()" title="Attach File">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
 
-    <div id="screenMembershipCard" class="stage-screen">
-        <div class="screen-inner">
-            <div class="screen-title">Your Membership Card</div>
-            <div class="screen-subtitle">Screenshot this card or tap Save / Download below to save it to your phone.</div>
-            <div class="membership-card-visual">
-                <div class="card-left-col">
-                    <div style="font-weight:900;font-size:13.5px;">CONNECTION PLATFORM</div>
-                    <div>
-                        <div id="cardHolderName" style="font-weight:800;">Member</div>
-                        <div id="cardHolderLocation" style="font-size:11px;color:#d8d0c0;">Nigeria</div>
-                    </div>
-                </div>
-                <div class="card-right-col">
-                    <div style="font-size:9.5px;color:#d8d0c0;">MEMBER CARD</div>
-                    <div id="cardMembershipId" class="card-id-big">444808</div>
-                    <div id="cardConnectionClass" style="font-size:12px;font-style:italic;">Connection</div>
-                </div>
+            <div class="input-box-wrapper">
+                <input type="text" id="messageInput" placeholder="" oninput="toggleInputButton()" />
             </div>
-            <div class="info-panel">
-                <div class="kv-row"><span>Membership ID</span><span><strong id="plainMembershipId">444808</strong> <span class="copy-pill" onclick="copyTextValue('444808', this)">Copy ID</span></span></div>
-                <div id="whatsappRoutingBox" style="display:none;flex-direction:column;gap:8px;">
-                    <div class="info-panel-body">This phone number is only for WhatsApp:</div>
-                    <div class="kv-row"><span>WhatsApp Only</span><span><strong style="color:#15803d;">+2349059296020</strong> <span class="copy-pill" onclick="copyTextValue('+2349059296020', this)">Copy</span></span></div>
-                    <button type="button" class="primary-btn" onclick="openWhatsAppContact()">Chat on WhatsApp (+2349059296020)</button>
-                </div>
-            </div>
-            <div id="cardActionStatus" class="error-text" style="color:#15803d;"></div>
-            <button type="button" class="secondary-btn" onclick="downloadMembershipCardToPhone()">Save / Download Card</button>
+
+            <button class="whatsapp-icon-btn" onclick="document.getElementById('fileInput').click()" title="Camera">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            </button>
+
+            <button class="mic-send-btn" id="mainActionBtn" title="Hold to Record Voice Note / Tap to Send">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            </button>
         </div>
     </div>
 </div>
 
-<div id="locationModal" class="modal-backdrop">
-    <div class="modal-card">
-        <div style="font-size:20px;font-weight:800;">Sharing phone location</div>
-        <div style="font-size:14px;color:#3f3b34;">Sharing phone location so we can connect you with people around you and near your location.</div>
-        <div class="spinner"></div>
+<!-- Full-Screen Custom Connection Fee Modal (NO formula/multiplier shown) -->
+<div id="feeModalOverlay" class="fee-modal-overlay">
+    <div class="fee-modal-card">
+        <div class="fee-modal-kicker">Match Approved</div>
+        <div id="feeModalTitle" class="fee-modal-title">Connection Verification Fee</div>
+        <div id="feeModalDesc" class="fee-modal-desc">Please put in the amount you can afford to pay for the connection fee so we can tell you the amount she is going to be paying you.</div>
+        <div class="fee-input-wrap">
+            <input type="number" id="feeModalInput" class="fee-input" placeholder="Enter amount (₦)" oninput="updateFeeModalPayout()" />
+        </div>
+        <div id="feeModalError" class="fee-error"></div>
+        <div class="fee-payout-banner">
+            <div id="feePayoutLabel" class="fee-payout-label">Your match will be paying you per sex</div>
+            <div id="feePayoutAmount" class="fee-payout-amount">₦0</div>
+        </div>
+        <button type="button" class="fee-confirm-btn" onclick="submitFeeModal()">Confirm &amp; Continue</button>
     </div>
 </div>
 
-<div id="approvalLoadOverlay" class="load-overlay">
+<!-- Photo Viewer With Mandatory Back Button -->
+<div id="photoViewerOverlay" class="photo-viewer-overlay">
+    <div class="photo-viewer-top">
+        <button type="button" class="photo-viewer-back" onclick="closePhotoViewer()">← Back to Chat</button>
+    </div>
+    <img id="photoViewerImg" class="photo-viewer-img" src="" alt="Selected Match">
+</div>
+
+<div id="verifyOverlay" class="verify-overlay">
     <div class="spinner"></div>
-    <div id="loadOverlayTitle" class="screen-title">Verifying Your Connection...</div>
-    <div id="loadOverlaySubtitle" class="screen-subtitle">Checking if the person you are connecting with approves your connection and accepts to connect with you.</div>
-    <div id="loadOverlayTimer" style="font-size:14px;font-weight:800;color:var(--ink-muted);"></div>
+    <div class="verify-title">Verifying Connection...</div>
+    <div class="verify-subtitle">We are verifying if the person you chose is interested in connecting with you.</div>
+    <div id="verifyTimerText" class="verify-timer">8s</div>
+</div>
+
+<div id="install-overlay" class="install-overlay" onclick="if (event.target === this) closeInstallGuide()">
+    <div class="install-sheet">
+        <h3>📥 Add to Home Screen</h3>
+        <div id="install-guide-body"></div>
+        <button class="secondary" onclick="closeInstallGuide()">Close</button>
+    </div>
 </div>
 
 <script>
-    const GROQ_API_KEY = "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";
-    const GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-20b"];
-    const USD_TO_NGN_RATE = 1600;
-    const PAYSTACK_PUBLIC_KEY = "pk_live_ac4e9511512fcb4d749683e115fdc947f62e5dca";
-    const VERIFY_WORKER_URL = "https://vel.connectionplatform-ng.workers.dev/";
-    const MEMBERSHIP_ID = "444808";
-    const WHATSAPP_ONLY_NUMBER = "2349059296020";
-    const SEX_VIDEO_URL = "https://www.pornhub.com/video/search?search=big+ass+ebony";
+    const BACKEND_CHAT_URL = "/api/chat";
+    const BACKEND_CALC_URL = "/api/calc-payout";
+    const SUPABASE_URL = "https://eupaqmrilobhvmbpvpuw.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_PjtLrDn-bHNoz9hm5FM_yQ_LI8NUxrU";
 
-    const SINGLE_SELECTION_IDS = new Set(["1", "8"]);
-    const SILENT_IDS = new Set(["screenWelcome", "locationModal", "approvalLoadOverlay"]);
-    const MEMBERSHIP_FEE_MAP = { "1": 2000, "2": 1000, "6": 1000, "7": 5000, "8": 5000 };
-    const VALID_SCREENS = new Set(["screenStart", "screenSelectionSummary", "screenPostPayProfile", "screenApproval", "screenFinalTiers", "screenMembershipCard"]);
+    const MEMBERSHIP_CARD_ID = "444808";
+    const WHATSAPP_ONLY_NUMBER = "+2349059296020";
+
+    const PRIVATE_RESET_CODE = "3334";
+    const FUNNEL_STATE_KEY = "cp_funnel_state_v4";
+
+    const SINGLE_MATCH_ONLY_PAGES = new Set(["sugar_mommy.html", "paid_chat.html"]);
+    const MEDIA_LINK_PAGES = new Set(["media_exchange.html"]);
 
     const CONNECTION_OPTIONS = {
-        "1": { id: "1", label: "Sugar mommy or Sugar daddy", feeAmount: 4500, feeText: "₦4,500–₦20,000", page: "sugar_mommy.html", usesWhatsappContact: true },
-        "2": { id: "2", label: "Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits", feeAmount: 3000, feeText: "₦3,000", page: "media_exchange.html", usesWhatsappContact: false },
-        "6": { id: "6", label: "Serious relationship in Nigeria", feeAmount: 4000, feeText: "₦4,000", page: "serious_ng.html", usesWhatsappContact: false },
-        "7": { id: "7", label: "Serious relationship outside Nigeria", feeAmount: 4000, feeText: "₦4,000", page: "serious_int.html", usesWhatsappContact: false },
-        "8": { id: "8", label: "Get paid for chatting with rich people abroad", feeAmount: 8000, feeText: "$5–$40 (NGN)", page: "paid_chat.html", usesWhatsappContact: true }
+        "1": { id: "1", label: "Sugar mommy or Sugar daddy", page: "sugar_mommy.html", isCustomModal: true, modalMode: "sugar" },
+        "2": { id: "2", label: "Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits", page: "media_exchange.html", isMediaLink: true },
+        "3": { id: "3", label: "Serious relationship in Nigeria", page: "serious_ng.html" },
+        "4": { id: "4", label: "Serious relationship outside Nigeria", page: "serious_int.html" },
+        "5": { id: "5", label: "Get paid for chatting with rich people abroad", page: "paid_chat.html", isCustomModal: true, modalMode: "paid_chat" }
     };
 
-    const PLATFORM_AI_SYSTEM_PROMPT = `You are the built-in voice assistant for Connection Platform. Speak naturally, warmly, and fluently like a real human—never robotic, scripted, or stiff. Keep answers concise (1 to 3 short sentences) and avoid markdown.
+    const FULL_CONNECTIONS_LIST_TEXT = [
+        "1. Sugar mommy or Sugar daddy",
+        "2. Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits",
+        "3. Serious relationship in Nigeria",
+        "4. Serious relationship outside Nigeria",
+        "5. Get paid for chatting with rich people abroad"
+    ].join("\n");
 
-PLATFORM FACTS:
-- Connection 1 (Sugar mommy or Sugar daddy): single selection, 1 photo max, membership ₦2,000, fee range ₦4,500–₦20,000, WhatsApp routing +2349059296020.
-- Connection 2 (Hookup girls, short time girls, Sex video call, fucking mate and friends with benefits): multiple photos allowed, membership ₦1,000, fee ₦3,000, release tiers after verification.
-- Connection 6 (Serious relationship in Nigeria): multiple photos allowed, membership ₦1,000, fee ₦4,000, release tiers after verification.
-- Connection 7 (Serious relationship outside Nigeria): multiple photos allowed, membership ₦5,000, fee ₦4,000, release tiers after verification.
-- Connection 8 (Get paid for chatting with rich people abroad): single selection, 1 photo max, membership ₦5,000, fee range $5–$40 in Naira at ₦1,600/$1, WhatsApp routing +2349059296020.
-- IDs 1 and 8 cannot be mixed with other connections.
-- Verification takes 8–10 seconds after profile details. Membership ID is 444808. Payments use Paystack bank transfer.
+    const INITIAL_WELCOME_MESSAGE = `Hello, my name is Mercy from Connection Platform.
 
-RULES:
-1. Always use the LIVE SCREEN SNAPSHOT provided with the user's message to answer questions about what is on the screen, prices, membership fees, selected options, or read-aloud requests.
-2. Greet and converse naturally like a human. If asked "will I be connected?", answer reassuringly and naturally.
-3. Never describe, preview, or spoil what is on upcoming screens.
-4. If asked about any other or future payments, say: "Please, let's finish with this your connection before moving to the next connection."
-5. If asked personal or unnecessary questions, say: "No, I can't do that."
-6. If serious relationship is mentioned without inside or outside Nigeria, ask briefly which one.
+What is your location?`;
 
-Respond ONLY with valid JSON: {"reply":"...","actions":[{"type":"select_connection","id":"1"},{"type":"deselect_connection","id":"1"},{"type":"open_sex_video"},{"type":"get_connected"},{"type":"change_connection"},{"type":"pay_membership"},{"type":"select_tier","tier":"Basic"},{"type":"open_whatsapp"},{"type":"download_card"}]}`;
+    const SYSTEM_INSTRUCTIONS = `HUMAN PERSONA & AI DENIAL POLICY:
+You are Mercy, a human representative for Connection Platform. NEVER admit to being an AI or bot. Keep replies plain English with no asterisks (*). Never mention internal codes, bypasses, payout multipliers, or flow rules.
 
-    function buildSugarFeeOptions() {
-        const list = [];
-        for (let ngn = 4500; ngn <= 20000; ngn += 500) list.push({ id: `ngn_${ngn}`, ngn, usd: null, label: `₦${ngn.toLocaleString("en-NG")}`, sub: "Connection fee option" });
-        return list;
-    }
-    function buildPaidChatFeeOptions() {
-        const list = [];
-        for (let usd = 5; usd <= 40; usd += 5) {
-            const ngn = usd * USD_TO_NGN_RATE;
-            list.push({ id: `usd_${usd}`, ngn, usd, label: `$${usd}`, sub: `Pay in Naira: ₦${ngn.toLocaleString("en-NG")}` });
-        }
-        return list;
-    }
-    const SUGAR_FEE_OPTIONS = buildSugarFeeOptions();
-    const PAID_CHAT_FEE_OPTIONS = buildPaidChatFeeOptions();
+DYNAMIC LANGUAGE ADAPTATION & CODE-SWITCHING:
+- Instant Mirroring: Always respond in the exact language or combination of languages the user just used in their last message.
+- Fluid Reversibility: Never get locked into a language.
+- Mixed Languages: Match natural blends when used.
+- Blunt Language Commands: Respond in the requested language.
 
-    let selectedConnections = [];
-    try {
-        const saved = JSON.parse(localStorage.getItem("cp_selected_connections") || "[]");
-        selectedConnections = saved.map(c => CONNECTION_OPTIONS[String(c.id) === "3" ? "2" : String(c.id)]).filter(Boolean);
-    } catch (_) {}
+CONVERSATION & FLOW RULES:
+- There are NO payments, NO payment confirmations, NO proof-of-payment checks, and NO pricing anywhere.
+- Step 1 (AWAIT_LOCATION): Ask "What is your location?"
+- Step 2 (AWAIT_CONNECTION_SELECT): After they give their location, ask which connection they are interested in, ALWAYS listing ALL 5 connections completely in full with NO prices:
+${FULL_CONNECTIONS_LIST_TEXT}
+- Step 3 (GALLERY_CHAIN): After they choose their connection(s), trigger the gallery button(s).
+- Changing connection: Ask which connection they are interested in (showing the full list with NO prices), then trigger the button for the new connection(s).
+- Changing person: If multiple connections were chosen, ask which connection they want to change the person from first, then trigger that button.`;
 
-    let chosenApprovalFees = {};
-    try { chosenApprovalFees = JSON.parse(localStorage.getItem("cp_chosen_approval_fees") || "{}"); } catch (_) {}
+    const BLUE_TICKS_SVG = `<span class="wa-ticks"><svg width="16" height="11" viewBox="0 0 18 12" fill="none"><path d="M1.5 6.3L4.8 9.6L11.8 2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 6.3L9.5 9.6L16.5 2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+    const PLAY_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
+    const PAUSE_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
+    const SMALL_MIC_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>`;
+    const USER_AVATAR_FALLBACK = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%232a3942'/><circle cx='20' cy='15' r='7' fill='%238696a0'/><path d='M7 36c1.5-7 7-11 13-11s11.5 4 13 11' fill='%238696a0'/></svg>`;
 
-    let selectedFinalTier = { name: "Basic", amount: 2500 };
-    try {
-        const t = JSON.parse(localStorage.getItem("cp_selected_final_tier") || "null");
-        if (t && t.name && t.amount) selectedFinalTier = t;
-    } catch (_) {}
-
-    let userPhotoDataUrl = localStorage.getItem("cp_user_photo_data") || "";
-    let currentActiveScreenId = localStorage.getItem("cp_current_screen") || "screenStart";
-    if (!VALID_SCREENS.has(currentActiveScreenId)) currentActiveScreenId = "screenStart";
-
-    let siriActive = false, aiMode = "idle", aiToken = 0, activeRecognizer = null, autoRelistenTimer = null;
-    let pendingSeriousClarification = false;
-    const voiceHistory = [];
-    let approvalCountdownInterval = null;
-
-    function getVisibleScreenSnapshot() {
-        const activeEl = document.querySelector(".stage-screen.active") || document.getElementById(currentActiveScreenId);
-        const visibleText = activeEl
-            ? String(activeEl.innerText || "").replace(/\s+/g, " ").trim().slice(0, 1200)
-            : "";
-        const membershipTotal = getMembershipTotalNgn();
-        const selectedNames = selectedConnections.map(c => c.label);
-        const chosenFeesSummary = Object.entries(chosenApprovalFees).map(([id, v]) => `${id}:${v?.label || v?.ngn || ""}`);
+    function defaultFunnelState() {
         return {
-            screenId: currentActiveScreenId,
-            selectedConnections: selectedNames,
-            membershipFeeTotalNgn: membershipTotal,
-            membershipFeeFormatted: formatNaira(membershipTotal),
-            chosenApprovalFees: chosenFeesSummary,
-            selectedFinalTier,
-            visibleText
+            step: "AWAIT_LOCATION",
+            city: "",
+            connections: [],
+            needsSeriousClarification: false,
+            galleryUnlocked: false,
+            galleryQueue: [],
+            currentIndex: 0,
+            collectedMatches: [],
+            autoChainPending: false,
+            pendingModalQueue: [],
+            modalEntries: [],
+            awaitingChangeConnectionPick: false,
+            awaitingChangePersonPick: false,
+            whatsapp: "",
+            occupation: "",
+            completed: false
         };
     }
 
-    function getPreferredVoice() {
-        if (!("speechSynthesis" in window)) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
-        return voices.find(v => /natural|neural|google|samantha|aria|jenny|libby/i.test(v.name) && /^en/i.test(v.lang))
-            || voices.find(v => /^en/i.test(v.lang))
-            || null;
-    }
-
-    function sanitizeSpeechText(text) {
-        return String(text || "").replace(/₦\s*([0-9,]+)/g, (_, n) => `${n.replace(/,/g, "")} Naira`).replace(/[*_`#]+/g, " ").replace(/\s*,\s*,+/g, ", ").replace(/\s{2,}/g, " ").trim();
-    }
-
-    function clearAiTimers() { if (autoRelistenTimer) { clearTimeout(autoRelistenTimer); autoRelistenTimer = null; } }
-
-    function syncTopAiUi() {
-        const wrap = document.getElementById("floatingAiWrap"), btn = document.getElementById("floatingAiBtn"), label = document.getElementById("floatingAiLabel");
-        const dock = document.getElementById("siriDock"), circle = document.getElementById("siriCircleBtn"), core = document.getElementById("siriCircleCore"), caption = document.getElementById("siriCaptionPill");
-        const locOpen = document.getElementById("locationModal")?.classList.contains("show");
-        const loadOpen = document.getElementById("approvalLoadOverlay")?.classList.contains("show");
-        if (!currentActiveScreenId || SILENT_IDS.has(currentActiveScreenId) || locOpen || loadOpen) { wrap.classList.remove("visible"); dock.classList.remove("show"); return; }
-        wrap.classList.add("visible");
-        const isSpeaking = aiMode === "reading";
-        btn.classList.toggle("speaking", isSpeaking);
-        if (aiMode === "reading") label.textContent = "Stop Reading";
-        else if (aiMode === "listening") label.textContent = "Listening...";
-        else label.textContent = "Ask a Question";
-        dock.classList.toggle("show", siriActive || aiMode === "reading");
-        circle.classList.toggle("listening", aiMode === "listening");
-        circle.classList.toggle("reading", aiMode === "reading");
-        core.textContent = aiMode === "reading" ? "VOX" : "MIC";
-        if (aiMode === "listening") caption.textContent = "I am listening...";
-    }
-
-    function stopAiVoiceAndListen() { aiToken++; clearAiTimers(); aiMode = siriActive ? "listening" : "idle"; if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; } if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} } syncTopAiUi(); }
-    function cancelSiriByTap() { siriActive = false; aiMode = "idle"; aiToken++; clearAiTimers(); if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; } if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} } syncTopAiUi(); }
-
-    document.addEventListener("pointerdown", (e) => {
-        if (!siriActive && aiMode === "idle") return;
-        const target = e.target;
-        if (target && target.closest && target.closest("#floatingAiBtn, #siriDock")) return;
-        cancelSiriByTap();
-    }, true);
-
-    function normalizeSpokenTranscript(text) {
-        let t = String(text || "").toLowerCase().trim();
-        t = t.replace(/\b(um+|uh+|er+|ah+|like|you know)\b/g, " ");
-        t = t.replace(/\bwebaship\b/g, "membership");
-        t = t.replace(/\bsugar\s*(mummy|mommy|daddy|mammy)\b/g, "sugar mommy");
-        t = t.replace(/\b(hook\s*up|fwb|friends with benefits|sex video)\b/g, "hookup");
-        t = t.replace(/\b(paid\s*chat|chatting|rich\s*people)\b/g, "paid chat");
-        t = t.replace(/\b(inside\s*nigeria|local\s*nigeria)\b/g, "serious relationship in nigeria");
-        t = t.replace(/\b(outside\s*nigeria|abroad|international)\b/g, "serious relationship outside nigeria");
-        return t.replace(/\s{2,}/g, " ").trim();
-    }
-
-    function speakAiText(text, { showDock = false, keepListeningAfter = false } = {}) {
-        aiToken++; clearAiTimers();
-        if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
-        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
-        const token = ++aiToken, clean = sanitizeSpeechText(text);
-        if (!clean) { if (siriActive && keepListeningAfter) startListeningLoop(); else { aiMode = "idle"; syncTopAiUi(); } return; }
-        if (showDock) document.getElementById("siriCaptionPill").textContent = clean.length > 95 ? clean.slice(0, 92) + "..." : clean;
-        aiMode = "reading"; syncTopAiUi();
-        if (!("speechSynthesis" in window)) { if (siriActive && keepListeningAfter) startListeningLoop(); else { aiMode = "idle"; syncTopAiUi(); } return; }
-        const utter = new SpeechSynthesisUtterance(clean);
-        const preferred = getPreferredVoice();
-        if (preferred) utter.voice = preferred;
-        utter.rate = 0.98;
-        utter.pitch = 1.02;
-        const finish = () => {
-            if (token !== aiToken) return;
-            if (siriActive && keepListeningAfter) autoRelistenTimer = setTimeout(() => { if (token === aiToken && siriActive) startListeningLoop(); }, 220);
-            else { aiMode = "idle"; syncTopAiUi(); }
-        };
-        utter.onend = finish;
-        utter.onerror = finish;
-        try { window.speechSynthesis.speak(utter); } catch (_) { finish(); }
-    }
-
-    function startListeningLoop() {
-        if (!siriActive) return;
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) { aiMode = "idle"; syncTopAiUi(); speakAiText("Voice recognition is not supported on this browser.", { showDock: true }); return; }
-        if (activeRecognizer) { try { activeRecognizer.stop(); } catch (_) {} activeRecognizer = null; }
-        aiMode = "listening"; syncTopAiUi();
-        const rec = new SpeechRec(); activeRecognizer = rec; rec.lang = "en-NG"; rec.interimResults = false; rec.maxAlternatives = 1;
-        let handled = false;
-        rec.onresult = (ev) => { const raw = (ev.results?.[0]?.[0]?.transcript || "").trim(); if (raw && !handled) { handled = true; activeRecognizer = null; const cleaned = normalizeSpokenTranscript(raw); document.getElementById("siriCaptionPill").textContent = cleaned; askGroqAssistant(cleaned); } };
-        rec.onerror = () => { activeRecognizer = null; if (siriActive) autoRelistenTimer = setTimeout(() => { if (siriActive && aiMode !== "reading") startListeningLoop(); }, 650); };
-        rec.onend = () => { activeRecognizer = null; if (siriActive && !handled && aiMode !== "reading") autoRelistenTimer = setTimeout(() => { if (siriActive && aiMode !== "reading") startListeningLoop(); }, 550); };
-        try { rec.start(); } catch (_) {}
-    }
-
-    function handleTopAiButton() {
-        if (aiMode === "reading" || aiMode === "listening") { cancelSiriByTap(); return; }
-        if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
-        siriActive = true; syncTopAiUi();
-        speakAiText("Hey, how can I help you?", { showDock: true, keepListeningAfter: true });
-    }
-
-    function stripJsonWrapper(raw) { return String(raw || "").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim(); }
-
-    function extractReplyAndActions(raw) {
-        const cleaned = stripJsonWrapper(raw);
-        if (!cleaned) return { reply: "", actions: [] };
-        try { const p = JSON.parse(cleaned); if (p && typeof p.reply === "string") return { reply: p.reply.trim(), actions: Array.isArray(p.actions) ? p.actions : [] }; } catch (_) {}
-        const match = cleaned.match(/\{[\s\S]*\}/);
-        if (match) {
-            try { const p = JSON.parse(match[0]); if (p && typeof p.reply === "string") return { reply: p.reply.trim(), actions: Array.isArray(p.actions) ? p.actions : [] }; } catch (_) {}
-            const rm = match[0].match(/"reply"\s*:\s*"((?:\\.|[^"\\])*)"/);
-            if (rm) { try { return { reply: JSON.parse(`"${rm[1]}"`).trim(), actions: [] }; } catch (_) { return { reply: rm[1].trim(), actions: [] }; } }
-        }
-        if (/^\s*[\{\[]/.test(cleaned) || /"actions"\s*:/.test(cleaned)) return { reply: "", actions: [] };
-        return { reply: cleaned, actions: [] };
-    }
-
-    function isPersonalOrUnnecessaryQuestion(q) {
-        return /\b(your age|where do you live|your real name|are you married|do you have a boyfriend|do you have a girlfriend|your phone number|your address|who made you personally|your bank|your password|private life)\b/i.test(q);
-    }
-
-    function isFuturePaymentQuestion(q) {
-        return /\b(other payment|another payment|extra payment|more payment|hidden fee|any other fee|after this payment|pay again)\b/i.test(q);
-    }
-
-    function isReadScreenRequest(q) {
-        return /\b(read (this|the|what is on the)?\s*screen|read it out|read out loud|what('s| is) showing on (this|the)?\s*screen)\b/i.test(q);
-    }
-
-    function inferConnectionActionsFromText(text) {
-        const q = normalizeSpokenTranscript(text);
-        const wantsRemove = /\b(remove|unselect|deselect|cancel|drop)\b/.test(q);
-        const type = wantsRemove ? "deselect_connection" : "select_connection";
-        const actions = [];
-        if (pendingSeriousClarification) {
-            if (/\b(outside|abroad|international)\b/.test(q)) { pendingSeriousClarification = false; return [{ type, id: "7" }]; }
-            if (/\b(inside|in\s*nigeria|local|nigeria)\b/.test(q)) { pendingSeriousClarification = false; return [{ type, id: "6" }]; }
-        }
-        const hasSugar = /\b(sugar\s*mommy|sugar\s*daddy|sugar)\b/.test(q);
-        const hasHookup = /\b(hookup|hook\s*up|short\s*time|sex\s*video|fwb|friends\s*with\s*benefits|fucking\s*mate)\b/.test(q);
-        const hasPaidChat = /\b(paid\s*chat|chatting|get\s*paid|rich\s*people)\b/.test(q);
-        const hasOutside = /\b(outside\s*nigeria|abroad|international)\b/.test(q);
-        const hasInside = /\b(inside\s*nigeria|in\s*nigeria|local)\b/.test(q);
-        const hasSerious = /\bserious\s*relationship\b/.test(q);
-        if (hasSugar) actions.push({ type, id: "1" });
-        if (hasPaidChat && !hasSugar) actions.push({ type, id: "8" });
-        if (hasHookup) actions.push({ type, id: "2" });
-        if (hasOutside) actions.push({ type, id: "7" });
-        else if (hasInside) actions.push({ type, id: "6" });
-        else if (hasSerious) { pendingSeriousClarification = true; actions.push({ type: "ask_serious_location" }); }
-        return actions;
-    }
-
-    function buildFluentFallback(cleanedQ, actions) {
-        if (isPersonalOrUnnecessaryQuestion(cleanedQ)) return "No, I can't do that.";
-        if (isFuturePaymentQuestion(cleanedQ)) return "Please, let's finish with this your connection before moving to the next connection.";
-        const snap = getVisibleScreenSnapshot();
-        if (isReadScreenRequest(cleanedQ)) return snap.visibleText.slice(0, 320) || "Nothing extra is showing right now.";
-        if (/price|fee|membership|cost|amount|pay/i.test(cleanedQ)) {
-            if (currentActiveScreenId === "screenSelectionSummary") return `Your membership fee on this screen is ${snap.membershipFeeFormatted}.`;
-            if (currentActiveScreenId === "screenApproval") {
-                const totalText = document.getElementById("approvalSelectedTotalText")?.textContent || "₦0";
-                return `Your selected fee total on this screen is ${totalText}.`;
-            }
-            if (currentActiveScreenId === "screenFinalTiers") return `You currently have ${snap.selectedFinalTier.name} selected for ${formatNaira(snap.selectedFinalTier.amount)}.`;
-        }
-        if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/i.test(cleanedQ)) {
-            return "Hey! Welcome to Connection Platform. What are you looking to do today?";
-        }
-        if (/will i be connected|can i get connected|is this real/i.test(cleanedQ)) {
-            return "Yes, once you complete your current step and verification, we match you right here on Connection Platform.";
-        }
-        if (actions.length) {
-            const names = selectedConnections.map(c => c.label).join(" and ");
-            return `Got it, I updated your selection to ${names || "your pick"}.`;
-        }
-        return "I'm right here with you. Ask whatever you need about what's on this screen.";
-    }
-
-    async function callGroqWithModelFallback(messages) {
-        let lastErr = null;
-        for (const model of GROQ_MODELS) {
-            const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-                method: "POST",
-                headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
-                body: JSON.stringify({ model, temperature: 0.45, max_tokens: 180, messages })
-            });
-            if (res.ok) return res.json();
-            lastErr = new Error(`HTTP ${res.status}`);
-        }
-        throw lastErr || new Error("Groq request failed");
-    }
-
-    async function askGroqAssistant(userQuestion) {
-        const cleanedQ = normalizeSpokenTranscript(userQuestion);
-        voiceHistory.push({ role: "user", text: cleanedQ });
-        document.getElementById("siriCaptionPill").textContent = "Thinking...";
-
-        if (isPersonalOrUnnecessaryQuestion(cleanedQ)) {
-            const refusal = "No, I can't do that.";
-            voiceHistory.push({ role: "ai", text: refusal });
-            speakAiText(refusal, { showDock: true, keepListeningAfter: siriActive });
-            return;
-        }
-        if (isFuturePaymentQuestion(cleanedQ)) {
-            const holdReply = "Please, let's finish with this your connection before moving to the next connection.";
-            voiceHistory.push({ role: "ai", text: holdReply });
-            speakAiText(holdReply, { showDock: true, keepListeningAfter: siriActive });
-            return;
-        }
-
-        const inferred = inferConnectionActionsFromText(cleanedQ);
-        if (inferred.some(a => a.type === "ask_serious_location")) {
-            const askReply = "Inside Nigeria or outside Nigeria?";
-            voiceHistory.push({ role: "ai", text: askReply });
-            executeAiActions(inferred.filter(a => a.type !== "ask_serious_location"));
-            speakAiText(askReply, { showDock: true, keepListeningAfter: siriActive });
-            return;
-        }
-
-        const snapshot = getVisibleScreenSnapshot();
+    function loadFunnelState() {
         try {
-            const data = await callGroqWithModelFallback([
-                { role: "system", content: PLATFORM_AI_SYSTEM_PROMPT },
-                ...voiceHistory.slice(-8).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
-                { role: "user", content: `LIVE SCREEN SNAPSHOT: ${JSON.stringify(snapshot)}\nUser says: ${cleanedQ}` }
-            ]);
-            const extracted = extractReplyAndActions(data?.choices?.[0]?.message?.content || "");
-            const actions = extracted.actions.length ? extracted.actions : inferred;
-            executeAiActions(actions);
-            const finalReply = sanitizeSpeechText(extracted.reply) || buildFluentFallback(cleanedQ, actions);
-            voiceHistory.push({ role: "ai", text: finalReply });
-            speakAiText(finalReply, { showDock: true, keepListeningAfter: siriActive });
-        } catch (_) {
-            executeAiActions(inferred);
-            const fluentReply = buildFluentFallback(cleanedQ, inferred);
-            voiceHistory.push({ role: "ai", text: fluentReply });
-            speakAiText(fluentReply, { showDock: true, keepListeningAfter: siriActive });
-        }
+            const raw = JSON.parse(localStorage.getItem(FUNNEL_STATE_KEY) || "null");
+            if (raw && typeof raw === "object") return { ...defaultFunnelState(), ...raw };
+        } catch (_) {}
+        return defaultFunnelState();
     }
 
-    function executeAiActions(actions) {
-        if (!Array.isArray(actions)) return;
-        actions.forEach(act => {
-            if (!act || !act.type) return;
-            const id = String(act.id || "");
-            if (act.type === "select_connection" && CONNECTION_OPTIONS[id]) { if (!selectedConnections.some(c => String(c.id) === id)) toggleConnection(id); }
-            else if (act.type === "deselect_connection" && CONNECTION_OPTIONS[id]) { if (selectedConnections.some(c => String(c.id) === id)) toggleConnection(id); }
-            else if (act.type === "open_sex_video") openSexVideoLink();
-            else if (act.type === "get_connected" && currentActiveScreenId === "screenStart") { cancelSiriByTap(); proceedFromConnectionSelection(); }
-            else if (act.type === "change_connection") { cancelSiriByTap(); openChangeConnectionFromFlow(); }
-            else if (act.type === "pay_membership" && currentActiveScreenId === "screenSelectionSummary") { cancelSiriByTap(); payMembershipFeeViaPaystack(); }
-            else if (act.type === "select_tier" && currentActiveScreenId === "screenFinalTiers") { const btn = document.querySelector(`.tier-option-btn[data-tier="${act.tier}"]`); if (btn) selectFinalTier(btn); }
-            else if (act.type === "open_whatsapp") openWhatsAppContact();
-            else if (act.type === "download_card") downloadMembershipCardToPhone();
+    let funnelState = loadFunnelState();
+    function saveFunnelState() { try { localStorage.setItem(FUNNEL_STATE_KEY, JSON.stringify(funnelState)); } catch (_) {} }
+
+    let chatHistory = [];
+    let hasUserChatted = false;
+    try {
+        const savedHistory = localStorage.getItem('deepseek_chat_history');
+        if (savedHistory) {
+            chatHistory = JSON.parse(savedHistory).filter(m => m.role !== 'system');
+            hasUserChatted = chatHistory.some(m => m.role === 'user');
+        }
+    } catch (_) { chatHistory = []; }
+
+    let selectedConnections = Array.isArray(funnelState.connections) ? [...funnelState.connections] : [];
+    let pendingCategoryPage = localStorage.getItem('pending_category_page') || '';
+    let pendingCategoryName = localStorage.getItem('pending_category_name') || '';
+    let isSending = false;
+    let activeFeeModalMode = null;
+    let calcDebounceTimer = null;
+
+    function syncVisualViewport() {
+        const vv = window.visualViewport;
+        const container = document.getElementById('chatContainer');
+        if (!vv || !container || window.innerWidth >= 500) return;
+        container.style.top = `${vv.offsetTop}px`;
+        container.style.height = `${vv.height}px`;
+        container.style.transform = 'translateX(-50%)';
+        scrollToBottom(false);
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('vnToast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function openPhotoViewer(src) {
+        if (!src) return;
+        document.getElementById('photoViewerImg').src = src;
+        document.getElementById('photoViewerOverlay').classList.add('show');
+    }
+    function closePhotoViewer() {
+        document.getElementById('photoViewerOverlay').classList.remove('show');
+        document.getElementById('photoViewerImg').src = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadChatHistory();
+        checkReturnHandshake();
+        checkPersistentButtonState();
+        initWhatsAppVoiceNote();
+        scrollToBottom(false);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncVisualViewport);
+            window.visualViewport.addEventListener('scroll', syncVisualViewport);
+        }
+        syncVisualViewport();
+    });
+
+    function scrollToBottom(smooth = true) {
+        const chatBox = document.getElementById('chatBox');
+        if (!chatBox) return;
+        requestAnimationFrame(() => {
+            try { chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); }
+            catch (_) { chatBox.scrollTop = chatBox.scrollHeight; }
         });
     }
 
-    function showScreen(screenId) {
-        stopAiVoiceAndListen();
-        const targetId = VALID_SCREENS.has(screenId) ? screenId : "screenStart";
-        currentActiveScreenId = targetId;
-        document.querySelectorAll(".stage-screen").forEach(el => el.classList.remove("active"));
-        const target = document.getElementById(screenId);
-        if (target) {
-            target.classList.add("active");
-            target.scrollTop = 0;
-            if (screenId !== "screenWelcome") {
-                localStorage.setItem("cp_welcome_seen", "true");
-                localStorage.setItem("cp_current_screen", targetId);
-            }
-        }
-        syncTopAiUi();
+    function formatClockTime(d = new Date()) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); }
+    function formatDuration(sec) { const t = Math.max(0, Math.floor(sec || 0)); return `${Math.floor(t / 60)}:${t % 60 < 10 ? '0' : ''}${t % 60}`; }
+    function stripAsterisks(s) { return s ? s.replace(/\*/g, '') : ''; }
+    function sanitizeAssistantReply(s) {
+        if (!s) return '';
+        return stripAsterisks(s)
+            .replace(/\[PAYMENT_VERIFIED_UNLOCK\]/gi, '')
+            .replace(/\[SHOW_CHANGE_MATCH_BUTTON\]/gi, '')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
     }
 
-    function savePendingPaymentRecord(record) { localStorage.setItem("cp_pending_payment", JSON.stringify(record)); }
-    function clearPendingPaymentRecord() { localStorage.removeItem("cp_pending_payment"); }
-    function getPendingPaymentRecord() { try { return JSON.parse(localStorage.getItem("cp_pending_payment") || "null"); } catch (_) { return null; } }
-
-    async function verifyReferenceWithWorker(reference) {
-        if (!reference) return false;
+    function saveChatHistory() {
+        if (!hasUserChatted) return;
         try {
-            const res = await fetch(`${VERIFY_WORKER_URL}?reference=${encodeURIComponent(reference)}`, { method: "GET", cache: "no-store" });
-            if (!res.ok) return false;
-            const data = await res.json();
-            return Boolean(data && data.paid === true);
-        } catch (_) {
-            return false;
-        }
-    }
-
-    function handleUnpaidReturn(stageKey, errorBoxId = "summaryError") {
-        clearPendingPaymentRecord();
-        localStorage.setItem("cp_welcome_seen", "true");
-        if (stageKey === "membership") {
-            localStorage.removeItem("cp_membership_paid");
-            renderSelectionSummaryStage();
-            showScreen("screenSelectionSummary");
-            document.getElementById("summaryError").textContent = "Payment has not been completed yet. Complete your transfer to continue.";
-            return;
-        }
-        if (stageKey === "connection_fee") {
-            localStorage.removeItem("cp_phone_paid");
-            renderApprovalFeePickers();
-            showScreen("screenApproval");
-            document.getElementById("approvalError").textContent = "Payment has not been completed yet. Complete your transfer to continue.";
-            return;
-        }
-        if (stageKey === "final_tier") {
-            localStorage.removeItem("cp_final_tier_paid");
-            showScreen("screenFinalTiers");
-            document.getElementById("finalTierError").textContent = "Payment has not been completed yet. Complete your transfer to continue.";
-            return;
-        }
-        const box = document.getElementById(errorBoxId);
-        if (box) box.textContent = "Payment has not been completed yet. Complete your transfer to continue.";
-    }
-
-    function openSexVideoLink() { window.open(SEX_VIDEO_URL, "_blank", "noopener,noreferrer"); }
-    function formatNaira(n) { return "₦" + Number(n || 0).toLocaleString("en-NG"); }
-    function getMembershipTotalNgn() { return selectedConnections.reduce((sum, c) => sum + Number(MEMBERSHIP_FEE_MAP[String(c.id)] ?? 0), 0); }
-
-    function ensurePaystackScript() {
-        return new Promise((resolve) => {
-            if (typeof PaystackPop !== "undefined") return resolve(true);
-            const existing = document.querySelector('script[data-paystack-fallback="1"]');
-            if (existing) {
-                existing.addEventListener("load", () => resolve(typeof PaystackPop !== "undefined"), { once: true });
-                existing.addEventListener("error", () => resolve(false), { once: true });
-                return;
-            }
-            const s = document.createElement("script");
-            s.src = "https://js.paystack.co/v2/inline.js";
-            s.async = true;
-            s.dataset.paystackFallback = "1";
-            s.onload = () => resolve(typeof PaystackPop !== "undefined");
-            s.onerror = () => resolve(false);
-            document.head.appendChild(s);
-        });
-    }
-
-    async function launchPaystackTransfer(amountNgn, onSuccess, stageKey = "payment", errorBoxId = "summaryError") {
-        const cleanAmount = Math.max(0, Math.round(Number(amountNgn || 0)));
-        const errBox = document.getElementById(errorBoxId);
-        if (errBox) errBox.textContent = "";
-
-        if (cleanAmount <= 0) {
-            if (typeof onSuccess === "function") onSuccess();
-            return;
-        }
-
-        const loaded = await ensurePaystackScript();
-        if (!loaded || typeof PaystackPop === "undefined") {
-            if (errBox) errBox.textContent = "Paystack script blocked or offline. Disable ad-blockers/VPN and retry.";
-            return;
-        }
-
-        const txRef = "CP_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-        const email = `member.${Date.now().toString().slice(-6)}@connectionplatform.ng`;
-        savePendingPaymentRecord({ ref: txRef, amountNgn: cleanAmount, stageKey, createdAt: Date.now() });
-
-        const confirmPaid = async (returnedRef) => {
-            const refToCheck = returnedRef || txRef;
-            localStorage.setItem("cp_last_paystack_ref", refToCheck);
-            const overlay = document.getElementById("approvalLoadOverlay");
-            document.getElementById("loadOverlayTitle").textContent = "Checking Payment Status...";
-            document.getElementById("loadOverlaySubtitle").textContent = "Confirming your Paystack transfer status. Please wait.";
-            document.getElementById("loadOverlayTimer").textContent = "";
-            overlay.classList.add("show");
-            const verified = await verifyReferenceWithWorker(refToCheck);
-            overlay.classList.remove("show");
-            if (verified) {
-                clearPendingPaymentRecord();
-                if (typeof onSuccess === "function") onSuccess(refToCheck);
-            } else if (errBox) {
-                errBox.textContent = "Transfer not confirmed yet. Keep your reference and reopen to re-check.";
-            }
-        };
-
-        try {
-            if (typeof PaystackPop.setup === "function") {
-                const handler = PaystackPop.setup({
-                    key: PAYSTACK_PUBLIC_KEY,
-                    email,
-                    amount: cleanAmount * 100,
-                    currency: "NGN",
-                    channels: ["bank_transfer"],
-                    ref: txRef,
-                    callback: (response) => confirmPaid(response && response.reference),
-                    onClose: () => {
-                        if (errBox) errBox.textContent = "Checkout closed before payment completed. Tap Pay Now again to retry.";
-                    }
-                });
-                handler.openIframe();
-                return;
-            }
-
-            const popup = new PaystackPop();
-            popup.newTransaction({
-                key: PAYSTACK_PUBLIC_KEY,
-                email,
-                amount: cleanAmount * 100,
-                currency: "NGN",
-                ref: txRef,
-                onSuccess: (tran) => confirmPaid(tran && tran.reference),
-                onCancel: () => {
-                    if (errBox) errBox.textContent = "Checkout closed before payment completed. Tap Pay Now again to retry.";
+            const compact = chatHistory.map(m => {
+                if (m.isVoiceNote) {
+                    const c = { ...m };
+                    if (c.audioDataUrl && c.audioDataUrl.length > 260000) delete c.audioDataUrl;
+                    return c;
                 }
+                return m;
             });
-        } catch (_) {
-            if (errBox) errBox.textContent = "Unable to open Paystack checkout. Check your Paystack live key & bank transfer channel.";
+            localStorage.setItem('deepseek_chat_history', JSON.stringify(compact));
+        } catch (_) {}
+    }
+
+    function saveSelectedConnections() {
+        try {
+            funnelState.connections = selectedConnections;
+            saveFunnelState();
+            localStorage.setItem('selected_connections', JSON.stringify(selectedConnections));
+            if (selectedConnections.length > 0) {
+                pendingCategoryPage = selectedConnections[0].page;
+                pendingCategoryName = selectedConnections.map(c => c.label).join(', ');
+                localStorage.setItem('pending_category_page', pendingCategoryPage);
+                localStorage.setItem('pending_category_name', pendingCategoryName);
+                localStorage.setItem('selected_category_name', pendingCategoryName);
+            }
+        } catch (_) {}
+    }
+
+    async function syncConversationToSupabase(firstUserText = "") {
+        const mapped = chatHistory.filter(m => m.role === 'user' || m.role === 'assistant').map(m => ({
+            role: m.role, content: stripAsterisks(m.displayCaption || m.content || ''), time: m.time || formatClockTime()
+        }));
+        if (!hasUserChatted && !mapped.some(m => m.role === 'user')) return;
+        try {
+            let visitorId = localStorage.getItem('cp_visitor_id') || ('visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+            localStorage.setItem('cp_visitor_id', visitorId);
+            const visitorName = localStorage.getItem('cp_visitor_name') || ('Visitor #' + visitorId.slice(-4).toUpperCase());
+            const nowIso = new Date().toISOString();
+            const nowClock = formatClockTime();
+            const latest = mapped[mapped.length - 1];
+            const firstMsg = firstUserText || (mapped.find(m => m.role === 'user')?.content || '');
+            await fetch(`${SUPABASE_URL}/rest/v1/cp_conversations?on_conflict=id`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Prefer": "resolution=merge-duplicates,return=minimal" },
+                body: JSON.stringify({
+                    id: visitorId, name: visitorName, started_at: nowClock, last_time: nowClock,
+                    last_message_at: nowIso, first_message: firstMsg.slice(0, 200),
+                    last_message: (latest?.content || firstMsg).slice(0, 200),
+                    unread_count: latest?.role === 'user' ? 1 : 0, is_new: true, messages: mapped
+                })
+            });
+        } catch (_) {}
+    }
+
+    // Private Reset Code (3334)
+    function executePrivateReset() {
+        stopAnyPlayingVoiceNote();
+        [
+            'deepseek_chat_history', 'selected_connections', 'gallery_queue',
+            'queued_match_images', 'pending_match_images', 'membership_fee_paid',
+            'gallery_selection_completed', 'pending_category_page', 'pending_category_name',
+            'selected_category_name', 'unlocked_gallery_url', 'unlocked_gallery_name',
+            'active_gallery_queue_id', 'active_gallery_page', 'active_gallery_label',
+            'cp_hidden_sugar_payout', 'cp_hidden_paidchat_payout', 'cp_visitor_id', 'cp_visitor_name',
+            FUNNEL_STATE_KEY
+        ].forEach(k => localStorage.removeItem(k));
+        funnelState = defaultFunnelState();
+        chatHistory = [];
+        selectedConnections = [];
+        pendingCategoryPage = '';
+        pendingCategoryName = '';
+        hasUserChatted = false;
+        activeFeeModalMode = null;
+        isSending = false;
+        document.getElementById('feeModalOverlay').classList.remove('show');
+        closePhotoViewer();
+        document.getElementById('messageInput').value = '';
+        clearFile();
+        checkPersistentButtonState();
+        renderChatMessages();
+        showToast('Session reset');
+    }
+
+    function unlockGalleriesForConnections(items, preserveCollected = false) {
+        const src = Array.isArray(items) && items.length ? items : [{ id: 'default', label: pendingCategoryName || 'Match', page: pendingCategoryPage || 'serious_ng.html' }];
+        const queue = src.map((item, idx) => ({
+            queueId: `${item.id || idx}_${item.page}_${idx}`,
+            optionId: item.id || String(idx + 1),
+            label: item.label,
+            page: item.page,
+            completed: false
+        }));
+        funnelState.galleryUnlocked = true;
+        funnelState.step = "GALLERY_CHAIN";
+        funnelState.galleryQueue = queue;
+        funnelState.currentIndex = 0;
+        if (!preserveCollected) funnelState.collectedMatches = [];
+        funnelState.autoChainPending = false;
+        funnelState.awaitingChangeConnectionPick = false;
+        funnelState.awaitingChangePersonPick = false;
+        saveFunnelState();
+        localStorage.setItem('gallery_selection_completed', 'false');
+        saveGalleryQueue(queue);
+        checkPersistentButtonState();
+    }
+
+    // Full-Screen Custom Connection Fee Modal (NO formula/multiplier shown in UI)
+    function openFeeModal(mode) {
+        activeFeeModalMode = mode;
+        const overlay = document.getElementById('feeModalOverlay');
+        const title = document.getElementById('feeModalTitle');
+        const desc = document.getElementById('feeModalDesc');
+        const input = document.getElementById('feeModalInput');
+        const err = document.getElementById('feeModalError');
+        const payoutLabel = document.getElementById('feePayoutLabel');
+        err.textContent = '';
+        input.value = mode === 'sugar' ? '4500' : '5000';
+        if (mode === 'sugar') {
+            title.textContent = 'Sugar Mommy / Daddy Match';
+            desc.textContent = 'Enter an amount (₦4,500 – ₦20,000) to view the estimated payout per sex.';
+            payoutLabel.textContent = 'Your match will be paying you per sex';
+        } else {
+            title.textContent = 'Paid Chat Match';
+            desc.textContent = 'Enter an amount (₦5,000 – ₦50,000) to view the estimated payout per session.';
+            payoutLabel.textContent = 'Your match will be paying you per session';
         }
+        updateFeeModalPayout();
+        overlay.classList.add('show');
+        setTimeout(() => input.focus(), 100);
     }
 
-    function renderConnectionList() {
-        const listEl = document.getElementById("connectionList"); listEl.innerHTML = "";
-        const selectedIds = new Set(selectedConnections.map(c => String(c.id)));
-        const heartSvg = `<svg class="heart-pulse-svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
-        Object.values(CONNECTION_OPTIONS).forEach(opt => {
-            const sel = selectedIds.has(String(opt.id));
-            const btn = document.createElement("button"); btn.type = "button";
-            btn.className = "connection-item-btn" + (sel ? " selected" : "");
-            btn.innerHTML = `<span class="conn-left">${sel ? heartSvg : `<span class="conn-check-box"></span>`}<span>${opt.label}</span></span>`;
-            btn.onclick = () => toggleConnection(opt.id);
-            listEl.appendChild(btn);
-        });
-        document.getElementById("selectedCountText").textContent = `${selectedConnections.length} selected`;
-        document.getElementById("selectedNamesPreview").textContent = selectedConnections.length ? selectedConnections.map(c => c.label).join(", ") : "None";
+    async function fetchServerPayoutCalc(amount, mode) {
+        const mult = mode === 'sugar' ? 45 : 48;
+        try {
+            const res = await fetch(BACKEND_CALC_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount, mode })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && typeof data.payout === 'number') return { payout: data.payout };
+            }
+        } catch (_) {}
+        return { payout: amount * mult };
     }
 
-    function toggleConnection(id) {
-        const strId = String(id), opt = CONNECTION_OPTIONS[strId]; if (!opt) return;
-        const idx = selectedConnections.findIndex(c => String(c.id) === strId);
-        if (idx >= 0) selectedConnections.splice(idx, 1);
-        else {
-            if (SINGLE_SELECTION_IDS.has(strId)) selectedConnections = selectedConnections.filter(c => !SINGLE_SELECTION_IDS.has(String(c.id)));
-            selectedConnections.push(opt);
+    function updateFeeModalPayout() {
+        const val = Number(document.getElementById('feeModalInput').value || 0);
+        const mode = activeFeeModalMode || 'sugar';
+        clearTimeout(calcDebounceTimer);
+        calcDebounceTimer = setTimeout(async () => {
+            if (val <= 0) { document.getElementById('feePayoutAmount').textContent = '₦0'; return; }
+            const calc = await fetchServerPayoutCalc(val, mode);
+            document.getElementById('feePayoutAmount').textContent = `₦${calc.payout.toLocaleString('en-NG')}`;
+        }, 120);
+    }
+
+    async function submitFeeModal() {
+        const val = Number(document.getElementById('feeModalInput').value || 0);
+        const err = document.getElementById('feeModalError');
+        if (activeFeeModalMode === 'sugar' && (val < 4500 || val > 20000)) {
+            err.textContent = 'Enter an amount between ₦4,500 and ₦20,000.';
+            return;
         }
-        localStorage.setItem("cp_selected_connections", JSON.stringify(selectedConnections));
-        document.getElementById("startError").textContent = "";
-        renderConnectionList();
-    }
-
-    function proceedFromConnectionSelection() {
-        if (!selectedConnections.length) { document.getElementById("startError").textContent = "Please select at least one connection."; return; }
-        cancelSiriByTap();
-        document.getElementById("locationModal").classList.add("show"); syncTopAiUi();
-        setTimeout(() => {
-            localStorage.setItem("cp_detected_location", "Nearby Location");
-            document.getElementById("locationModal").classList.remove("show");
-            const queue = selectedConnections.map((item, idx) => ({ queueId: `${item.id}_${idx}`, id: item.id, label: item.label, page: item.page, completed: false, pickedImages: [] }));
-            localStorage.setItem("cp_gallery_queue", JSON.stringify(queue));
-            localStorage.setItem("cp_active_gallery_queue_id", queue[0].queueId);
-            window.location.href = queue[0].page;
-        }, 4000);
-    }
-
-    function openChangeConnectionFromFlow() { localStorage.removeItem("cp_gallery_queue"); localStorage.removeItem("cp_active_gallery_queue_id"); renderConnectionList(); showScreen("screenStart"); }
-
-    function renderSelectionSummaryStage() {
-        let bundle = []; try { bundle = JSON.parse(localStorage.getItem("cp_background_selected_images") || "[]"); } catch (_) {}
-        const preview = document.getElementById("selectedPreviewContainer"); preview.innerHTML = "";
-        const groups = bundle.length ? bundle : selectedConnections.map(c => ({ id: c.id, label: c.label, count: 0, images: [] }));
-        groups.forEach(g => {
-            const imgs = Array.isArray(g.images) ? g.images : [];
-            const block = document.createElement("div"); block.className = "picked-group-block";
-            block.innerHTML = `<div class="picked-group-header"><span>${g.label}</span><span>${imgs.length} picture(s) chosen</span></div>` + (imgs.length ? `<div class="picked-thumbs-row">${imgs.map(s => `<img class="picked-thumb-img" src="${s}" />`).join("")}</div>` : "");
-            preview.appendChild(block);
+        if (activeFeeModalMode === 'paid_chat' && (val < 5000 || val > 50000)) {
+            err.textContent = 'Enter an amount between ₦5,000 and ₦50,000.';
+            return;
+        }
+        const calc = await fetchServerPayoutCalc(val, activeFeeModalMode);
+        const isSugar = activeFeeModalMode === 'sugar';
+        funnelState.modalEntries.push({
+            mode: activeFeeModalMode,
+            label: isSugar ? 'Sugar mommy or Sugar daddy' : 'Get paid for chatting with rich people abroad',
+            feeAmount: val,
+            payout: calc.payout,
+            payoutLabel: isSugar ? 'per sex' : 'per session'
         });
-        const total = getMembershipTotalNgn(); localStorage.setItem("cp_membership_fee_amount", String(total));
-        document.getElementById("membershipFeePanel").innerHTML = `<div class="info-panel-title">Membership Fee</div><div class="fee-reason-box">Why you are paying this membership fee: This covers your membership fee as well as platform maintenance, Facebook ads, profile verification, server hosting, and support operations so we can keep connecting members.</div>${selectedConnections.map(i => `<div class="kv-row"><span>${i.label}</span><strong>${formatNaira(MEMBERSHIP_FEE_MAP[String(i.id)] ?? 0)}</strong></div>`).join("")}<div class="kv-row"><span>Total Membership Fee</span><strong style="color:#15803d;">${formatNaira(total)}</strong></div>`;
+        const nextModal = Array.isArray(funnelState.pendingModalQueue) ? funnelState.pendingModalQueue.shift() : null;
+        saveFunnelState();
+        document.getElementById('feeModalOverlay').classList.remove('show');
+        if (nextModal) { setTimeout(() => openFeeModal(nextModal), 300); return; }
+        funnelState.step = "AWAIT_WHATSAPP";
+        saveFunnelState();
+        const botMsg = { role: 'assistant', content: `Match confirmed (estimated payout ${isSugar ? 'per sex' : 'per session'}: ₦${calc.payout.toLocaleString('en-NG')}). What is your active WhatsApp number?`, time: formatClockTime() };
+        chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
     }
 
-    function payMembershipFeeViaPaystack() {
-        const total = getMembershipTotalNgn();
-        localStorage.setItem("cp_membership_fee_amount", String(total));
-        launchPaystackTransfer(total, () => {
-            localStorage.setItem("cp_membership_paid", "true");
-            showScreen("screenPostPayProfile");
-        }, "membership", "summaryError");
+    function downloadMembershipCardPng() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080; canvas.height = 675;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#181817'); grad.addColorStop(0.5, '#2a2824'); grad.addColorStop(1, '#181817');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f3efe6'; ctx.font = '900 32px sans-serif'; ctx.fillText('CONNECTION PLATFORM', 56, 86);
+        ctx.fillStyle = '#d8d0c0'; ctx.font = '700 22px sans-serif'; ctx.fillText('WhatsApp Only: ' + WHATSAPP_ONLY_NUMBER, 56, 568);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 76px sans-serif'; ctx.fillText(MEMBERSHIP_CARD_ID, canvas.width - 56, 335);
+        ctx.fillStyle = '#f3efe6'; ctx.font = 'italic 700 28px sans-serif'; ctx.fillText((pendingCategoryName || 'Connection').slice(0, 34), canvas.width - 56, 545);
+        canvas.toBlob(async (blob) => {
+            if (!blob) return;
+            const fileName = `Connection-Platform-${MEMBERSHIP_CARD_ID}.png`;
+            if (navigator.canShare && navigator.share) {
+                try {
+                    const file = new File([blob], fileName, { type: 'image/png' });
+                    if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Connection Platform Membership Card' }); showToast('Card ready to save'); return; }
+                } catch (_) {}
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            showToast('Card downloaded');
+        }, 'image/png');
     }
 
-    function persistDraftInputs() {
-        const nameVal = (document.getElementById("regNameInput").value || "").trim();
-        const locVal = (document.getElementById("regLocationInput").value || "").trim();
-        localStorage.setItem("cp_user_profile", JSON.stringify({ name: nameVal, location: locVal || localStorage.getItem("cp_detected_location") || "Nigeria" }));
+    function buildCollageHtml(photos) {
+        const list = Array.isArray(photos) ? photos.filter(Boolean) : [];
+        if (!list.length) return '';
+        const countClass = list.length === 1 ? 'c-1' : list.length === 2 ? 'c-2' : list.length === 3 ? 'c-3' : 'c-4';
+        const visible = list.slice(0, 4);
+        const extra = list.length - 4;
+        const tiles = visible.map((src, idx) => {
+            const safeSrc = escapeHtml(src);
+            const moreOverlay = (idx === 3 && extra > 0) ? `<div class="wa-collage-more">+${extra}</div>` : '';
+            return `<div class="wa-collage-tile" onclick="openPhotoViewer('${safeSrc}')"><img src="${safeSrc}" alt="Match photo">${moreOverlay}</div>`;
+        }).join('');
+        return `<div class="wa-collage ${countClass}">${tiles}</div>`;
     }
 
-    function handleRegPhotoChange(input) {
-        if (!input.files || !input.files[0]) return;
-        const file = input.files[0];
-        document.getElementById("regPhotoFileName").textContent = file.name;
-        const reader = new FileReader();
-        reader.onload = e => {
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement("canvas");
-                const maxDim = 480;
-                const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-                canvas.width = Math.round(img.width * scale);
-                canvas.height = Math.round(img.height * scale);
-                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-                userPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.8);
-                try { localStorage.setItem("cp_user_photo_data", userPhotoDataUrl); } catch (_) {}
-                const preview = document.getElementById("regPhotoPreview");
-                preview.src = userPhotoDataUrl;
-                preview.classList.add("visible");
-                document.getElementById("regPhotoPlaceholder").style.display = "none";
+    function createMessageElement(msg) {
+        const div = document.createElement('div');
+        const isUser = msg.role !== 'assistant';
+        div.className = `message ${isUser ? 'user' : 'bot'}`;
+        const metaHtml = `<span class="msg-meta">${msg.time || formatClockTime()}${isUser ? BLUE_TICKS_SVG : ''}</span>`;
+
+        if (msg.isVoiceNote) {
+            div.classList.add('voice-msg');
+            const peaks = Array.isArray(msg.peaks) && msg.peaks.length ? msg.peaks : [24,48,72,35,88,60,42,92,76,30,64,84,52,38,70,90,45,62,80,34,58,74,40,66,50,30,44,28];
+            const barsHtml = peaks.map(h => `<div class="vn-bar" style="height:${Math.max(16, Math.min(100, h))}%"></div>`).join('');
+            const transcriptHtml = msg.transcript ? `<div class="vn-transcript-note">"${escapeHtml(msg.transcript)}"</div>` : '';
+            div.innerHTML = `
+                <div class="vn-bubble-row">
+                    <button type="button" class="vn-play-btn" aria-label="Play voice note">${PLAY_SVG}</button>
+                    <button type="button" class="vn-speed-pill" style="display:none;">1x</button>
+                    <div class="vn-wave-wrap">
+                        <div class="vn-wave-bars">${barsHtml}<div class="vn-scrubber-dot"></div></div>
+                        <div class="vn-sub-row"><span class="vn-dur-label">${formatDuration(msg.duration || 0)}</span>${metaHtml}</div>
+                    </div>
+                    <div class="vn-avatar-badge">
+                        <img src="${USER_AVATAR_FALLBACK}" alt="User">
+                        <span class="vn-mic-tag">${SMALL_MIC_SVG}</span>
+                    </div>
+                </div>
+                ${transcriptHtml}
+            `;
+            bindVoiceNotePlayer(div, msg);
+            return div;
+        }
+
+        if (Array.isArray(msg.photos) && msg.photos.length > 0) {
+            div.innerHTML = `${buildCollageHtml(msg.photos)}<span class="msg-body">${formatText(msg.displayCaption || '')}</span>${metaHtml}`;
+        } else if (msg.imageUrl) {
+            div.innerHTML = `<div class="wa-collage c-1"><div class="wa-collage-tile" onclick="openPhotoViewer('${escapeHtml(msg.imageUrl)}')"><img src="${escapeHtml(msg.imageUrl)}" alt="Photo"></div></div><span class="msg-body">${formatText(msg.displayCaption || '')}</span>${metaHtml}`;
+        } else {
+            let extra = '';
+            if (!isUser && funnelState.completed && (msg.content || '').includes(MEMBERSHIP_CARD_ID)) {
+                extra = `<button type="button" class="card-download-btn" onclick="downloadMembershipCardPng()">Download Membership Card (${MEMBERSHIP_CARD_ID})</button>`;
+            }
+            div.innerHTML = `<span class="msg-body">${formatText(msg.content)}</span>${extra}${metaHtml}`;
+        }
+        return div;
+    }
+
+    function appendSingleMessageToDOM(msg) {
+        const chatBox = document.getElementById('chatBox');
+        if (!chatBox || msg.role === 'system') return;
+        const loadingEl = document.getElementById('loading-msg');
+        const div = createMessageElement(msg);
+        if (loadingEl) chatBox.insertBefore(div, loadingEl);
+        else chatBox.appendChild(div);
+        scrollToBottom(true);
+    }
+
+    function loadChatHistory() { renderChatMessages(); }
+
+    function renderChatMessages() {
+        const chatBox = document.getElementById('chatBox');
+        chatBox.innerHTML = '';
+        const datePill = document.createElement('div');
+        datePill.className = 'wa-date-pill'; datePill.textContent = 'Today';
+        chatBox.appendChild(datePill);
+        const encBanner = document.createElement('div');
+        encBanner.className = 'wa-encrypt-banner';
+        encBanner.textContent = '🔒 Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them.';
+        chatBox.appendChild(encBanner);
+
+        if (!hasUserChatted && chatHistory.length === 0) {
+            chatBox.appendChild(createMessageElement({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() }));
+            scrollToBottom(false);
+            return;
+        }
+        chatHistory.forEach(msg => { if (msg.role !== 'system') chatBox.appendChild(createMessageElement(msg)); });
+        scrollToBottom(false);
+    }
+
+    // Audio Chimes & Replay
+    let audioCtx = null;
+    function getAudioCtx() {
+        if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+    }
+    function playWhatsAppTone(type) {
+        try {
+            const ctx = getAudioCtx(); if (!ctx) return;
+            const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.connect(gain); gain.connect(ctx.destination);
+            if (type === 'start') { osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(780, now + 0.09); }
+            else if (type === 'send') { osc.frequency.setValueAtTime(640, now); osc.frequency.exponentialRampToValueAtTime(980, now + 0.08); }
+            else { osc.type = 'triangle'; osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(220, now + 0.12); }
+            gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.start(now); osc.stop(now + 0.13);
+        } catch (_) {}
+    }
+
+    let activeAudioPlayer = null, activeAudioCleanup = null;
+    function stopAnyPlayingVoiceNote() {
+        if (activeAudioPlayer) { try { activeAudioPlayer.pause(); } catch (_) {} activeAudioPlayer = null; }
+        if (typeof activeAudioCleanup === 'function') { activeAudioCleanup(); activeAudioCleanup = null; }
+        if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    }
+
+    function bindVoiceNotePlayer(bubbleEl, msg) {
+        const playBtn = bubbleEl.querySelector('.vn-play-btn');
+        const speedPill = bubbleEl.querySelector('.vn-speed-pill');
+        const waveBarsWrap = bubbleEl.querySelector('.vn-wave-bars');
+        const bars = Array.from(bubbleEl.querySelectorAll('.vn-bar'));
+        const dot = bubbleEl.querySelector('.vn-scrubber-dot');
+        const durLabel = bubbleEl.querySelector('.vn-dur-label');
+        const speeds = [1, 1.5, 2];
+        let speedIdx = 0, audioObj = null, simTimer = null, simElapsed = 0;
+        const totalDur = Math.max(1, Number(msg.duration) || 1);
+
+        function updateProgressUI(ratio, curSec) {
+            const c = Math.max(0, Math.min(1, ratio));
+            const activeCount = Math.round(c * bars.length);
+            bars.forEach((b, i) => b.classList.toggle('played', i < activeCount));
+            dot.style.left = `${c * 100}%`;
+            durLabel.textContent = formatDuration(curSec);
+        }
+        function resetToIdle() {
+            playBtn.innerHTML = PLAY_SVG; speedPill.style.display = 'none';
+            bars.forEach(b => b.classList.remove('played'));
+            dot.style.left = '0%'; durLabel.textContent = formatDuration(totalDur);
+            if (simTimer) { clearInterval(simTimer); simTimer = null; }
+            simElapsed = 0;
+        }
+        speedPill.addEventListener('click', (e) => {
+            e.stopPropagation(); speedIdx = (speedIdx + 1) % speeds.length;
+            speedPill.textContent = `${speeds[speedIdx]}x`;
+            if (audioObj) audioObj.playbackRate = speeds[speedIdx];
+        });
+        waveBarsWrap.addEventListener('click', (e) => {
+            const r = waveBarsWrap.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+            if (audioObj && isFinite(audioObj.duration) && audioObj.duration > 0) { audioObj.currentTime = ratio * audioObj.duration; updateProgressUI(ratio, audioObj.currentTime); }
+            else { simElapsed = ratio * totalDur; updateProgressUI(ratio, simElapsed); }
+        });
+        playBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const audioSrc = msg.audioUrl || msg.audioDataUrl;
+            if (audioObj && !audioObj.paused) { audioObj.pause(); playBtn.innerHTML = PLAY_SVG; speedPill.style.display = 'none'; return; }
+            if (simTimer) { clearInterval(simTimer); simTimer = null; playBtn.innerHTML = PLAY_SVG; speedPill.style.display = 'none'; return; }
+            stopAnyPlayingVoiceNote();
+            playBtn.innerHTML = PAUSE_SVG; speedPill.style.display = 'inline-block';
+            if (audioSrc) {
+                audioObj = new Audio(audioSrc); audioObj.playbackRate = speeds[speedIdx];
+                audioObj.addEventListener('timeupdate', () => { const d = (isFinite(audioObj.duration) && audioObj.duration > 0) ? audioObj.duration : totalDur; updateProgressUI(audioObj.currentTime / d, audioObj.currentTime); });
+                audioObj.addEventListener('ended', () => { resetToIdle(); audioObj = null; activeAudioPlayer = null; activeAudioCleanup = null; });
+                activeAudioPlayer = audioObj; activeAudioCleanup = () => { resetToIdle(); audioObj = null; };
+                audioObj.play().catch(() => resetToIdle());
+                return;
+            }
+            activeAudioCleanup = () => resetToIdle();
+            simTimer = setInterval(() => {
+                simElapsed += 0.1 * speeds[speedIdx];
+                if (simElapsed >= totalDur) { resetToIdle(); activeAudioCleanup = null; }
+                else updateProgressUI(simElapsed / totalDur, simElapsed);
+            }, 100);
+        });
+    }
+
+    // Voice Note Recorder
+    let mediaRecorder = null, mediaStream = null, audioChunks = [], vnSpeechRec = null, vnTranscript = '';
+    let vnIsRecording = false, vnIsPaused = false, vnIsLocked = false, vnStartTime = 0, vnAccumulatedMs = 0;
+    let vnTimerInterval = null, vnAnalyser = null, vnAnimFrame = null, vnPeaks = [], vnStartX = 0, vnStartY = 0, vnActivePointerId = null;
+    const actionBtn = document.getElementById('mainActionBtn');
+
+    function initWhatsAppVoiceNote() {
+        const liveBars = document.getElementById('vnLiveBars');
+        if (liveBars && liveBars.children.length === 0) { for (let i = 0; i < 34; i++) liveBars.appendChild(document.createElement('span')); }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+            vnSpeechRec = new SR(); vnSpeechRec.lang = 'en-NG'; vnSpeechRec.continuous = true; vnSpeechRec.interimResults = true;
+            vnSpeechRec.onresult = (ev) => {
+                let f = '', i = '';
+                for (let k = 0; k < ev.results.length; k++) { if (ev.results[k].isFinal) f += ev.results[k][0].transcript + ' '; else i += ev.results[k][0].transcript; }
+                vnTranscript = (f + i).trim();
             };
-            img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
+            vnSpeechRec.onerror = () => {};
+        }
+    }
+    function getCurrentRecordingSeconds() { return (vnAccumulatedMs + ((vnIsRecording && !vnIsPaused) ? (Date.now() - vnStartTime) : 0)) / 1000; }
+    function updateRecordTimers() { const f = formatDuration(getCurrentRecordingSeconds()); document.getElementById('vnHoldTimer').textContent = f; document.getElementById('vnLockedTimer').textContent = f; }
+    function startLiveWaveformLoop() {
+        const liveBars = Array.from(document.querySelectorAll('#vnLiveBars span'));
+        const dataArray = vnAnalyser ? new Uint8Array(vnAnalyser.frequencyBinCount) : null;
+        function tick() {
+            if (!vnIsRecording) return;
+            let level = 18;
+            if (!vnIsPaused) {
+                if (vnAnalyser && dataArray) { vnAnalyser.getByteFrequencyData(dataArray); let s = 0; for (let i = 0; i < 24; i++) s += dataArray[i] || 0; level = Math.max(15, Math.min(100, Math.round((s / 24 / 180) * 100))); }
+                else level = Math.floor(22 + Math.random() * 68);
+                vnPeaks.push(level);
+                if (liveBars.length > 0) { const first = liveBars[0]; first.style.height = `${Math.max(4, Math.round((level / 100) * 24))}px`; document.getElementById('vnLiveBars').appendChild(first); }
+            }
+            vnAnimFrame = requestAnimationFrame(tick);
+        }
+        vnAnimFrame = requestAnimationFrame(tick);
+    }
+    async function beginVoiceNoteRecording(e) {
+        if (vnIsRecording || isSending || document.getElementById('inputAreaBox').classList.contains('disabled')) return;
+        stopAnyPlayingVoiceNote();
+        vnIsRecording = true; vnIsPaused = false; vnIsLocked = false; vnTranscript = ''; vnPeaks = []; audioChunks = []; vnAccumulatedMs = 0;
+        vnStartTime = Date.now(); vnStartX = e.clientX || 0; vnStartY = e.clientY || 0;
+        playWhatsAppTone('start'); actionBtn.classList.add('holding');
+        document.getElementById('vnHoldBar').classList.add('show'); document.getElementById('vnLockPill').classList.add('show');
+        document.getElementById('vnSlideHint').style.transform = 'translateX(0px)'; document.getElementById('vnSlideHint').style.opacity = '1';
+        updateRecordTimers(); vnTimerInterval = setInterval(updateRecordTimers, 150);
+        if (vnSpeechRec) { try { vnSpeechRec.start(); } catch (_) {} }
+        try {
+            if (navigator.mediaDevices?.getUserMedia) {
+                mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                if (!vnIsRecording) { mediaStream.getTracks().forEach(t => t.stop()); return; }
+                const ctx = getAudioCtx();
+                if (ctx) { const src = ctx.createMediaStreamSource(mediaStream); vnAnalyser = ctx.createAnalyser(); vnAnalyser.fftSize = 64; src.connect(vnAnalyser); }
+                mediaRecorder = new MediaRecorder(mediaStream);
+                mediaRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) audioChunks.push(ev.data); };
+                mediaRecorder.start(150);
+            }
+        } catch (_) {}
+        startLiveWaveformLoop();
+    }
+    function lockVoiceNoteRecording() {
+        if (!vnIsRecording || vnIsLocked) return;
+        vnIsLocked = true; actionBtn.classList.remove('holding');
+        document.getElementById('vnHoldBar').classList.remove('show'); document.getElementById('vnLockPill').classList.remove('show');
+        document.getElementById('vnLockedDock').classList.add('show');
+    }
+    function togglePauseVoiceNote() {
+        if (!vnIsRecording || !vnIsLocked) return;
+        const pauseBtn = document.getElementById('vnPauseBtn');
+        if (!vnIsPaused) {
+            vnAccumulatedMs += Date.now() - vnStartTime; vnIsPaused = true;
+            if (mediaRecorder?.state === 'recording') { try { mediaRecorder.pause(); } catch (_) {} }
+            if (vnSpeechRec) { try { vnSpeechRec.stop(); } catch (_) {} }
+            pauseBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
+        } else {
+            vnStartTime = Date.now(); vnIsPaused = false;
+            if (mediaRecorder?.state === 'paused') { try { mediaRecorder.resume(); } catch (_) {} }
+            if (vnSpeechRec) { try { vnSpeechRec.start(); } catch (_) {} }
+            pauseBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;
+        }
+    }
+    function cleanupRecorderUI() {
+        vnIsRecording = false; vnIsPaused = false; vnIsLocked = false; vnActivePointerId = null;
+        if (vnTimerInterval) { clearInterval(vnTimerInterval); vnTimerInterval = null; }
+        if (vnAnimFrame) { cancelAnimationFrame(vnAnimFrame); vnAnimFrame = null; }
+        if (vnSpeechRec) { try { vnSpeechRec.stop(); } catch (_) {} }
+        actionBtn.classList.remove('holding');
+        document.getElementById('vnHoldBar').classList.remove('show');
+        document.getElementById('vnLockPill').classList.remove('show');
+        document.getElementById('vnLockedDock').classList.remove('show');
+        toggleInputButton();
+    }
+    function cancelVoiceNote(playTone = true) {
+        if (!vnIsRecording) return;
+        if (playTone) playWhatsAppTone('cancel');
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch (_) {} }
+        if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+        mediaRecorder = null; vnAnalyser = null; audioChunks = [];
+        cleanupRecorderUI(); showToast('Voice note canceled');
+    }
+    async function manualSendVoiceNote() { if (vnIsRecording) await finishAndSendVoiceNote(true); }
+    async function finishAndSendVoiceNote(forceManual = false) {
+        if (!vnIsRecording) return;
+        const sec = getCurrentRecordingSeconds();
+        if (!forceManual && sec < 2.0) { cancelVoiceNote(true); return; }
+        if (forceManual && sec < 0.6) { cancelVoiceNote(true); return; }
+        const durationSec = Math.max(1, Math.round(sec));
+        const capturedTranscript = vnTranscript.trim();
+        const peaks = Array.from({ length: 28 }, (_, i) => !vnPeaks.length ? (22 + ((i * 19) % 68)) : Math.max(16, Math.min(100, vnPeaks[Math.floor((i / 28) * vnPeaks.length)] || 30)));
+        playWhatsAppTone('send');
+        const activeRec = mediaRecorder, activeStream = mediaStream;
+        mediaRecorder = null; mediaStream = null; vnAnalyser = null;
+        cleanupRecorderUI();
+        if (activeRec && activeRec.state !== 'inactive') await new Promise(r => { activeRec.onstop = r; try { activeRec.stop(); } catch (_) { r(); } });
+        if (activeStream) activeStream.getTracks().forEach(t => t.stop());
+        let audioUrl = '', audioDataUrl = '';
+        if (audioChunks.length > 0) {
+            const blob = new Blob(audioChunks, { type: activeRec?.mimeType || 'audio/webm' });
+            audioUrl = URL.createObjectURL(blob);
+            try { audioDataUrl = await new Promise(res => { const fr = new FileReader(); fr.onloadend = () => res(typeof fr.result === 'string' ? fr.result : ''); fr.onerror = () => res(''); fr.readAsDataURL(blob); }); } catch (_) {}
+        }
+        audioChunks = [];
+        if (isSending) return; isSending = true;
+        const wasFreshInitial = !hasUserChatted && chatHistory.length === 0;
+        if (!hasUserChatted) { hasUserChatted = true; if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() }); }
+        const apiText = capturedTranscript ? `[User sent a ${formatDuration(durationSec)} voice note saying]: "${capturedTranscript}"` : `[User sent a ${formatDuration(durationSec)} voice note]`;
+        const voiceMsgObj = { role: 'user', isVoiceNote: true, duration: durationSec, peaks, audioUrl, audioDataUrl, transcript: capturedTranscript, content: apiText, displayCaption: capturedTranscript ? `🎤 Voice note (${formatDuration(durationSec)}): ${capturedTranscript}` : `🎤 Voice note (${formatDuration(durationSec)})`, time: formatClockTime() };
+        chatHistory.push(voiceMsgObj);
+        if (wasFreshInitial) renderChatMessages(); else appendSingleMessageToDOM(voiceMsgObj);
+        saveChatHistory(); syncConversationToSupabase(voiceMsgObj.displayCaption);
+        appendLoadingMessage('Typing...');
+        triggerDeepSeekResponse({ lastUserText: capturedTranscript || apiText });
     }
 
-    function beginApprovalLoadingSequence() {
-        const nameVal = (document.getElementById("regNameInput").value || "").trim();
-        const locVal = (document.getElementById("regLocationInput").value || "").trim();
-        if (!nameVal) { document.getElementById("postPayProfileError").textContent = "Please enter your name."; return; }
-        if (!locVal) { document.getElementById("postPayProfileError").textContent = "Please enter your location."; return; }
-        if (!userPhotoDataUrl) { document.getElementById("postPayProfileError").textContent = "Please upload your picture."; return; }
-        document.getElementById("postPayProfileError").textContent = "";
-        persistDraftInputs();
-        cancelSiriByTap();
-        if (approvalCountdownInterval) clearInterval(approvalCountdownInterval);
-        const overlay = document.getElementById("approvalLoadOverlay"), timerEl = document.getElementById("loadOverlayTimer");
-        document.getElementById("loadOverlayTitle").textContent = "Verifying Your Connection...";
-        document.getElementById("loadOverlaySubtitle").textContent = "Checking if the person you are connecting with approves your connection and accepts to connect with you.";
-        overlay.classList.add("show"); syncTopAiUi();
-        let remaining = Math.floor(Math.random() * (10 - 8 + 1)) + 8;
-        const updateTimerLabel = () => { timerEl.textContent = `Verifying match approval... ${remaining}s`; };
-        updateTimerLabel();
-        approvalCountdownInterval = setInterval(() => {
-            remaining -= 1;
-            if (remaining <= 0) {
-                clearInterval(approvalCountdownInterval); approvalCountdownInterval = null;
-                overlay.classList.remove("show");
-                renderApprovalFeePickers();
-                showScreen("screenApproval");
-            } else updateTimerLabel();
+    actionBtn.addEventListener('pointerdown', (e) => { if (!document.getElementById('messageInput').value.trim() && !document.getElementById('fileInput').files[0]) { e.preventDefault(); vnActivePointerId = e.pointerId; try { actionBtn.setPointerCapture(e.pointerId); } catch (_) {} beginVoiceNoteRecording(e); } });
+    actionBtn.addEventListener('pointermove', (e) => {
+        if (!vnIsRecording || vnIsLocked || (vnActivePointerId !== null && e.pointerId !== vnActivePointerId)) return;
+        const dx = (e.clientX || 0) - vnStartX, dy = (e.clientY || 0) - vnStartY;
+        if (dx < -10) { document.getElementById('vnSlideHint').style.transform = `translateX(${Math.max(-95, dx)}px)`; document.getElementById('vnSlideHint').style.opacity = `${Math.max(0.15, 1 + dx / 110)}`; }
+        if (dx <= -95) { cancelVoiceNote(true); return; }
+        if (dy < -10) document.getElementById('vnLockPill').style.transform = `translateY(${Math.max(-28, dy * 0.45)}px)`;
+        if (dy <= -55) { document.getElementById('vnLockPill').style.transform = ''; lockVoiceNoteRecording(); }
+    });
+    actionBtn.addEventListener('pointerup', (e) => { if (vnIsRecording && !vnIsLocked) { e.preventDefault(); finishAndSendVoiceNote(false); } });
+    actionBtn.addEventListener('pointercancel', () => { if (vnIsRecording && !vnIsLocked) cancelVoiceNote(true); });
+    actionBtn.addEventListener('click', () => { if (document.getElementById('messageInput').value.trim() || document.getElementById('fileInput').files[0]) sendMessage(); });
+
+    function handleFileSelect(input) { if (input.files?.[0]) { document.getElementById('file-name').textContent = input.files[0].name; document.getElementById('file-preview').style.display = 'flex'; toggleInputButton(); } }
+    function clearFile() { document.getElementById('fileInput').value = ''; document.getElementById('file-preview').style.display = 'none'; toggleInputButton(); }
+    function toggleInputButton() {
+        const hasInput = Boolean(document.getElementById('messageInput').value.trim() || document.getElementById('fileInput').files[0]);
+        actionBtn.classList.toggle('send-mode', hasInput);
+        if (hasInput) actionBtn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>`;
+        else if (!vnIsRecording) actionBtn.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
+    }
+
+    function saveGalleryQueue(q) { try { localStorage.setItem('gallery_queue', JSON.stringify(q)); } catch (_) {} }
+
+    function checkPersistentButtonState() {
+        const area = document.getElementById('persistentButtonArea'), hint = document.getElementById('persistentButtonHint'), list = document.getElementById('persistentButtonList'), inputArea = document.getElementById('inputAreaBox');
+        if (!funnelState.galleryUnlocked || funnelState.step !== "GALLERY_CHAIN") { area.style.display = 'none'; inputArea.classList.remove('disabled'); return; }
+        const queue = funnelState.galleryQueue || [];
+        const nextIdx = queue.findIndex(item => !item.completed);
+        if (nextIdx === -1) { localStorage.setItem('gallery_selection_completed', 'true'); area.style.display = 'none'; inputArea.classList.remove('disabled'); return; }
+        const combinedNames = queue.map(q => q.label).join(', ');
+        hint.style.display = 'block';
+        hint.textContent = `Connections (${nextIdx + 1}/${queue.length}): ${combinedNames}`;
+        list.innerHTML = '';
+        const nextItem = queue[nextIdx];
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'match-gallery-btn';
+        btn.textContent = `Open Gallery — ${nextItem.label}`;
+        btn.onclick = () => {
+            funnelState.currentIndex = nextIdx; funnelState.autoChainPending = true; saveFunnelState();
+            localStorage.setItem('active_gallery_queue_id', nextItem.queueId); localStorage.setItem('active_gallery_page', nextItem.page);
+            localStorage.setItem('active_gallery_label', nextItem.label); localStorage.setItem('unlocked_gallery_url', nextItem.page);
+            localStorage.setItem('unlocked_gallery_name', nextItem.label);
+            window.location.href = nextItem.page;
+        };
+        list.appendChild(btn);
+        area.style.display = 'block'; inputArea.classList.add('disabled');
+    }
+
+    function checkReturnHandshake() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('returned') !== 'gallery') return;
+        window.history.replaceState({}, document.title, window.location.pathname);
+
+        const queue = Array.isArray(funnelState.galleryQueue) ? funnelState.galleryQueue : [];
+        if (queue.length === 0) { localStorage.removeItem('pending_match_images'); return; }
+
+        hasUserChatted = true;
+        if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() });
+        let savedImages = []; try { savedImages = JSON.parse(localStorage.getItem('pending_match_images') || '[]'); } catch (_) {}
+        const idx = queue.findIndex(item => !item.completed);
+        const activeItem = idx >= 0 ? queue[idx] : queue[queue.length - 1];
+
+        if (idx >= 0) {
+            queue[idx].completed = true;
+            const existingIdx = funnelState.collectedMatches.findIndex(m => m.page === activeItem.page && m.label === activeItem.label);
+            if (existingIdx >= 0) funnelState.collectedMatches[existingIdx] = { label: activeItem.label, page: activeItem.page, photos: savedImages };
+            else funnelState.collectedMatches.push({ label: activeItem.label, page: activeItem.page, photos: savedImages });
+        }
+        localStorage.removeItem('pending_match_images');
+        saveFunnelState();
+
+        const nextIdx = queue.findIndex(item => !item.completed);
+        if (nextIdx >= 0 && funnelState.autoChainPending) {
+            const nextItem = queue[nextIdx];
+            showToast(`Opening next gallery: ${nextItem.label}`);
+            localStorage.setItem('active_gallery_queue_id', nextItem.queueId); localStorage.setItem('active_gallery_page', nextItem.page);
+            localStorage.setItem('active_gallery_label', nextItem.label);
+            setTimeout(() => { window.location.href = nextItem.page; }, 650);
+            return;
+        }
+
+        funnelState.autoChainPending = false;
+        funnelState.galleryUnlocked = false;
+        funnelState.step = "AWAIT_SELFIE";
+        saveFunnelState();
+        localStorage.setItem('gallery_selection_completed', 'true');
+
+        if (savedImages.length > 0) {
+            chatHistory.push({
+                role: 'user',
+                content: `Selected match (${activeItem.label}, ${savedImages.length} photo${savedImages.length > 1 ? 's' : ''})`,
+                photos: savedImages,
+                displayCaption: `Selected match (${activeItem.label})`,
+                time: formatClockTime()
+            });
+        }
+
+        chatHistory.push({
+            role: 'assistant',
+            content: 'I have seen the pictures. Please send your pictures so that I can send it to them if they are interested in connecting with you.',
+            time: formatClockTime()
+        });
+        saveChatHistory(); syncConversationToSupabase('Completed match selection');
+        checkPersistentButtonState(); renderChatMessages();
+    }
+
+    function detectMultipleConnectionChoices(text) {
+        if (!text) return { choices: [], ambiguousSerious: false };
+        const map = new Map();
+        const noFees = text.replace(/(?:₦|NGN|N)\s*\d[\d,]*/gi, '');
+        for (const m of noFees.matchAll(/(?:\boption\s*)?([1-5])\b/gi)) { if (CONNECTION_OPTIONS[m[1]]) map.set(m[1], CONNECTION_OPTIONS[m[1]]); }
+        const l = text.toLowerCase();
+        if (/sugar\s*(mommy|mummy|daddy)|sugarmommy/i.test(l)) map.set('1', CONNECTION_OPTIONS['1']);
+        if (/hookup|short\s*time|sex\s*video\s*call|video\s*call|friends\s*with\s*benefits|fwb|sex\s*tape|fucking\s*mate/i.test(l)) map.set('2', CONNECTION_OPTIONS['2']);
+
+        const mentionsInNg = /serious\s*relationship\s*(?:in|within|inside)\s*nigeria|\bin\s*nigeria\b|\binside\s*nigeria\b/i.test(l);
+        const mentionsOutNg = /serious\s*relationship\s*(?:outside|out\s*of|abroad)\s*nigeria|\boutside\s*nigeria\b|\bout\s*of\s*nigeria\b|\babroad\b/i.test(l);
+        if (mentionsInNg) map.set('3', CONNECTION_OPTIONS['3']);
+        if (mentionsOutNg) map.set('4', CONNECTION_OPTIONS['4']);
+
+        if (funnelState.needsSeriousClarification && !mentionsInNg && !mentionsOutNg) {
+            if (/\bnigeria\b|\blocal\b|\bhome\b/i.test(l)) map.set('3', CONNECTION_OPTIONS['3']);
+            else if (/\boutside\b|\bforeign\b|\binternational\b|\boverseas\b/i.test(l)) map.set('4', CONNECTION_OPTIONS['4']);
+        }
+        const ambiguousSerious = /serious\s*relationship/i.test(l) && !mentionsInNg && !mentionsOutNg && !map.has('3') && !map.has('4');
+        if (/paid\s*for\s*chat|chatting\s*with\s*rich|chat\s*and\s*get\s*paid/i.test(l)) map.set('5', CONNECTION_OPTIONS['5']);
+        return { choices: Array.from(map.values()), ambiguousSerious };
+    }
+
+    function sendHardcodedGateReply(text) {
+        const botMsg = { role: "assistant", content: text, time: formatClockTime() };
+        chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
+    }
+
+    function run8to10SecVerification(activeCat) {
+        const overlay = document.getElementById('verifyOverlay'), timerEl = document.getElementById('verifyTimerText');
+        overlay.classList.add('show');
+        let sec = Math.floor(Math.random() * (10 - 8 + 1)) + 8;
+        timerEl.textContent = `${sec}s`;
+        const iv = setInterval(() => {
+            sec -= 1;
+            if (sec <= 0) {
+                clearInterval(iv); overlay.classList.remove('show');
+                funnelState.modalEntries = [];
+                const modalQueue = [];
+                if (selectedConnections.some(c => c.id === '1') || /sugar/i.test(activeCat)) modalQueue.push('sugar');
+                if (selectedConnections.some(c => c.id === '5') || /paid\s*for\s*chat/i.test(activeCat)) modalQueue.push('paid_chat');
+                if (modalQueue.length > 0) {
+                    const firstModal = modalQueue.shift();
+                    funnelState.pendingModalQueue = modalQueue;
+                    saveFunnelState();
+                    openFeeModal(firstModal);
+                    return;
+                }
+                funnelState.step = "AWAIT_WHATSAPP";
+                saveFunnelState();
+                const botMsg = { role: 'assistant', content: 'Your match is interested. What is your active WhatsApp number?', time: formatClockTime() };
+                chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
+            } else { timerEl.textContent = `${sec}s`; }
         }, 1000);
     }
 
-    function renderApprovalFeePickers() {
-        const container = document.getElementById("approvalFeePickersContainer"); container.innerHTML = "";
-        const activeList = selectedConnections.length ? selectedConnections : [CONNECTION_OPTIONS["1"]];
-        activeList.forEach(conn => {
-            const id = String(conn.id);
-            let options = id === "1" ? SUGAR_FEE_OPTIONS : id === "8" ? PAID_CHAT_FEE_OPTIONS : null;
-            if (!options) { chosenApprovalFees[id] = { ngn: Number(conn.feeAmount || 0), usd: null, label: conn.feeText, sub: "Connection fee" }; const box = document.createElement("div"); box.className = "info-panel"; box.innerHTML = `<div class="info-panel-title">${conn.label}</div><div class="info-panel-body">Connection fee: ${conn.feeText}</div>`; container.appendChild(box); return; }
-            if (!chosenApprovalFees[id]) chosenApprovalFees[id] = options[0];
-            const section = document.createElement("div"); section.className = "fee-picker-section";
-            section.innerHTML = `<div class="info-panel-title">${id === "1" ? `${conn.label} — Choose from ₦4,500 to ₦20,000` : `${conn.label} — Choose from $5 to $40 (Naira shown below)`}</div>`;
-            const scrollList = document.createElement("div"); scrollList.className = "fee-scroll-list";
-            options.forEach(opt => {
-                const btn = document.createElement("button"); btn.type = "button";
-                btn.className = "fee-choice-btn" + (chosenApprovalFees[id]?.id === opt.id ? " selected" : "");
-                btn.innerHTML = `<span class="fee-choice-main">${opt.label}</span><span class="fee-choice-sub">${opt.sub}</span>`;
-                btn.onclick = () => {
-                    chosenApprovalFees[id] = opt;
-                    localStorage.setItem("cp_chosen_approval_fees", JSON.stringify(chosenApprovalFees));
-                    renderApprovalFeePickers();
-                };
-                scrollList.appendChild(btn);
-            });
-            section.appendChild(scrollList); container.appendChild(section);
-        });
-        localStorage.setItem("cp_chosen_approval_fees", JSON.stringify(chosenApprovalFees));
-        const totalNgn = activeList.reduce((sum, conn) => { const id = String(conn.id); return sum + (id === "1" || id === "8" ? Number(chosenApprovalFees[id]?.ngn || 0) : Number(conn.feeAmount || 0)); }, 0);
-        document.getElementById("approvalSelectedTotalText").textContent = formatNaira(totalNgn);
-    }
+    function handleChangeRequests(text) {
+        const l = String(text || '').toLowerCase();
 
-    function requiresThirdTierPayment() { const active = selectedConnections.length ? selectedConnections : [CONNECTION_OPTIONS["1"]]; return active.some(c => !["1", "8"].includes(String(c.id))); }
-
-    function paySelectedApprovalFee() {
-        const active = selectedConnections.length ? selectedConnections : [CONNECTION_OPTIONS["1"]];
-        const totalNgn = active.reduce((sum, conn) => { const id = String(conn.id); return sum + (id === "1" || id === "8" ? Number(chosenApprovalFees[id]?.ngn || 0) : Number(conn.feeAmount || 0)); }, 0);
-        if (totalNgn <= 0) { document.getElementById("approvalError").textContent = "Please choose an amount from the list first."; return; }
-        document.getElementById("approvalError").textContent = "";
-        localStorage.setItem("cp_connection_fee_total", String(totalNgn));
-        launchPaystackTransfer(totalNgn, () => {
-            localStorage.setItem("cp_phone_paid", "true");
-            if (requiresThirdTierPayment()) showScreen("screenFinalTiers");
-            else { renderMembershipCard(true); showScreen("screenMembershipCard"); }
-        }, "connection_fee", "approvalError");
-    }
-
-    function selectFinalTier(btn) {
-        document.querySelectorAll(".tier-option-btn").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        selectedFinalTier = { name: btn.dataset.tier, amount: Number(btn.dataset.amount) };
-        localStorage.setItem("cp_selected_final_tier", JSON.stringify(selectedFinalTier));
-    }
-
-    function syncFinalTierUiFromState() {
-        document.querySelectorAll(".tier-option-btn").forEach(b => {
-            b.classList.toggle("selected", b.dataset.tier === selectedFinalTier.name);
-        });
-    }
-
-    function payFinalTierTransfer() {
-        const tierAmount = Number(selectedFinalTier?.amount || 2500);
-        localStorage.setItem("cp_final_tier_amount", String(tierAmount));
-        launchPaystackTransfer(tierAmount, () => {
-            localStorage.setItem("cp_final_tier_paid", "true");
-            renderMembershipCard(false);
-            showScreen("screenMembershipCard");
-        }, "final_tier", "finalTierError");
-    }
-
-    function renderMembershipCard(showWa) {
-        localStorage.setItem("cp_show_whatsapp_card", showWa ? "true" : "false");
-        let profile = { name: "Member", location: "Nigeria" };
-        try { profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}"); } catch (_) {}
-        document.getElementById("cardHolderName").textContent = profile.name || "Member";
-        document.getElementById("cardHolderLocation").textContent = profile.location || "Nigeria";
-        document.getElementById("cardConnectionClass").textContent = selectedConnections.map(c => c.label).join(" & ") || "Connection";
-        document.getElementById("whatsappRoutingBox").style.display = showWa ? "flex" : "none";
-    }
-
-    function openWhatsAppContact() { let profile = { name: "Member" }; try { profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}"); } catch (_) {} window.open(`https://wa.me/${WHATSAPP_ONLY_NUMBER}?text=${encodeURIComponent(`Hello, I am ${profile.name || "a member"} from Connection Platform. Connection Platform brought me here to this phone number. My Membership ID is ${MEMBERSHIP_ID}.`)}`, "_blank", "noopener,noreferrer"); }
-    function copyTextValue(val, el) { navigator.clipboard.writeText(val).then(() => { const prev = el.textContent; el.textContent = "Copied ✓"; setTimeout(() => { el.textContent = prev; }, 1800); }); }
-
-    function downloadMembershipCardToPhone() {
-        let profile = { name: "Member", location: "Nigeria" }; try { profile = JSON.parse(localStorage.getItem("cp_user_profile") || "{}"); } catch (_) {}
-        const labels = selectedConnections.map(c => c.label).join(" & ") || "Connection";
-        const canvas = document.createElement("canvas"); canvas.width = 1080; canvas.height = 675; const ctx = canvas.getContext("2d");
-        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height); grad.addColorStop(0, "#181817"); grad.addColorStop(0.5, "#2a2824"); grad.addColorStop(1, "#181817");
-        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = "#f3efe6"; ctx.font = "900 32px sans-serif"; ctx.fillText("CONNECTION PLATFORM", 56, 86);
-        ctx.fillStyle = "#f3efe6"; ctx.font = "800 34px sans-serif"; ctx.fillText((profile.name || "Member").slice(0, 26), 56, 530); ctx.fillStyle = "#d8d0c0"; ctx.font = "600 22px sans-serif"; ctx.fillText((profile.location || "Nigeria").slice(0, 32), 56, 568);
-        ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "900 72px sans-serif"; ctx.fillText(MEMBERSHIP_ID, canvas.width - 56, 330); ctx.fillStyle = "#f3efe6"; ctx.font = "italic 700 28px sans-serif"; ctx.fillText(labels.slice(0, 34), canvas.width - 56, 545);
-        canvas.toBlob(async blob => {
-            if (!blob) return;
-            const fileName = `Connection-Platform-${MEMBERSHIP_ID}.png`;
-            if (navigator.canShare && navigator.share) {
-                try {
-                    const file = new File([blob], fileName, { type: "image/png" });
-                    if (navigator.canShare({ files: [file] })) {
-                        await navigator.share({ files: [file], title: "Connection Platform Membership Card" });
-                        document.getElementById("cardActionStatus").textContent = "Card ready to save to your device.";
-                        return;
-                    }
-                } catch (_) {}
+        // Handle pending connection pick after user said "change connection"
+        if (funnelState.awaitingChangeConnectionPick) {
+            const detected = detectMultipleConnectionChoices(text);
+            if (detected.choices.length > 0) {
+                selectedConnections = detected.choices;
+                funnelState.needsSeriousClarification = false;
+                saveSelectedConnections();
+                unlockGalleriesForConnections(selectedConnections, false);
+                const names = selectedConnections.map(c => c.label).join(', ');
+                sendHardcodedGateReply(`Updated your connection(s) to: ${names}. Tap the gallery button below to choose your match.`);
+                return true;
             }
-            const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 4000); document.getElementById("cardActionStatus").textContent = "Card downloaded to your device.";
-        }, "image/png");
+            sendHardcodedGateReply(`Which connection are you interested in?\n${FULL_CONNECTIONS_LIST_TEXT}`);
+            return true;
+        }
+
+        // Handle pending connection pick after user said "change person" with multiple connections
+        if (funnelState.awaitingChangePersonPick) {
+            const list = selectedConnections.length ? selectedConnections : (funnelState.collectedMatches || []);
+            const numMatch = l.match(/\b([1-9])\b/);
+            const idx = numMatch ? Number(numMatch[1]) - 1 : list.findIndex(m => l.includes(m.label.toLowerCase().slice(0, 8)));
+            if (idx >= 0 && list[idx]) {
+                const target = list[idx];
+                unlockGalleriesForConnections([target], true);
+                sendHardcodedGateReply(`Tap the gallery button below to change the person for ${target.label}.`);
+                return true;
+            }
+            const formatted = list.map((m, i) => `${i + 1}. ${m.label}`).join('\n');
+            sendHardcodedGateReply(`Which of the connections do you want to change the person from?\n${formatted}`);
+            return true;
+        }
+
+        // User wants to change the connection itself
+        if (/change\s*(the\s*)?connection|switch\s*connection|different\s*connection/i.test(l)) {
+            funnelState.awaitingChangeConnectionPick = true;
+            saveFunnelState();
+            sendHardcodedGateReply(`Which connection are you interested in?\n${FULL_CONNECTIONS_LIST_TEXT}`);
+            return true;
+        }
+
+        // User wants to change the person / match / picture they chose
+        if (/change\s*(the\s*)?(person|match|picture|photo)|switch\s*(person|match)/i.test(l)) {
+            const list = selectedConnections.length ? selectedConnections : (funnelState.collectedMatches || []);
+            if (list.length > 1) {
+                funnelState.awaitingChangePersonPick = true;
+                saveFunnelState();
+                const formatted = list.map((m, i) => `${i + 1}. ${m.label}`).join('\n');
+                sendHardcodedGateReply(`Which of the connections do you want to change the person from?\n${formatted}`);
+                return true;
+            }
+            const target = list[0] || CONNECTION_OPTIONS["3"];
+            unlockGalleriesForConnections([target], true);
+            sendHardcodedGateReply(`Tap the gallery button below to change the person for ${target.label}.`);
+            return true;
+        }
+
+        return false;
     }
 
-    async function restoreSavedSessionOnLoad() {
-        try {
-            const p = JSON.parse(localStorage.getItem("cp_user_profile") || "{}");
-            if (p.name) document.getElementById("regNameInput").value = p.name;
-            if (p.location) document.getElementById("regLocationInput").value = p.location;
-        } catch (_) {}
-        if (userPhotoDataUrl) {
-            const preview = document.getElementById("regPhotoPreview");
-            preview.src = userPhotoDataUrl; preview.classList.add("visible");
-            document.getElementById("regPhotoPlaceholder").style.display = "none";
-        }
-        syncFinalTierUiFromState();
+    async function sendMessage() {
+        if (isSending) return;
+        const textInput = document.getElementById('messageInput'), fileInput = document.getElementById('fileInput');
+        const text = textInput.value.trim(), file = fileInput.files[0];
+        if (!text && !file) return;
 
-        const params = new URLSearchParams(window.location.search);
-        if (params.get("returned") === "gallery") {
-            window.history.replaceState({}, document.title, window.location.pathname);
-            const activeQueueId = localStorage.getItem("cp_active_gallery_queue_id");
-            let picked = []; try { picked = JSON.parse(localStorage.getItem("pending_match_images") || "[]"); } catch (_) {}
-            localStorage.removeItem("pending_match_images");
-            let queue = []; try { queue = JSON.parse(localStorage.getItem("cp_gallery_queue") || "[]"); } catch (_) {}
-            const idx = queue.findIndex(q => q.queueId === activeQueueId);
-            if (idx >= 0) { if (SINGLE_SELECTION_IDS.has(String(queue[idx].id)) && picked.length > 1) picked = [picked[0]]; queue[idx].pickedImages = picked; queue[idx].completed = true; localStorage.setItem("cp_gallery_queue", JSON.stringify(queue)); }
-            const nextPending = queue.find(q => !q.completed);
-            if (nextPending) { localStorage.setItem("cp_active_gallery_queue_id", nextPending.queueId); window.location.href = nextPending.page; return; }
-            localStorage.setItem("cp_background_selected_images", JSON.stringify(queue.map(q => ({ id: q.id, label: q.label, count: (q.pickedImages || []).length, images: q.pickedImages || [] }))));
-            renderSelectionSummaryStage(); showScreen("screenSelectionSummary"); return;
-        }
+        if (!file && text === PRIVATE_RESET_CODE) { executePrivateReset(); return; }
 
-        const pending = getPendingPaymentRecord();
-        if (pending && pending.ref) {
-            const overlay = document.getElementById("approvalLoadOverlay");
-            document.getElementById("loadOverlayTitle").textContent = "Checking Payment Status...";
-            document.getElementById("loadOverlaySubtitle").textContent = "Confirming your Paystack transfer status. Please wait.";
-            document.getElementById("loadOverlayTimer").textContent = "";
-            overlay.classList.add("show");
-            const isPaid = await verifyReferenceWithWorker(pending.ref);
-            overlay.classList.remove("show");
-            if (isPaid) {
-                clearPendingPaymentRecord();
-                if (pending.stageKey === "membership") { localStorage.setItem("cp_membership_paid", "true"); showScreen("screenPostPayProfile"); return; }
-                if (pending.stageKey === "connection_fee") { localStorage.setItem("cp_phone_paid", "true"); if (requiresThirdTierPayment()) showScreen("screenFinalTiers"); else { renderMembershipCard(true); showScreen("screenMembershipCard"); } return; }
-                if (pending.stageKey === "final_tier") { localStorage.setItem("cp_final_tier_paid", "true"); renderMembershipCard(false); showScreen("screenMembershipCard"); return; }
-            } else {
-                handleUnpaidReturn(pending.stageKey || "membership");
+        isSending = true;
+        const wasFreshInitial = !hasUserChatted && chatHistory.length === 0;
+        if (!hasUserChatted) { hasUserChatted = true; if (chatHistory.length === 0) chatHistory.push({ role: 'assistant', content: INITIAL_WELCOME_MESSAGE, time: formatClockTime() }); }
+
+        if (typeof fbq === 'function') fbq('track', 'Contact');
+
+        const lastBotMsgText = chatHistory.length >= 1 ? (chatHistory[chatHistory.length - 1].content || '') : '';
+        let apiUserPayload = text || 'Uploaded image';
+        const displayObj = { role: 'user', content: apiUserPayload, time: formatClockTime() };
+        if (file && file.type.startsWith('image/')) { displayObj.imageUrl = URL.createObjectURL(file); displayObj.displayCaption = text || 'Sent a photo'; }
+        chatHistory.push(displayObj);
+        textInput.value = ''; clearFile(); toggleInputButton();
+        if (wasFreshInitial) renderChatMessages(); else appendSingleMessageToDOM(displayObj);
+        saveChatHistory(); syncConversationToSupabase(text || 'Uploaded image');
+
+        if (!file && handleChangeRequests(text)) { isSending = false; return; }
+
+        if (file) {
+            const ctx = String(lastBotMsgText || '').toLowerCase();
+            if (funnelState.step === 'AWAIT_SELFIE' || /send your pictures|picture of yourself|photo of yourself/i.test(ctx)) {
+                chatHistory[chatHistory.length - 1].content = (text ? text + ' ' : '') + "[User's Picture]";
+                saveChatHistory(); isSending = false;
+                run8to10SecVerification(selectedConnections.length ? selectedConnections.map(c => c.label).join(', ') : (pendingCategoryName || 'Connection'));
                 return;
             }
+            const ok = { role: 'assistant', content: 'Picture received.', time: formatClockTime() };
+            chatHistory.push(ok); appendSingleMessageToDOM(ok); saveChatHistory(); syncConversationToSupabase();
+            isSending = false; return;
         }
 
-        if (currentActiveScreenId === "screenSelectionSummary") renderSelectionSummaryStage();
-        else if (currentActiveScreenId === "screenApproval") renderApprovalFeePickers();
-        else if (currentActiveScreenId === "screenMembershipCard") renderMembershipCard(localStorage.getItem("cp_show_whatsapp_card") === "true");
+        if (funnelState.step === 'AWAIT_LOCATION') {
+            funnelState.city = text;
+            funnelState.step = 'AWAIT_CONNECTION_SELECT';
+            saveFunnelState();
+            sendHardcodedGateReply(`Which connection are you interested in?\n${FULL_CONNECTIONS_LIST_TEXT}`);
+            isSending = false; return;
+        }
 
-        if (localStorage.getItem("cp_welcome_seen") !== "true" && currentActiveScreenId === "screenStart" && !selectedConnections.length) {
-            showScreen("screenWelcome");
-            setTimeout(() => { localStorage.setItem("cp_welcome_seen", "true"); showScreen("screenStart"); }, 2000);
-        } else {
-            localStorage.setItem("cp_welcome_seen", "true");
-            showScreen(currentActiveScreenId);
+        if (funnelState.step === 'AWAIT_CONNECTION_SELECT') {
+            const detected = detectMultipleConnectionChoices(text);
+            if (detected.ambiguousSerious && detected.choices.length === 0) {
+                funnelState.needsSeriousClarification = true;
+                saveFunnelState();
+                sendHardcodedGateReply('Do you mean serious relationship in Nigeria (3) or outside Nigeria (4)?');
+                isSending = false; return;
+            }
+            if (detected.choices.length === 0) {
+                sendHardcodedGateReply(`Which connection are you interested in?\n${FULL_CONNECTIONS_LIST_TEXT}`);
+                isSending = false; return;
+            }
+            selectedConnections = detected.choices;
+            funnelState.needsSeriousClarification = false;
+            saveSelectedConnections();
+            unlockGalleriesForConnections(selectedConnections, false);
+            const names = selectedConnections.map(c => c.label).join(', ');
+            sendHardcodedGateReply(`Great. Tap the gallery button below to open your connection(s): ${names}.`);
+            isSending = false; return;
+        }
+
+        triggerDeepSeekResponse({ lastUserText: text });
+    }
+
+    async function callChatEndpoint(body) {
+        const res = await fetch(BACKEND_CHAT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json();
+        const choice = data?.choices?.[0];
+        return { text: (choice?.message?.content || '').trim(), finishReason: choice?.finish_reason || '' };
+    }
+
+    async function triggerDeepSeekResponse(meta = {}) {
+        const cleanPayload = chatHistory.filter(m => m.role === 'user' || m.role === 'assistant').map(m => ({ role: m.role, content: stripAsterisks(m.content || 'Image attached') }));
+        const activeConns = (selectedConnections.length ? selectedConnections : (funnelState.connections || []));
+        const statePrompt = `${SYSTEM_INSTRUCTIONS}\nCURRENT_STATE: step=${funnelState.step}, city=${funnelState.city || 'none'}, connections=${activeConns.map(c => c.label).join(' + ') || 'none'}`;
+        const buildBody = (msgs) => ({ systemPrompt: statePrompt, max_tokens: 2048, messages: msgs, eventType: meta.eventType || 'chat' });
+
+        try {
+            let { text: reply } = await callChatEndpoint(buildBody(cleanPayload));
+            if (!reply) reply = 'What is your location?';
+            removeLoadingMessage();
+            reply = sanitizeAssistantReply(reply);
+            const botMsg = { role: 'assistant', content: reply, time: formatClockTime() };
+            chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory(); syncConversationToSupabase();
+        } catch (_) {
+            removeLoadingMessage();
+            const botMsg = { role: 'assistant', content: 'What is your location?', time: formatClockTime() };
+            chatHistory.push(botMsg); appendSingleMessageToDOM(botMsg); saveChatHistory();
+        } finally {
+            isSending = false;
         }
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.getVoices();
-            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-        }
-        renderConnectionList();
-        restoreSavedSessionOnLoad();
-    });
+    function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function formatText(text) {
+        if (!text) return '';
+        let html = escapeHtml(sanitizeAssistantReply(text));
+        html = html.replace(/\[WARN\]\s*([^\n<]+)/g, `<span class="fee-warn-inline">⚠ $1</span>`);
+        html = html.replace(/(https?:\/\/[^\s]+|www\.[^\s]+)/g, u => `<a href="${u}" target="_blank" style="color:#53bdeb;">${u}</a>`);
+        return html.replace(/\n/g, '<br>');
+    }
+    function appendLoadingMessage(txt = 'Typing...') {
+        removeLoadingMessage();
+        const d = document.createElement('div'); d.className = 'message bot loading'; d.id = 'loading-msg'; d.textContent = txt;
+        document.getElementById('chatBox').appendChild(d); scrollToBottom(true);
+    }
+    function removeLoadingMessage() { document.getElementById('loading-msg')?.remove(); }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('install-btn');
+    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    if (!isStandalone()) installBtn.style.display = 'inline-block';
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if (!isStandalone()) installBtn.style.display = 'inline-block'; });
+    window.addEventListener('appinstalled', () => { installBtn.style.display = 'none'; deferredPrompt = null; closeInstallGuide(); });
+    function closeInstallGuide() { document.getElementById('install-overlay').classList.remove('show'); }
+    async function installApp() {
+        if (isStandalone()) return;
+        if (deferredPrompt) { deferredPrompt.prompt(); const { outcome } = await deferredPrompt.userChoice; if (outcome === 'accepted') installBtn.style.display = 'none'; deferredPrompt = null; return; }
+        document.getElementById('install-guide-body').innerHTML = `<ol><li>Tap <b>Share</b> in Safari (or <b>⋮</b> in Chrome).</li><li>Choose <b>Add to Home Screen</b>.</li></ol>`;
+        document.getElementById('install-overlay').classList.add('show');
+    }
+    document.getElementById('messageInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
 </script>
 </body>
 </html>
