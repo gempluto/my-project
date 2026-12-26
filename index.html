@@ -115,15 +115,12 @@
         .fee-modal-title { font-size: 20px; font-weight: 800; color: #f4f7f9; line-height: 1.25; }
         .fee-modal-desc { font-size: 13px; color: #9aa9b2; line-height: 1.45; }
         .fee-input-wrap { display: flex; flex-direction: column; gap: 6px; }
-        .fee-input-label { font-size: 12.5px; font-weight: 700; color: #c7d3da; }
         .fee-number-input { width: 100%; background: #0a1014; border: 1.5px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 12px 14px; font-size: 18px; font-weight: 800; color: #ffffff; outline: none; }
         .fee-number-input:focus { border-color: var(--wa-green); }
         .fee-range-hint { font-size: 12px; color: #8696a0; }
-        .fee-breakdown-box { background: #0a1014; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #c7d3da; }
-        .fee-breakdown-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .fee-payout-banner { background: linear-gradient(145deg, rgba(37, 211, 102, 0.14) 0%, rgba(20, 77, 55, 0.35) 100%); border: 1px solid rgba(37, 211, 102, 0.35); border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
-        .fee-payout-label { font-size: 13.5px; font-weight: 700; color: #e9edef; }
-        .fee-payout-amount { font-size: 20px; font-weight: 900; color: var(--wa-green); }
+        .fee-breakdown-box { background: #0a1014; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: #c7d3da; }
+        .fee-breakdown-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .fee-breakdown-row strong { color: var(--wa-green); font-size: 16px; }
         .fee-error { color: #ff6b6b; font-size: 12.5px; font-weight: 700; min-height: 16px; }
         .fee-confirm-btn { width: 100%; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: #0b141a; border: none; border-radius: 14px; padding: 14px 16px; font-size: 15px; font-weight: 900; cursor: pointer; }
 
@@ -342,9 +339,8 @@
     <div class="fee-modal-card">
         <div class="fee-modal-kicker">Connection Approved</div>
         <div id="feeModalTitle" class="fee-modal-title">Choose Your Connection Fee</div>
-        <div id="feeModalDesc" class="fee-modal-desc">Your connection has been approved and the person is interested in connecting with you.</div>
+        <div id="feeModalDesc" class="fee-modal-desc">Your connection has been approved and the person is interested in connecting with you. Type your amount below.</div>
         <div class="fee-input-wrap">
-            <label id="feeInputLabel" for="feeAmountInput" class="fee-input-label">Enter amount</label>
             <input type="number" id="feeAmountInput" class="fee-number-input" inputmode="numeric" placeholder="Type amount..." />
             <div id="feeRangeHint" class="fee-range-hint"></div>
         </div>
@@ -353,14 +349,6 @@
                 <span id="feePerServiceLabel">This is the amount you'll be paid per sex</span>
                 <strong id="feePerServiceTotal">₦0</strong>
             </div>
-            <div class="fee-breakdown-row">
-                <span>Queued services so far</span>
-                <strong id="feeQueuedTotal">₦0</strong>
-            </div>
-        </div>
-        <div class="fee-payout-banner">
-            <span class="fee-payout-label">Total to Pay (All Services)</span>
-            <span id="feePayoutAmount" class="fee-payout-amount">₦0</span>
         </div>
         <div id="feeModalError" class="fee-error"></div>
         <button type="button" class="fee-confirm-btn" onclick="submitFeeModal()">Continue</button>
@@ -446,7 +434,7 @@ Which tier works for you?`;
     function buildConnectionFeePrompt(totalFee) {
         const amtText = `₦${Number(totalFee || 0).toLocaleString("en-NG")}`;
         if (hasCardEligibleConnection()) {
-            return `Your connection has been approved and the person is interested in connecting with you. Please pay ${amtText} to get your match's phone number and your Membership Card (ID: ${MEMBERSHIP_CARD_ID}). Your Membership Card serves as your entry card for this connection (such as presenting it to enter the person's house). After payment is verified, I will send your match's phone number along with your Membership Card.\n\n${BANK_DETAILS_BLOCK}\n\nSend a screenshot of your payment receipt here so I can verify it.`;
+            return `Your connection has been approved and the person is interested in connecting with you. Please pay ${amtText} to get your match's phone number and your Membership Card. Your Membership Card serves as your entry card for this connection (such as presenting it to enter the person's house). After payment is verified, I will send your match's phone number along with your Membership Card.\n\n${BANK_DETAILS_BLOCK}\n\nSend a screenshot of your payment receipt here so I can verify it.`;
         }
         return `Your connection has been approved and the person is interested in connecting with you. Please pay ${amtText} to get the phone number of the person you chose. After payment is verified, I will send your match's phone number.\n\n${BANK_DETAILS_BLOCK}\n\nSend a screenshot of your payment receipt here so I can verify it.`;
     }
@@ -462,7 +450,7 @@ FLOW & PAYMENT RULES:
 - Step 2 (AWAIT_CONNECTION_SELECT): List all 5 connections with NO prices and ask which connection they are interested in.
 - Step 3 (GALLERY_CHAIN): Trigger the generic gallery button ("Click this button") so they pick their match.
 - Step 4 (AWAIT_SELFIE): After they return from the gallery, ask for their picture so we can send it to their match.
-- Step 5 (AWAIT_CONNECTION_FEE): State clearly that the connection has been approved and the person is interested in connecting with them. For Options 1 and 5, state they are paying to get their match's phone number and Membership Card (which serves as their entry card, e.g., to enter the person's house). For Options 2, 3, and 4, state they are paying to get the person's phone number (no membership entry card). Require verified receipt screenshot before advancing.
+- Step 5 (AWAIT_CONNECTION_FEE): State clearly that the connection has been approved and the person is interested in connecting with them. For Options 1 and 5, state they are paying to get their match's phone number and Membership Card (which serves as their entry card, e.g., to enter the person's house) without revealing the card ID before payment. For Options 2, 3, and 4, state they are paying to get the person's phone number (no membership entry card). Require verified receipt screenshot before advancing.
 - Step 6 (AWAIT_FINAL_TIER): After connection fee verification, for non-1/non-5 connections ask them to choose a Release & Protection Tier and verify proof-of-payment receipt.
 - Step 7 (COMPLETED): For Options 1 and 5, issue Membership Card (ID: ${MEMBERSHIP_CARD_ID}), WhatsApp-only number ${WHATSAPP_ONLY_NUMBER}, and match phone number delivery. For Options 2, 3, and 4, deliver the match's phone number without entry-card framing.
 
@@ -601,7 +589,6 @@ ${BANK_DETAILS_BLOCK}`;
         if (!text) return '';
         let html = escapeHtml(sanitizeAssistantReply(text));
         html = html.replace(/\[COPY\](.*?)\[\/COPY\]/g, (_, val) => `<span class="copy-btn" onclick="copyInlineText('${val}', this)">${val} 📋</span>`);
-        html = html.replace(/(?<!class="copy-btn"[^>]*>)\b6765911129\b/g, `<span class="copy-btn" onclick="copyInlineText('6765911129', this)">6765911129 📋</span>`);
         html = html.replace(/\[WARN\]\s*([^\n<]+)/g, `<span class="fee-warn-inline">⚠ $1</span>`);
         html = html.replace(/(https?:\/\/[^\s]+|www\.[^\s]+)/g, u => `<a href="${u}" target="_blank" style="color:#53bdeb;">${u}</a>`);
         return html.replace(/\n/g, '<br>');
@@ -741,7 +728,6 @@ ${BANK_DETAILS_BLOCK}`;
                 min: 4500,
                 max: 20000,
                 unit: 'NGN',
-                label: 'Enter Sugar Mommy / Daddy amount (₦4,500 – ₦20,000)',
                 hint: 'Minimum: ₦4,500 • Maximum: ₦20,000',
                 perUnitLabel: "This is the amount you'll be paid per sex",
                 connLabel: 'Sugar mommy or Sugar daddy'
@@ -751,7 +737,6 @@ ${BANK_DETAILS_BLOCK}`;
             min: 5,
             max: 40,
             unit: 'USD',
-            label: 'Enter Paid Chat amount ($5 – $40)',
             hint: 'Minimum: $5 • Maximum: $40',
             perUnitLabel: "This is the amount you'll be paid per service",
             connLabel: 'Get paid for chatting with rich people abroad'
@@ -762,12 +747,13 @@ ${BANK_DETAILS_BLOCK}`;
         const bounds = getFeeBounds(mode);
         const num = Number(rawVal);
         if (!Number.isFinite(num) || rawVal === '') {
-            return { valid: false, num: 0, ngn: 0, bounds };
+            return { valid: false, num: 0, feeNgn: 0, payoutNgn: 0, bounds };
         }
         const inRange = num >= bounds.min && num <= bounds.max;
         const multiplier = mode === 'sugar' ? SUGAR_MULTIPLIER : PAID_CHAT_MULTIPLIER;
-        const ngn = Math.round(num * multiplier);
-        return { valid: inRange, num, ngn, bounds };
+        const payoutNgn = Math.round(num * multiplier);
+        const feeNgn = mode === 'sugar' ? Math.round(num) : Math.round(num * 1600);
+        return { valid: inRange, num, feeNgn, payoutNgn, bounds };
     }
 
     // Connection Fee Typed Input Modal (Options 1 & 5)
@@ -783,10 +769,9 @@ ${BANK_DETAILS_BLOCK}`;
         const err = document.getElementById('feeModalError');
 
         document.getElementById('feeModalTitle').textContent =
-            mode === 'sugar' ? 'Sugar Mommy / Daddy — Connection Fee' : 'Paid Chat — Connection Fee';
+            mode === 'sugar' ? 'Sugar Mommy / Daddy — Connection Fee' : 'Chat & Get Paid — Connection Fee';
         document.getElementById('feeModalDesc').textContent =
             'Your connection has been approved and the person is interested in connecting with you. Type your amount below.';
-        document.getElementById('feeInputLabel').textContent = bounds.label;
         document.getElementById('feeRangeHint').textContent = bounds.hint;
         document.getElementById('feePerServiceLabel').textContent = bounds.perUnitLabel;
 
@@ -797,16 +782,10 @@ ${BANK_DETAILS_BLOCK}`;
         err.textContent = '';
         selectedModalOption = null;
 
-        const queuedNgn = (funnelState.modalEntries || []).reduce((s, e) => s + Number(e.ngn || 0), 0);
-
         function refreshTotals() {
             const calc = computeTypedFee(mode, input.value.trim());
             document.getElementById('feePerServiceTotal').textContent =
-                calc.ngn > 0 ? `₦${calc.ngn.toLocaleString('en-NG')}` : '₦0';
-            document.getElementById('feeQueuedTotal').textContent =
-                `₦${queuedNgn.toLocaleString('en-NG')}`;
-            document.getElementById('feePayoutAmount').textContent =
-                `₦${(queuedNgn + calc.ngn).toLocaleString('en-NG')}`;
+                calc.payoutNgn > 0 ? `₦${calc.payoutNgn.toLocaleString('en-NG')}` : '₦0';
 
             if (input.value.trim() === '') {
                 err.textContent = `Enter a value between ${bounds.min} and ${bounds.max}.`;
@@ -823,7 +802,8 @@ ${BANK_DETAILS_BLOCK}`;
             err.textContent = '';
             selectedModalOption = {
                 id: `${bounds.unit.toLowerCase()}_${calc.num}`,
-                ngn: calc.ngn,
+                feeNgn: calc.feeNgn,
+                payoutNgn: calc.payoutNgn,
                 usd: bounds.unit === 'USD' ? calc.num : null,
                 label: bounds.unit === 'USD' ? `$${calc.num}` : `₦${calc.num.toLocaleString('en-NG')}`
             };
@@ -850,7 +830,8 @@ ${BANK_DETAILS_BLOCK}`;
             mode: activeFeeModalMode,
             label: bounds.connLabel,
             selectedLabel: selectedModalOption.label,
-            ngn: calc.ngn
+            feeNgn: calc.feeNgn,
+            payoutNgn: calc.payoutNgn
         });
         const nextModal = Array.isArray(funnelState.pendingModalQueue) ? funnelState.pendingModalQueue.shift() : null;
         funnelState.feeModalOpen = Boolean(nextModal);
@@ -863,18 +844,18 @@ ${BANK_DETAILS_BLOCK}`;
             return;
         }
 
-        const totalNgn = funnelState.modalEntries.reduce((s, e) => s + Number(e.ngn || 0), 0);
-        funnelState.connectionFeeTotal = totalNgn;
+        const totalFeeNgn = funnelState.modalEntries.reduce((s, e) => s + Number(e.feeNgn || 0), 0);
+        funnelState.connectionFeeTotal = totalFeeNgn;
         funnelState.connectionFeeVerified = false;
         funnelState.step = "AWAIT_CONNECTION_FEE";
         saveFunnelState();
 
         const summaryChoiceText = funnelState.modalEntries
-            .map(e => `${e.label}: ${e.selectedLabel} (₦${e.ngn.toLocaleString('en-NG')})`)
+            .map(e => `${e.label}: ${e.selectedLabel}`)
             .join(', ');
         const userChoiceMsg = {
             role: 'user',
-            content: `I entered ${summaryChoiceText}. Total connection fee: ₦${totalNgn.toLocaleString('en-NG')}.`,
+            content: `I entered ${summaryChoiceText}.`,
             time: formatClockTime()
         };
         chatHistory.push(userChoiceMsg);
@@ -882,7 +863,7 @@ ${BANK_DETAILS_BLOCK}`;
         saveChatHistory();
         syncConversationToSupabase(userChoiceMsg.content);
 
-        sendHardcodedGateReply(buildConnectionFeePrompt(totalNgn));
+        sendHardcodedGateReply(buildConnectionFeePrompt(totalFeeNgn));
     }
 
     function requiresThirdTierPayment() {
